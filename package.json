@@ -23,9 +23,12 @@
     "@upstash/ratelimit": "^2.0.8",
     "@upstash/redis": "^1.38.0",
     "@vercel/kv": "^3.0.0",
+    "compression": "^1.8.2",
     "dotenv": "^17.3.1",
     "express": "^5.2.1",
-    "framer-motion": "^12.35.0"
+    "framer-motion": "^12.35.0",
+    "helmet": "^8.3.0",
+    "jose": "^6.2.14"
   },
   "type": "module",
   "devDependencies": {

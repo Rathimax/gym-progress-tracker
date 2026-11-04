@@ -53,7 +53,8 @@
     rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet" />
   <link href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=177">
+  <link rel="stylesheet" href="style.css?v=180">
+  <link rel="stylesheet" href="css/routines.css?v=116">
   <link rel="stylesheet" href="css/food-database.css?v=27">
   <link rel="stylesheet" href="css/strength-league.css?v=6">
   <link rel="stylesheet" href="css/ai-speedometer.css?v=5">
@@ -123,6 +124,32 @@
     </div>
   </div>
 
+  <!-- Rename Diet Plan Modal -->
+  <div id="rename-diet-plan-overlay" class="confirm-overlay hidden">
+    <div class="confirm-modal" style="text-align: left; max-width: 380px;">
+      <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 0.75rem;">
+        <div
+          style="width: 36px; height: 36px; border-radius: 10px; background: rgba(var(--accent-start-rgb, 255, 128, 8), 0.15); display: flex; align-items: center; justify-content: center; color: var(--accent-start); font-size: 1.2rem; flex-shrink: 0;">
+          <i class="ri-edit-2-line"></i>
+        </div>
+        <h3 style="margin: 0; font-size: 1.15rem; font-weight: 700;">Rename Diet Plan</h3>
+      </div>
+      <p style="font-size: 0.85rem; color: var(--text-light); margin-bottom: 1rem; line-height: 1.4;">
+        Give this diet plan a personalized name to easily identify it.
+      </p>
+      <div style="margin-bottom: 1.25rem;">
+        <input type="text" id="rename-diet-plan-input" maxlength="40" placeholder="e.g. Summer Cut, High Protein Bulk"
+          style="width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--card-border); background: var(--input-bg); color: var(--text); font-size: 0.95rem; box-sizing: border-box; outline: none;">
+      </div>
+      <div class="confirm-actions" style="display: flex; gap: 10px; justify-content: flex-end;">
+        <button type="button" id="btn-rename-plan-cancel"
+          style="padding: 8px 16px; border-radius: 8px; border: 1px solid var(--card-border); background: transparent; color: var(--text); cursor: pointer; font-weight: 600;">Cancel</button>
+        <button type="button" id="btn-rename-plan-save" class="btn-primary"
+          style="padding: 8px 18px; border-radius: 8px; background: var(--accent-gradient); color: white; border: none; cursor: pointer; font-weight: 700;">Save</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Diet Plan Preferences Modal -->
   <div id="diet-prefs-overlay" class="confirm-overlay hidden">
     <div class="confirm-modal" style="text-align: left;">
@@ -134,15 +161,15 @@
         <label style="display: block; font-size: 0.9rem; font-weight: 600; margin-bottom: 0.5rem;">Goal Type</label>
         <div class="custom-select-wrapper" id="diet-pref-goal-wrapper" style="width: 100%;">
           <div class="custom-select-trigger" style="padding: 10px 12px; border-radius: 8px;">
-            <span>Cut (Lose Weight)</span>
+            <span>Cut</span>
             <i class="ri-arrow-down-s-line"></i>
           </div>
           <div class="custom-options">
-            <span class="custom-option selected" data-value="Cut (Lose Weight)">Cut (Lose Weight)</span>
+            <span class="custom-option selected" data-value="Cut">Cut</span>
             <span class="custom-option" data-value="Maintain">Maintain</span>
-            <span class="custom-option" data-value="Bulk (Gain Weight)">Bulk (Gain Weight)</span>
+            <span class="custom-option" data-value="Bulk">Bulk</span>
           </div>
-          <input type="hidden" id="diet-pref-goal" value="Cut (Lose Weight)">
+          <input type="hidden" id="diet-pref-goal" value="Cut">
         </div>
       </div>
 
@@ -807,7 +834,9 @@
               <input type="hidden" id="wheel-duration-min-val" />
               <input type="hidden" id="wheel-duration-sec-val" />
 
-              <div id="rm-display-wheel" class="rm-display" style="margin-top: 0.2rem; margin-bottom: 0.35rem; font-size: 0.85rem;">Est. 1RM: <span>-</span> <span class="rm-unit">kg</span></div>
+              <div id="rm-display-wheel" class="rm-display"
+                style="margin-top: 0.2rem; margin-bottom: 0.35rem; font-size: 0.85rem;">Est. 1RM: <span>-</span> <span
+                  class="rm-unit">kg</span></div>
 
               <div class="wheel-inputs-grid">
                 <!-- WEIGHT Ruler -->
@@ -820,7 +849,8 @@
                     </div>
                   </div>
                   <div class="wheel-ruler-wrap">
-                    <div class="wheel-ruler-container" id="ruler-weight" data-field="weight" data-min="0" data-max="300" data-step="0.5" data-value="60">
+                    <div class="wheel-ruler-container" id="ruler-weight" data-field="weight" data-min="0" data-max="300"
+                      data-step="0.5" data-value="60">
                       <div class="wheel-ruler-track"></div>
                     </div>
                     <div class="wheel-center-line"></div>
@@ -837,7 +867,8 @@
                     </div>
                   </div>
                   <div class="wheel-ruler-wrap">
-                    <div class="wheel-ruler-container" id="ruler-reps" data-field="reps" data-min="0" data-max="100" data-step="1" data-value="10">
+                    <div class="wheel-ruler-container" id="ruler-reps" data-field="reps" data-min="0" data-max="100"
+                      data-step="1" data-value="10">
                       <div class="wheel-ruler-track"></div>
                     </div>
                     <div class="wheel-center-line"></div>
@@ -854,7 +885,8 @@
                     </div>
                   </div>
                   <div class="wheel-ruler-wrap">
-                    <div class="wheel-ruler-container" id="ruler-sets" data-field="sets" data-min="0" data-max="20" data-step="1" data-value="3">
+                    <div class="wheel-ruler-container" id="ruler-sets" data-field="sets" data-min="0" data-max="20"
+                      data-step="1" data-value="3">
                       <div class="wheel-ruler-track"></div>
                     </div>
                     <div class="wheel-center-line"></div>
@@ -876,7 +908,8 @@
                   <div class="wheel-sub-ruler">
                     <span class="wheel-sub-label">MIN</span>
                     <div class="wheel-ruler-wrap">
-                      <div class="wheel-ruler-container" id="ruler-duration-min" data-field="duration-min" data-min="0" data-max="120" data-step="1" data-value="0">
+                      <div class="wheel-ruler-container" id="ruler-duration-min" data-field="duration-min" data-min="0"
+                        data-max="120" data-step="1" data-value="0">
                         <div class="wheel-ruler-track"></div>
                       </div>
                       <div class="wheel-center-line"></div>
@@ -886,7 +919,8 @@
                   <div class="wheel-sub-ruler">
                     <span class="wheel-sub-label">SEC</span>
                     <div class="wheel-ruler-wrap">
-                      <div class="wheel-ruler-container" id="ruler-duration-sec" data-field="duration-sec" data-min="0" data-max="59" data-step="1" data-value="0">
+                      <div class="wheel-ruler-container" id="ruler-duration-sec" data-field="duration-sec" data-min="0"
+                        data-max="59" data-step="1" data-value="0">
                         <div class="wheel-ruler-track"></div>
                       </div>
                       <div class="wheel-center-line"></div>
@@ -1412,9 +1446,6 @@
         <div id="bmi-results-area" class="hidden" style="margin-top: 1rem; text-align: center;">
           <div style="font-size: 1.2rem; margin-bottom: 0.5rem;">Your BMI: <strong id="bmi-value">--</strong></div>
           <div id="bmi-category" style="font-weight: 600; color: var(--accent-end);">--</div>
-          <button id="btn-generate-diet-plan" class="btn-primary"
-            style="margin-top: 1rem; width: 100%; display: flex; align-items: center; justify-content: center; gap: 0.5rem;"><i
-              class="ri-ai-generate"></i> Generate AI Diet Plan</button>
         </div>
       </div>
 
@@ -1423,60 +1454,12 @@
         <div class="card-header-flex" style="margin-bottom: 0.5rem;">
           <h2><span class="icon"><i class="ri-restaurant-fill"></i></span> Diet Plan</h2>
         </div>
-        <p style="font-size: 0.85rem; color: var(--text-light); margin-bottom: 1.5rem; line-height: 1.4;">Use the BMI or
-          Body Fat Percentage calculator to generate a highly tailored diet plan for your body's specific needs.</p>
-
-        <!-- AI Diet Plan Active Area -->
-        <div id="ai-diet-plan-card" class="hidden"
-          style="animation: fadeIn 0.3s ease; margin-bottom: 1rem; max-height: 450px; overflow-y: auto; padding-right: 10px;">
-          <p id="ai-plan-summary"
-            style="font-size: 0.95rem; color: var(--text-light); margin-bottom: 1rem; line-height: 1.4;"></p>
-
-          <div class="diet-plan-stats-grid">
-            <div
-              style="background: rgba(var(--accent-start-rgb), 0.1); padding: 10px; border-radius: 8px; text-align: center;">
-              <div style="font-size: 0.8rem; color: var(--text-light);">Daily Target</div>
-              <div id="ai-plan-calories" style="font-size: 1.2rem; font-weight: 700; color: var(--text-color);">-- kcal
-              </div>
-            </div>
-            <div
-              style="background: rgba(var(--accent-end-rgb), 0.1); padding: 10px; border-radius: 8px; text-align: center;">
-              <div style="font-size: 0.8rem; color: var(--text-light);">Macros</div>
-              <div id="ai-plan-macros" style="font-size: 0.9rem; font-weight: 600; color: var(--text-color);">-- P | --
-                C | -- F</div>
-            </div>
-          </div>
-
-          <h3
-            style="font-size: 1rem; font-weight: 600; margin-bottom: 0.5rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem;">
-            Meals</h3>
-          <div id="ai-plan-meals" style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 1rem;">
-            <!-- Meal items injected here -->
-          </div>
-
-          <h3
-            style="font-size: 1rem; font-weight: 600; margin-bottom: 0.5rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem;">
-            Notes</h3>
-          <ul id="ai-plan-notes"
-            style="padding-left: 1.2rem; font-size: 0.9rem; color: var(--text-light); display: flex; flex-direction: column; gap: 5px; margin: 0;">
-            <!-- Notes injected here -->
-          </ul>
-        </div>
-
-        <!-- Past Plans Dropdown -->
-        <div style="border-top: 1px solid var(--border-color); padding-top: 1rem; margin-top: 1rem;">
-          <div class="card-header-flex" style="cursor: pointer; margin-bottom: 0;" id="past-plans-header">
-            <h3 style="font-size: 1.1rem; margin: 0;"><span class="icon"><i class="ri-history-line"></i></span> Past
-              Diet Plans</h3>
-            <i class="ri-arrow-down-s-line" id="past-plans-toggle-icon" style="transition: transform 0.3s ease;"></i>
-          </div>
-          <div id="past-plans-content" class="hidden" style="margin-top: 1rem;">
-            <div id="past-plans-list" style="display: flex; flex-direction: column; gap: 10px;">
-              <!-- Past plans injected here -->
-              <div style="text-align: center; color: var(--text-light); font-size: 0.9rem;">No past plans found.</div>
-            </div>
-          </div>
-        </div>
+        <p style="font-size: 0.85rem; color: var(--text-light); margin-bottom: 1.25rem; line-height: 1.5;">Personalized
+          AI Diet Plans and meal generation are now located under the <strong>Diet</strong> section.</p>
+        <button type="button" id="btn-tools-goto-diet-planner" class="btn-primary"
+          style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.8rem; border-radius: 50px; font-weight: 700; background: var(--accent-gradient); color: white; border: none; cursor: pointer; box-shadow: 0 4px 15px rgba(239, 68, 68, 0.2); transition: transform 0.2s, box-shadow 0.2s;">
+          <i class="ri-restaurant-fill"></i> Open Diet Planner <i class="ri-arrow-right-line"></i>
+        </button>
       </div>
 
 
@@ -1529,12 +1512,6 @@
         <div id="bf-results-area" class="hidden" style="margin-top: 1rem; text-align: center;">
           <div style="font-size: 1.2rem; margin-bottom: 0.5rem;">Body Fat: <strong id="bf-value">--</strong></div>
           <div id="bf-category" style="font-weight: 600; color: var(--accent-end);">--</div>
-
-          <!-- AI Diet Plan Generator from BF% -->
-          <button id="btn-generate-diet-plan-bf" class="btn-primary"
-            style="margin-top: 1rem; width: 100%; display: flex; align-items: center; justify-content: center; gap: 0.5rem; background: var(--accent-gradient); color: white; border: none; padding: 0.8rem; border-radius: 50px; font-weight: 700; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; box-shadow: 0 4px 15px rgba(239, 68, 68, 0.2);">
-            <i class="ri-ai-generate"></i> Generate AI Diet Plan
-          </button>
         </div>
       </div>
 
@@ -2841,42 +2818,207 @@
       </div>
     </div>
 
-    <!-- DIET: AI Diet Coach -->
+    <!-- DIET: AI Diet Coach & Diet Planner -->
     <div id="view-diet-ai-coach" class="view-section">
-      <div class="card card-wide ai-chat-container">
-        <h2>
-          <span class="icon"><i class="ri-sparkling-fill"></i></span>
-          <span style="display: flex; flex-direction: column; line-height: 1.2; min-width: 0;">
-            <span style="display:inline-flex; align-items:center; gap:4px; white-space: nowrap;">Diet Coach
-              <button type="button" class="ai-rate-limit-btn" onclick="window.showRateLimitModal()"
-                style="background:none; border:none; color:var(--text-light); cursor:pointer; font-size:0.85rem; padding:0 2px; opacity:0.75; transition:opacity 0.2s, color 0.2s; display:inline-flex; align-items:center;"
-                onmouseover="this.style.opacity='1'; this.style.color='var(--accent-end)'"
-                onmouseout="this.style.opacity='0.75'; this.style.color='var(--text-light)'">
-                <i class="ri-information-line"></i>
-              </button>
+
+      <!-- Sub-mode Toggle (Pill Shape matching Add Meal) -->
+      <div class="add-meal-toggle diet-coach-toggle" id="diet-coach-subview-toggle">
+        <button type="button" class="add-meal-toggle-btn diet-coach-toggle-btn active" data-coach-view="chat">
+          <i class="ri-sparkling-fill"></i>
+          <span class="toggle-label-full">AI Diet Coach</span>
+          <span class="toggle-label-short">Coach</span>
+        </button>
+        <button type="button" class="add-meal-toggle-btn diet-coach-toggle-btn" data-coach-view="planner">
+          <i class="ri-restaurant-fill"></i>
+          <span class="toggle-label-full">Diet Planner</span>
+          <span class="toggle-label-short">Planner</span>
+        </button>
+      </div>
+
+      <!-- SUBVIEW 1: AI Diet Coach Chat -->
+      <div id="subview-diet-coach-chat" class="diet-coach-subview active">
+        <div class="card card-wide ai-chat-container">
+          <h2>
+            <span class="icon"><i class="ri-sparkling-fill"></i></span>
+            <span style="display: flex; flex-direction: column; line-height: 1.2; min-width: 0;">
+              <span style="display:inline-flex; align-items:center; gap:4px; white-space: nowrap;">Diet Coach
+                <button type="button" class="ai-rate-limit-btn" onclick="window.showRateLimitModal()"
+                  style="background:none; border:none; color:var(--text-light); cursor:pointer; font-size:0.85rem; padding:0 2px; opacity:0.75; transition:opacity 0.2s, color 0.2s; display:inline-flex; align-items:center;"
+                  onmouseover="this.style.opacity='1'; this.style.color='var(--accent-end)'"
+                  onmouseout="this.style.opacity='0.75'; this.style.color='var(--text-light)'">
+                  <i class="ri-information-line"></i>
+                </button>
+              </span>
+              <span id="dc-status"
+                style="font-size: 0.8rem; font-weight: 500; color: var(--accent-end); margin-top: 2px; white-space: nowrap;">Loading
+                context...</span>
             </span>
-            <span id="dc-status"
-              style="font-size: 0.8rem; font-weight: 500; color: var(--accent-end); margin-top: 2px; white-space: nowrap;">Loading
-              context...</span>
-          </span>
-        </h2>
-        <div id="dc-messages"
-          style="flex: 1; overflow-y: auto; padding: 1rem; display: flex; flex-direction: column; gap: 1rem; border-radius: 12px; background: rgba(0,0,0,0.02)">
-          <div class="dc-welcome ai-message bot"
-            style="align-self: flex-start; background: var(--input-bg); padding: 1rem; border-radius: 12px; max-width: 80%; line-height: 1.5;">
-            Hi! I'm your Diet Coach 🥗<br /><br />
-            Ask me about your nutrition, meal planning, macro targets, or get personalized advice based on your real
-            data.
+          </h2>
+          <div id="dc-messages"
+            style="flex: 1; overflow-y: auto; padding: 1rem; display: flex; flex-direction: column; gap: 1rem; border-radius: 12px; background: rgba(0,0,0,0.02)">
+            <div class="dc-welcome ai-message bot"
+              style="align-self: flex-start; background: var(--input-bg); padding: 1rem; border-radius: 12px; max-width: 80%; line-height: 1.5;">
+              Hi! I'm your Diet Coach 🥗<br /><br />
+              Ask me about your nutrition, meal planning, macro targets, or get personalized advice based on your real
+              data.
+            </div>
+          </div>
+          <div class="ai-input-area"
+            style="display: flex; gap: 0.5rem; margin-top: 1rem; border-top: 1px solid var(--card-border); padding-top: 1rem;">
+            <input type="text" id="dc-input" placeholder="Ask about your nutrition..." autocomplete="off"
+              style="flex: 1; padding: 0.8rem; border-radius: 8px; border: 1px solid var(--card-border); background: var(--input-bg); color: var(--text);" />
+            <button id="dc-send-btn"
+              style="display: inline-flex; align-items: center; justify-content: center; width: auto; padding: 0.8rem 1.2rem; background: var(--accent-gradient); color: white; border-radius: 8px; border: none; cursor: pointer;"><i
+                class="ri-send-plane-fill"></i></button>
           </div>
         </div>
-        <div class="ai-input-area"
-          style="display: flex; gap: 0.5rem; margin-top: 1rem; border-top: 1px solid var(--card-border); padding-top: 1rem;">
-          <input type="text" id="dc-input" placeholder="Ask about your nutrition..." autocomplete="off"
-            style="flex: 1; padding: 0.8rem; border-radius: 8px; border: 1px solid var(--card-border); background: var(--input-bg); color: var(--text);" />
-          <button id="dc-send-btn"
-            style="display: inline-flex; align-items: center; justify-content: center; width: auto; padding: 0.8rem 1.2rem; background: var(--accent-gradient); color: white; border-radius: 8px; border: none; cursor: pointer;"><i
-              class="ri-send-plane-fill"></i></button>
+      </div>
+
+      <!-- SUBVIEW 2: Diet Planner -->
+      <div id="subview-diet-coach-planner" class="diet-coach-subview" style="display: none;">
+
+        <!-- Planner Generator Card -->
+        <div class="card card-wide" style="margin-bottom: 1.5rem;">
+          <div class="card-header-flex" style="margin-bottom: 0.75rem;">
+            <div>
+              <h2 style="display: flex; align-items: center; gap: 8px; margin: 0;">
+                <span class="icon"><i class="ri-restaurant-fill"></i></span>
+                AI Diet Planner
+              </h2>
+              <p style="font-size: 0.85rem; color: var(--text-light); margin: 6px 0 0 0; line-height: 1.4;">
+                Generate a personalized daily meal and nutrition plan tailored to your biometrics, calorie needs, and
+                fitness goals.
+              </p>
+            </div>
+          </div>
+
+          <!-- User Biometrics Summary Bar -->
+          <div class="planner-metrics-bar" id="planner-metrics-bar">
+            <div class="planner-metrics-items"
+              style="display: flex; gap: 16px; flex-wrap: wrap; font-size: 0.88rem; align-items: center;">
+              <div><span style="color: var(--text-light);">Weight:</span> <strong id="planner-stat-weight"
+                  style="color: var(--text);">-- kg</strong></div>
+              <div><span style="color: var(--text-light);">Height:</span> <strong id="planner-stat-height"
+                  style="color: var(--text);">-- cm</strong></div>
+              <div><span style="color: var(--text-light);">BMI:</span> <strong id="planner-stat-bmi"
+                  style="color: var(--accent-end);">--</strong></div>
+              <div><span style="color: var(--text-light);">Goal:</span> <strong id="planner-stat-goal"
+                  style="color: var(--text);">--</strong></div>
+            </div>
+            <button type="button" id="btn-edit-planner-prefs"
+              style="background: var(--surface-color, rgba(255,255,255,0.05)); border: 1px solid var(--card-border); color: var(--text); font-size: 0.8rem; padding: 6px 12px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; gap: 6px; font-weight: 600; transition: all 0.2s ease;">
+              <i class="ri-equalizer-line"></i> Preferences
+            </button>
+          </div>
+
+          <!-- Generate AI Diet Plan CTA Button -->
+          <button id="btn-generate-diet-plan-main" class="btn-primary"
+            style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 0.6rem; padding: 0.85rem 1.5rem; font-size: 1rem; font-weight: 700; border-radius: 12px; background: var(--accent-gradient); color: white; border: none; cursor: pointer; box-shadow: 0 4px 15px rgba(239, 68, 68, 0.2); transition: transform 0.2s, box-shadow 0.2s;">
+            <i class="ri-ai-generate"></i> Generate AI Diet Plan
+          </button>
         </div>
+
+        <!-- Active Diet Plan Card -->
+        <div class="card card-wide" id="planner-active-plan-card" style="margin-bottom: 1.5rem;">
+          <div class="card-header-flex planner-plan-header"
+            style="margin-bottom: 1rem; align-items: center; justify-content: space-between;">
+            <div style="display: flex; align-items: center; gap: 8px; min-width: 0;">
+              <h2 style="margin: 0; display: flex; align-items: center; gap: 8px; min-width: 0;">
+                <span class="icon"><i class="ri-file-list-3-line"></i></span>
+                <span id="planner-active-plan-title"
+                  style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Current Diet Plan</span>
+              </h2>
+            </div>
+            <div class="planner-header-actions" style="display: flex; align-items: center; gap: 8px;">
+              <span id="planner-plan-date"
+                style="font-size: 0.8rem; color: var(--text-light); font-weight: 500;"></span>
+              <button type="button" id="btn-rename-active-diet-plan" class="btn-action-plan btn-rename-plan hidden"
+                title="Rename diet plan">
+                <i class="ri-edit-2-line"></i> Rename
+              </button>
+              <button type="button" id="btn-delete-active-diet-plan" class="btn-action-plan btn-delete-plan hidden"
+                title="Delete current diet plan">
+                <i class="ri-delete-bin-line"></i> Delete
+              </button>
+            </div>
+          </div>
+
+          <!-- Empty State (shown when no plan generated yet) -->
+          <div id="planner-empty-state" style="text-align: center; padding: 2.5rem 1rem;">
+            <div
+              style="width: 56px; height: 56px; border-radius: 16px; background: rgba(var(--accent-start-rgb), 0.1); display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem; color: var(--accent-start); font-size: 1.6rem;">
+              <i class="ri-restaurant-2-line"></i>
+            </div>
+            <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 0.4rem; color: var(--text);">No Diet Plan
+              Generated Yet</h3>
+            <p
+              style="font-size: 0.88rem; color: var(--text-light); max-width: 420px; margin: 0 auto; line-height: 1.5;">
+              Click "Generate AI Diet Plan" above to create an AI-powered nutrition plan with personalized calories,
+              macros, and meal breakdowns.
+            </p>
+          </div>
+
+          <!-- AI Diet Plan Active Content -->
+          <div id="ai-diet-plan-card" class="hidden" style="animation: fadeIn 0.3s ease;">
+            <p id="ai-plan-summary"
+              style="font-size: 0.95rem; color: var(--text-light); margin-bottom: 1.25rem; line-height: 1.5;"></p>
+
+            <div class="diet-plan-stats-grid"
+              style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 1.25rem;">
+              <div
+                style="background: rgba(var(--accent-start-rgb), 0.1); padding: 14px; border-radius: 12px; text-align: center; border: 1px solid rgba(var(--accent-start-rgb), 0.2);">
+                <div
+                  style="font-size: 0.8rem; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600;">
+                  Daily Target</div>
+                <div id="ai-plan-calories"
+                  style="font-size: 1.4rem; font-weight: 800; color: var(--text); margin-top: 4px;">-- kcal</div>
+              </div>
+              <div
+                style="background: rgba(var(--accent-end-rgb), 0.1); padding: 14px; border-radius: 12px; text-align: center; border: 1px solid rgba(var(--accent-end-rgb), 0.2);">
+                <div
+                  style="font-size: 0.8rem; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600;">
+                  Target Macros</div>
+                <div id="ai-plan-macros"
+                  style="font-size: 1rem; font-weight: 700; color: var(--text); margin-top: 4px;">-- P | -- C | -- F
+                </div>
+              </div>
+            </div>
+
+            <h3
+              style="font-size: 1.05rem; font-weight: 700; margin-bottom: 0.75rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem; display: flex; align-items: center; gap: 6px;">
+              <i class="ri-cup-line" style="color: var(--accent-start);"></i> Meals Breakdown
+            </h3>
+            <div id="ai-plan-meals" style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 1.25rem;">
+              <!-- Meal items injected here -->
+            </div>
+
+            <h3
+              style="font-size: 1.05rem; font-weight: 700; margin-bottom: 0.75rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem; display: flex; align-items: center; gap: 6px;">
+              <i class="ri-lightbulb-line" style="color: var(--accent-end);"></i> Nutrition Tips & Notes
+            </h3>
+            <ul id="ai-plan-notes"
+              style="padding-left: 1.2rem; font-size: 0.9rem; color: var(--text-light); display: flex; flex-direction: column; gap: 6px; margin: 0;">
+              <!-- Notes injected here -->
+            </ul>
+          </div>
+        </div>
+
+        <!-- Past Plans Card -->
+        <div class="card card-wide" id="planner-past-plans-card">
+          <div class="card-header-flex" style="cursor: pointer; margin-bottom: 0;" id="past-plans-header">
+            <h3 style="font-size: 1.1rem; margin: 0; display: flex; align-items: center; gap: 6px;">
+              <span class="icon"><i class="ri-history-line"></i></span> Past Diet Plans
+            </h3>
+            <i class="ri-arrow-down-s-line" id="past-plans-toggle-icon"
+              style="transition: transform 0.3s ease; font-size: 1.2rem;"></i>
+          </div>
+          <div id="past-plans-content" class="hidden" style="margin-top: 1rem;">
+            <div id="past-plans-list" style="display: flex; flex-direction: column; gap: 10px;">
+              <div style="text-align: center; color: var(--text-light); font-size: 0.9rem;">No past plans found.</div>
+            </div>
+          </div>
+        </div>
+
       </div>
     </div>
 
@@ -3124,42 +3266,480 @@
     <button id="timer-toggle-icon">⏱️</button>
   </div>
 
-  <!-- Routines Modal -->
+  <!-- Routines & Training Guide Modal -->
   <div id="modal-routines" class="modal hidden">
-    <div class="modal-content">
+    <div class="modal-content routines-modal-content">
       <span class="close-modal" id="close-routines-modal">&times;</span>
-      <h2><span class="routine-modal-icon"></span> Manage Routines</h2>
 
-      <!-- List View -->
-      <div id="routines-list-view">
-        <div id="saved-routines-list" style="display:flex; flex-direction:column; gap:0.5rem; margin-bottom:1.5rem;">
-        </div>
-        <button id="btn-new-routine"
-          style="background:var(--input-bg); color:var(--text); border:1px dashed var(--accent-start); box-shadow:none;">+
-          Create New Routine</button>
+      <div class="routines-modal-header">
+        <h2 style="margin: 0; display: flex; align-items: center; gap: 8px;">
+          <span class="routine-modal-icon"></span> Routines & Training Guide
+        </h2>
       </div>
 
-      <!-- Create View -->
-      <div id="create-routine-view" class="hidden">
-        <h3 id="create-routine-title"
-          style="text-align:left; margin:0 0 1rem 0; font-size:1rem; color:var(--accent-end);">Create Routine</h3>
-        <input type="text" id="new-routine-name" placeholder="Routine Name (e.g. Leg Day)" style="margin-bottom:1rem;">
-        <p style="font-size:0.85rem; font-weight:700; color:var(--text-light); margin-bottom:0.5rem;">Select
-          Exercises:
-        </p>
-        <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.5rem;">
-          <input type="text" id="routine-custom-exercise-input" placeholder="Type a custom exercise..."
-            style="flex:1; padding:0.6rem 1rem; border-radius:12px; border:1px solid var(--card-border); background:var(--input-bg); color:var(--text); font-size:0.9rem;">
-          <button id="btn-add-routine-custom-exercise" type="button"
-            style="background:var(--accent-start); color:white; border:none; border-radius:12px; width:40px; height:40px; display:flex; align-items:center; justify-content:center; cursor:pointer;"
-            title="Add Custom Exercise"><i class="ri-add-line"></i></button>
+      <!-- Pill Toggle between My Routines and Training Guide -->
+      <div class="routines-top-toggle" id="routines-top-toggle">
+        <button type="button" class="routine-tab-btn active" id="tab-btn-routines" data-view="routines">
+          <i class="ri-list-check-2"></i> My Routines
+        </button>
+        <button type="button" class="routine-tab-btn" id="tab-btn-training-guide" data-view="guide">
+          <i class="ri-sparkling-fill"></i> Training Guide
+          <span class="guide-active-dot hidden" id="guide-active-dot" title="Active Plan"></span>
+        </button>
+      </div>
+
+      <!-- AI Biometric Scanner Generation Overlay (Option 1) - Positioned over entire visible modal -->
+      <div id="guide-generating-overlay" class="guide-generating-overlay hidden" style="display: none;">
+        <!-- Ambient radial backlight aura -->
+        <div class="scanner-ambient-aura"></div>
+
+        <div class="biometric-scanner-card">
+          <!-- Cyber HUD Corner Brackets -->
+          <div class="scanner-corner top-left"></div>
+          <div class="scanner-corner top-right"></div>
+          <div class="scanner-corner bottom-left"></div>
+          <div class="scanner-corner bottom-right"></div>
+
+          <!-- Orbit Ring & Core Icon -->
+          <div class="scanner-radar-wrapper">
+            <div class="scanner-orbit-ring"></div>
+            <div class="scanner-core-icon">
+              <i class="ri-sparkling-2-fill"></i>
+            </div>
+          </div>
+
+          <!-- Scanner Header -->
+          <div class="scanner-card-header">
+            <div class="scanner-eyebrow-pill">
+              <span class="scanner-live-dot"></span>
+              <span class="scanner-eyebrow-text">AI NEURAL SYNTHESIS</span>
+            </div>
+            <h4 class="scanner-main-title">Crafting Custom Workout Split</h4>
+          </div>
+
+          <!-- Rotating Step Ticker with Step Badge -->
+          <div class="scanner-ticker-container">
+            <span class="scanner-step-badge" id="scanner-step-badge">STEP 1/4</span>
+            <div class="scanner-ticker-step" id="scanner-ticker-step">
+              <i class="ri-user-search-line scanner-step-icon"></i>
+              <span id="scanner-ticker-text">Analyzing recovery capacity & experience level...</span>
+            </div>
+          </div>
         </div>
-        <div id="exercise-selection-list" class="selection-grid"
-          style="max-height:300px; overflow-y:auto; margin-bottom:1rem; border:1px solid var(--card-border); padding:0.5rem; border-radius:12px;">
+      </div>
+
+      <!-- TAB 1: MY ROUTINES -->
+      <div id="routines-tab-content" class="routine-tab-page">
+        <!-- List View -->
+        <div id="routines-list-view">
+          <div id="saved-routines-list" style="display:flex; flex-direction:column; gap:0.5rem; margin-bottom:1.5rem;">
+          </div>
+          <button id="btn-new-routine"
+            style="background:var(--input-bg); color:var(--text); border:1.5px dashed var(--accent-start); box-shadow:none;">+
+            Create Custom Routine</button>
         </div>
-        <button id="btn-save-routine">Save Routine</button>
-        <button id="btn-cancel-create"
-          style="background:transparent; color:var(--text-light); box-shadow:none; margin-top:0.5rem;">Cancel</button>
+
+        <!-- Create / Edit Routine View -->
+        <div id="create-routine-view" class="create-routine-view hidden">
+          <!-- Top Bar: Back & Title & Selected Pill -->
+          <div class="create-routine-topbar">
+            <div class="create-routine-topbar-left">
+              <button type="button" id="btn-routine-back" class="btn-routine-back" title="Back to routines">
+                <i class="ri-arrow-left-s-line"></i>
+              </button>
+              <h3 id="create-routine-title" class="create-routine-title">Create Routine</h3>
+            </div>
+            <span class="routine-selected-badge" id="routine-selected-count">0 selected</span>
+          </div>
+
+          <!-- Routine Name Input -->
+          <div class="create-routine-name-row">
+            <input type="text" id="new-routine-name" placeholder="Routine Name (e.g. Chest & Triceps, Leg Day...)"
+              class="create-routine-name-input" maxlength="50" autocomplete="off">
+          </div>
+
+          <!-- Unified Search & Custom Exercise Row -->
+          <div class="create-routine-search-row" id="create-routine-search-row">
+            <!-- Standard Search Input Wrap -->
+            <div class="routine-search-input-wrap" id="routine-search-wrap">
+              <i class="ri-search-2-line routine-search-icon"></i>
+              <input type="search" id="routine-exercise-search" placeholder="Search exercises or add custom..."
+                class="routine-search-input" autocomplete="off" autocorrect="off" autocapitalize="none"
+                spellcheck="false" inputmode="search">
+              <button type="button" id="btn-clear-routine-search" class="btn-clear-search hidden" title="Clear search">
+                <i class="ri-close-line"></i>
+              </button>
+            </div>
+
+            <!-- Sliding Custom Exercise Input Wrap -->
+            <div class="routine-custom-input-wrap hidden" id="routine-custom-wrap">
+              <i class="ri-pencil-line routine-custom-input-icon"></i>
+              <input type="text" id="routine-custom-exercise-inline" placeholder="Enter custom exercise name..."
+                class="routine-custom-inline-input" maxlength="60" autocomplete="off" autocorrect="off"
+                spellcheck="false">
+            </div>
+
+            <!-- Custom Exercise Actions -->
+            <div class="routine-custom-actions-wrap" id="routine-custom-actions">
+              <button type="button" id="btn-add-routine-custom-exercise" class="btn-add-custom-exercise"
+                title="Add custom exercise">
+                <i class="ri-add-line"></i> <span>Custom</span>
+              </button>
+
+              <div class="custom-input-active-btns hidden" id="custom-input-active-btns">
+                <button type="button" id="btn-confirm-custom-exercise" class="btn-custom-action btn-custom-confirm"
+                  title="Add custom exercise">
+                  <i class="ri-check-line"></i>
+                </button>
+                <button type="button" id="btn-cancel-custom-exercise" class="btn-custom-action btn-custom-cancel"
+                  title="Cancel">
+                  <i class="ri-close-line"></i>
+                </button>
+              </div>
+            </div>
+
+            <input type="hidden" id="routine-custom-exercise-input">
+          </div>
+
+          <!-- Muscle Group Category Filter Chips -->
+          <div class="routine-category-chips" id="routine-category-chips">
+            <button type="button" class="routine-cat-chip active" data-category="all">All</button>
+            <button type="button" class="routine-cat-chip" data-category="chest">Chest</button>
+            <button type="button" class="routine-cat-chip" data-category="back">Back</button>
+            <button type="button" class="routine-cat-chip" data-category="shoulder">Shoulders</button>
+            <button type="button" class="routine-cat-chip" data-category="legs">Legs</button>
+            <button type="button" class="routine-cat-chip" data-category="arms">Arms</button>
+            <button type="button" class="routine-cat-chip" data-category="core">Core</button>
+            <button type="button" class="routine-cat-chip" data-category="custom">Custom</button>
+          </div>
+
+          <!-- Scrollable Exercise Selection List -->
+          <div id="exercise-selection-list" class="exercise-selection-list">
+          </div>
+
+          <!-- Bottom Actions Row -->
+          <div class="create-routine-footer">
+            <button type="button" id="btn-cancel-create" class="btn-create-cancel">Cancel</button>
+            <button type="button" id="btn-save-routine" class="btn-create-save">
+              <i class="ri-check-line"></i> <span id="btn-save-label">Save Routine</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: TRAINING GUIDE & WORKOUT PLAN -->
+      <div id="training-guide-tab-content" class="routine-tab-page hidden">
+        <!-- SETUP VIEW (Configure / Generate) -->
+        <div id="guide-setup-view" class="guide-subview">
+          <div class="guide-setup-header">
+            <h3><i class="ri-sparkling-fill" style="color: var(--accent-start);"></i> AI Training Guide & Plan Generator
+            </h3>
+            <p>Tailored for beginner, intermediate, and advanced lifters with goal progression and joint-protection
+              protocols.</p>
+          </div>
+
+          <form id="guide-setup-form" onsubmit="return false;">
+            <!-- Experience Level -->
+            <div class="guide-form-group">
+              <label class="guide-field-label"><i class="ri-user-star-line"></i> Experience Level</label>
+              <div class="guide-level-cards">
+                <div class="guide-radio-card" data-level="beginner">
+                  <input type="radio" name="guide-level" value="beginner">
+                  <div class="card-badge green">Beginner</div>
+                  <div class="card-desc">Master compound form & linear strength progression.</div>
+                </div>
+                <div class="guide-radio-card active" data-level="intermediate">
+                  <input type="radio" name="guide-level" value="intermediate" checked>
+                  <div class="card-badge yellow">Intermediate</div>
+                  <div class="card-desc">Progressive overload, volume balance & periodization.</div>
+                </div>
+                <div class="guide-radio-card" data-level="advanced">
+                  <input type="radio" name="guide-level" value="advanced">
+                  <div class="card-badge purple">Advanced</div>
+                  <div class="card-desc">High stimulus-to-fatigue, weak-point specialization.</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Goal Selection -->
+            <div class="guide-form-group">
+              <label class="guide-field-label"><i class="ri-focus-3-line"></i> Primary Goal</label>
+              <div class="guide-pill-grid">
+                <label class="guide-pill-card active" data-goal="hypertrophy">
+                  <input type="radio" name="guide-goal" value="hypertrophy" checked>
+                  <span>💪 Hypertrophy (Muscle)</span>
+                </label>
+                <label class="guide-pill-card" data-goal="strength">
+                  <input type="radio" name="guide-goal" value="strength">
+                  <span>🏋️ Strength & Power</span>
+                </label>
+                <label class="guide-pill-card" data-goal="fat_loss">
+                  <input type="radio" name="guide-goal" value="fat_loss">
+                  <span>🔥 Fat Loss & Definition</span>
+                </label>
+                <label class="guide-pill-card" data-goal="fitness">
+                  <input type="radio" name="guide-goal" value="fitness">
+                  <span>⚡ Athletic Fitness</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Days & Split Row -->
+            <div class="guide-form-row">
+              <div class="guide-form-col">
+                <label class="guide-field-label"><i class="ri-calendar-event-line"></i> Days Per Week</label>
+                <div class="guide-days-selector">
+                  <button type="button" class="guide-day-opt" data-days="2">2</button>
+                  <button type="button" class="guide-day-opt" data-days="3">3</button>
+                  <button type="button" class="guide-day-opt active" data-days="4">4</button>
+                  <button type="button" class="guide-day-opt" data-days="5">5</button>
+                  <button type="button" class="guide-day-opt" data-days="6">6</button>
+                </div>
+              </div>
+              <div class="guide-form-col">
+                <label class="guide-field-label" for="guide-split-select"><i class="ri-layout-grid-line"></i> Workout
+                  Split</label>
+                <div class="custom-guide-select-wrap">
+                  <select id="guide-split-select" class="guide-select">
+                    <option value="recommended">✨ AI Recommended Split</option>
+                    <option value="upper_lower">Upper / Lower Split</option>
+                    <option value="ppl">Push / Pull / Legs (PPL)</option>
+                    <option value="full_body">Full Body Split</option>
+                    <option value="arnold">Arnold Split (Chest/Back, Arms, Legs)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Equipment Selection -->
+            <div class="guide-form-group">
+              <label class="guide-field-label" for="guide-equipment-select"><i class="ri-building-line"></i> Equipment
+                Access</label>
+              <select id="guide-equipment-select" class="guide-select">
+                <option value="gym">Full Commercial Gym (Barbells, Dumbbells, Cables, Machines)</option>
+                <option value="dumbbells">Dumbbells & Bench (Home Gym)</option>
+                <option value="bodyweight">Bodyweight & Calisthenics Only</option>
+              </select>
+            </div>
+
+            <!-- Injury Limitation Checkbox -->
+            <div class="guide-form-group guide-injury-check-box">
+              <label class="guide-checkbox-wrap">
+                <input type="checkbox" id="guide-has-injury-check">
+                <span><i class="ri-first-aid-kit-line" style="color: #fbbf24;"></i> I have an injury or joint limitation
+                  right now</span>
+              </label>
+
+              <div id="guide-setup-injury-fields" class="guide-setup-injury-fields hidden">
+                <div class="guide-injury-inputs-row">
+                  <div style="flex: 1; min-width: 140px;">
+                    <label class="guide-sub-label">Injured Area</label>
+                    <select id="guide-setup-injury-area" class="guide-select">
+                      <option value="lower_back">Lower Back (Lumbar/Disc)</option>
+                      <option value="shoulder">Shoulder / Rotator Cuff</option>
+                      <option value="knee">Knee / Patella</option>
+                      <option value="elbow_wrist">Elbow / Wrist</option>
+                      <option value="hip">Hip / Hip Flexor</option>
+                      <option value="neck">Neck / Upper Trap</option>
+                      <option value="ankle">Ankle / Achilles</option>
+                    </select>
+                  </div>
+                  <div style="flex: 1; min-width: 140px;">
+                    <label class="guide-sub-label">Severity</label>
+                    <select id="guide-setup-injury-severity" class="guide-select">
+                      <option value="mild">Mild Soreness / Discomfort</option>
+                      <option value="moderate" selected>Moderate Strain / Pain</option>
+                      <option value="severe">Severe / Active Recovery</option>
+                    </select>
+                  </div>
+                </div>
+                <input type="text" id="guide-setup-injury-notes"
+                  placeholder="Specific pain notes (e.g. avoid overhead pressing or deep squats)" class="guide-input">
+              </div>
+            </div>
+
+            <!-- Buttons -->
+            <div class="guide-setup-btn-row">
+              <button type="button" id="btn-generate-training-plan" class="btn-primary btn-generate-guide">
+                <i class="ri-sparkling-fill"></i> Generate Training Plan
+              </button>
+              <button type="button" id="btn-cancel-guide-setup" class="btn-cancel-setup hidden">
+                Back to Plan
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- ACTIVE PLAN VIEW -->
+        <div id="guide-active-view" class="guide-subview hidden">
+          <!-- Active Plan Header Card -->
+          <div class="guide-active-header-card">
+            <div class="guide-active-header-top">
+              <div>
+                <div class="guide-meta-badge-row">
+                  <span class="guide-badge level" id="guide-view-level-badge">INTERMEDIATE</span>
+                  <span class="guide-badge goal" id="guide-view-goal-badge">HYPERTROPHY</span>
+                  <span class="guide-badge days" id="guide-view-days-badge">4 Days/Wk</span>
+                </div>
+                <h3 class="guide-plan-title" id="guide-view-plan-title">4-Day Upper/Lower Split</h3>
+              </div>
+              <button type="button" class="btn-guide-new-plan" id="btn-guide-new-plan" title="Configure New Plan">
+                <i class="ri-refresh-line"></i> New Plan
+              </button>
+            </div>
+            <p class="guide-plan-overview" id="guide-view-plan-overview">
+              A 4-day undulating upper/lower split focusing on progressive overload and balanced muscular development.
+            </p>
+          </div>
+
+          <!-- INJURY PROTOCOL BANNER / MANAGEMENT CARD -->
+          <div class="guide-injury-card" id="guide-injury-card">
+            <!-- Healthy State Banner -->
+            <div class="injury-banner healthy" id="injury-banner-healthy">
+              <div class="injury-banner-left">
+                <div class="injury-icon-circle green">
+                  <i class="ri-shield-check-fill"></i>
+                </div>
+                <div>
+                  <strong class="injury-status-heading">Status: Healthy & Unrestricted</strong>
+                  <p class="injury-status-sub">All primary compound lifts and standard volumes active.</p>
+                </div>
+              </div>
+              <button type="button" class="btn-report-injury" id="btn-report-injury">
+                <i class="ri-first-aid-kit-line"></i> Report Injury
+              </button>
+            </div>
+
+            <!-- Injured State Banner -->
+            <div class="injury-banner injured hidden" id="injury-banner-injured">
+              <div class="injury-banner-left">
+                <div class="injury-icon-circle amber">
+                  <i class="ri-alert-fill"></i>
+                </div>
+                <div>
+                  <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                    <strong class="injury-status-heading" style="color: #fbbf24;">Active Injury: <span
+                        id="injury-display-area">Lower Back</span> (<span
+                        id="injury-display-sev">Moderate</span>)</strong>
+                    <span class="injury-active-pill">Protocol Active</span>
+                  </div>
+                  <p class="injury-status-sub" id="injury-display-guideline">
+                    Spinal compression lifts substituted for supported alternatives. Warm-up adjusted.
+                  </p>
+                </div>
+              </div>
+              <div class="injury-banner-actions">
+                <button type="button" class="btn-healed" id="btn-clear-injury" title="I am fully recovered">
+                  <i class="ri-heart-pulse-fill"></i> I'm Healed (Restore Plan)
+                </button>
+                <button type="button" class="btn-edit-injury" id="btn-edit-injury" title="Modify Injury Details">
+                  <i class="ri-edit-2-line"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Day Navigation Tabs -->
+          <div class="guide-days-nav-wrapper">
+            <div class="guide-days-nav" id="guide-days-nav">
+              <!-- Day buttons injected here -->
+            </div>
+          </div>
+
+          <!-- Day Content -->
+          <div id="guide-day-content" class="guide-day-content">
+            <!-- Warm-up Section -->
+            <div class="guide-warmup-card" id="guide-day-warmup">
+              <!-- Warmup injected here -->
+            </div>
+
+            <!-- Exercises List -->
+            <div class="guide-exercises-list" id="guide-day-exercises-list">
+              <!-- Exercise cards injected here -->
+            </div>
+
+            <!-- Day Actions Footer -->
+            <div class="guide-day-footer-actions">
+              <button type="button" class="btn-guide-start-day" id="btn-guide-start-day">
+                <i class="ri-play-fill"></i> Start This Workout
+              </button>
+              <button type="button" class="btn-guide-save-routine" id="btn-guide-save-routine">
+                <i class="ri-bookmark-line"></i> Save to My Routines
+              </button>
+              <button type="button" class="btn-guide-save-all-routines" id="btn-guide-save-all-routines"
+                title="Add all days to My Routines">
+                <i class="ri-folder-add-line"></i> Add All Days
+              </button>
+              <button type="button" class="btn-guide-discard-plan" id="btn-guide-discard-plan"
+                title="Discard this split and make a new one">
+                <i class="ri-delete-bin-line"></i> Discard Split
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Injury Report / Edit Modal Overlay -->
+  <div id="modal-injury-edit" class="confirm-overlay hidden">
+    <div class="confirm-modal injury-edit-modal">
+      <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 0.75rem;">
+        <div
+          style="width: 38px; height: 38px; border-radius: 10px; background: rgba(245, 158, 11, 0.15); display: flex; align-items: center; justify-content: center; color: #fbbf24; font-size: 1.25rem; flex-shrink: 0;">
+          <i class="ri-first-aid-kit-line"></i>
+        </div>
+        <div>
+          <h3 style="margin: 0; font-size: 1.15rem; font-weight: 700; color: var(--text);">Report or Update Injury</h3>
+          <span style="font-size: 0.78rem; color: var(--text-light);">Dynamic Joint-Protection Protocol</span>
+        </div>
+      </div>
+      <p style="font-size: 0.85rem; color: var(--text-light); margin-bottom: 1.2rem; line-height: 1.45;">
+        Specify your injury below. FitTrack will automatically modify all contraindicated compound exercises across your
+        plan with safe, evidence-based alternatives.
+      </p>
+
+      <div style="display: flex; flex-direction: column; gap: 0.9rem; margin-bottom: 1.3rem;">
+        <div>
+          <label
+            style="font-size: 0.82rem; font-weight: 600; display: block; margin-bottom: 5px; color: var(--text);">Injured
+            Joint / Area</label>
+          <select id="injury-modal-area-select" class="guide-select" style="width: 100%;">
+            <option value="lower_back">Lower Back (Lumbar Strain / Disc / Sciatica)</option>
+            <option value="shoulder">Shoulder (Rotator Cuff / Impingement / AC Joint)</option>
+            <option value="knee">Knee (Patellar Tendonitis / Meniscus)</option>
+            <option value="elbow_wrist">Elbow / Wrist (Tennis Elbow / Tendonitis)</option>
+            <option value="hip">Hip (Impingement / Hip Flexor Strain)</option>
+            <option value="neck">Neck / Upper Trap Strain</option>
+            <option value="ankle">Ankle / Achilles</option>
+          </select>
+        </div>
+
+        <div>
+          <label
+            style="font-size: 0.82rem; font-weight: 600; display: block; margin-bottom: 5px; color: var(--text);">Severity</label>
+          <select id="injury-modal-severity-select" class="guide-select" style="width: 100%;">
+            <option value="mild">Mild Discomfort (Caution / High-rep control)</option>
+            <option value="moderate" selected>Moderate Strain (Substitute high-risk compound lifts)</option>
+            <option value="severe">Severe / Active Recovery (Strict rehabilitation alternatives)</option>
+          </select>
+        </div>
+
+        <div>
+          <label
+            style="font-size: 0.82rem; font-weight: 600; display: block; margin-bottom: 5px; color: var(--text);">Specific
+            Pain Notes (Optional)</label>
+          <input type="text" id="injury-modal-notes-input" class="guide-input"
+            placeholder="e.g. Pain during deep flexion or overhead pressing" style="width: 100%;">
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 10px;">
+        <button type="button" id="btn-injury-modal-cancel" class="btn-cancel"
+          style="flex: 1; padding: 0.75rem; border-radius: 12px; background: transparent; color: var(--text-light); border: 1px solid var(--card-border); cursor: pointer;">Cancel</button>
+        <button type="button" id="btn-injury-modal-save" class="btn-save"
+          style="flex: 1; padding: 0.75rem; border-radius: 12px; background: #f59e0b; color: #fff; font-weight: 700; border: none; cursor: pointer;">Apply
+          Modifications</button>
       </div>
     </div>
   </div>
@@ -3425,7 +4005,8 @@
     <div class="food-db-modal-card">
       <!-- Modal Top Header -->
       <div class="food-db-modal-header">
-        <div class="food-db-modal-title-row" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; flex: 1;">
+        <div class="food-db-modal-title-row"
+          style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; flex: 1;">
           <h3 id="food-db-modal-title"
             style="margin: 0; font-size: 1.25rem; font-weight: 800; color: var(--text, #f8fafc); line-height: 1.3;">
             Food Name</h3>
@@ -3436,8 +4017,9 @@
           <i class="ri-close-line"></i>
         </button>
       </div>
-      <p id="food-db-modal-subtitle" class="food-db-modal-desc" style="margin-top: -0.2rem;">Detailed food description and portion</p>
-      
+      <p id="food-db-modal-subtitle" class="food-db-modal-desc" style="margin-top: -0.2rem;">Detailed food description
+        and portion</p>
+
       <!-- Serving Unit Pills -->
       <div class="food-db-modal-units-wrap">
         <div id="food-db-modal-units" class="food-units-pills-row">
@@ -3574,7 +4156,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
-  <script type="module" src="script.js?v=141"></script>
+  <script type="module" src="script.js?v=164"></script>
   <script>
     // EMERGENCY FIX: Unregister Service Worker to clear cache issues
     if ('serviceWorker' in navigator) {

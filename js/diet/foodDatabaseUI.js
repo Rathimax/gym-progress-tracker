@@ -399,7 +399,12 @@ export function initFoodDatabase({ db, auth, dietService, gamificationModule, sh
         renderFoodList();
 
         try {
+            const reqHeaders = typeof window.getAuthHeaders === 'function'
+                ? await window.getAuthHeaders({ 'Accept': 'application/json' })
+                : { 'Accept': 'application/json' };
+
             const res = await fetch(`/api/search-food?q=${encodeURIComponent(cleanQ)}`, {
+                headers: reqHeaders,
                 signal: globalSearchAbortController.signal
             });
             if (res.ok) {

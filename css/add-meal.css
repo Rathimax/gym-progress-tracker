@@ -1,12 +1,14 @@
 /* =========================================
-   ADD MEAL - Unified Toggle
+   ADD MEAL & DIET COACH - Unified Views with Top Toggle
    ========================================= */
-#view-diet-add-meal.active-view {
+#view-diet-add-meal.active-view,
+#view-diet-ai-coach.active-view {
   display: flex !important;
-  flex-direction: column;
-  align-items: stretch;
-  justify-content: flex-start;
-  width: 100%;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: flex-start !important;
+  width: 100% !important;
+  gap: 0 !important;
 }
 
 .add-meal-toggle {

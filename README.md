@@ -1,6 +1,6 @@
 # 🚀 FitTrack: The Intelligent Gym & Diet Ecosystem
 
-[![Version](https://img.shields.io/badge/version-1.1.0-blue.svg)](https://github.com/Rathimax/gym-progress-tracker)
+[![Version](https://img.shields.io/badge/version-1.2.0-blue.svg)](https://github.com/Rathimax/gym-progress-tracker)
 [![License: ISC](https://img.shields.io/badge/License-ISC-brightgreen.svg)](https://opensource.org/licenses/ISC)
 [![Framework: Express](https://img.shields.io/badge/Backend-Express-black.svg)](https://expressjs.com/)
 [![AI: Gemini 2.5 Flash](https://img.shields.io/badge/AI-Gemini%202.5%20Flash-orange.svg)](https://ai.google.dev/)
@@ -34,6 +34,14 @@ Fitness enthusiasts often struggle with:
     *   **1RM Calculator**: Estimate your strength potential.
     *   **BMI & Body Fat (Navy Method)**: Professional-grade body metric calculators.
 *   **Active Routine Widget**: Keep your current workout front and center.
+*   **Routines & Training Guide Ecosystem**:
+    *   **Custom Routine Builder**: Create, edit, and organize personalized routines with an indexed library of 140+ gym exercises.
+    *   **Smart Search & Category Chips**: Multi-token, synonym-aware search indexing (e.g. searching "shoulder press" matches overhead presses, dumbbells, and machine variations) with instant category filtering across Chest, Back, Shoulders, Legs, Arms, Core, and Custom.
+    *   **Sliding Inline Custom Exercise Input**: Add new bespoke exercises on the fly with a clean sliding input, confirmation checkmark, and automatic selection.
+    *   **Collapsible Multi-Day Splits**: View full training splits (PPL, Arnold, Upper/Lower) with expandable day accordions, exercise counts, and quick-load options.
+*   **Active Injury Management & Dynamic Substitution Engine**:
+    *   Report and track injuries by joint/area (Lower Back, Shoulder, Knee, Elbow/Wrist, Hip, Neck, Ankle) and severity (Mild, Moderate, Severe).
+    *   Automatic exercise replacement: swaps high-risk compound lifts (e.g. spinal compression or extreme humeral internal rotation) for supported, joint-friendly alternatives and customized warm-up protocols.
 
 ### 🥗 Diet Mode
 *   **Macro Dashboard**: Real-time tracking of Calories, Protein, Carbs, and Fats.
@@ -41,6 +49,7 @@ Fitness enthusiasts often struggle with:
 *   **Meal Management**: Categorize meals (Breakfast, Lunch, Dinner, Snack) with precise nutritional data.
 *   **Weekly Analytics**: Understand your nutritional trends and consistency scores.
 *   **AI Diet Plan**: Tailored daily menus, macro metrics, and guidelines generated directly by Gemini AI based on your physical metrics.
+*   **Verified Food Database UI**: Search and log verified foods with instant macro population, paginated load-more controls, and fallback lookups via USDA FoodData Central and OpenFoodFacts.
 
 ### 👥 Social & Strength League
 *   **Friend Connection**: Share and connect with other users via custom friend codes.
@@ -75,17 +84,31 @@ A dedicated nutrition expert that lives in Diet Mode.
 - **Special Requirements Input**: A custom text area allows you to specify custom constraints (e.g., "I can eat eggs but no meat", "lactose intolerant", or "no peanuts") which Gemini seamlessly integrates into the recipe choices.
 - **Premium UX Animation**: Custom select dropdowns tailored for dark and light modes, combined with a playful animated fork & knife loading micro-animation that dances while your plan generates.
 
+### ⚡ AI Neural Workout Split Generator
+- **Guided Intake Questionnaire**: Gathers your experience level (Beginner, Intermediate, Advanced), fitness objective (Hypertrophy, Strength, Endurance), frequency (2-6 days/week), preferred split, and equipment access.
+- **Injury-Aware Generation**: Automatically integrates active injury protocols into the split generation prompt, ensuring all suggested lifts and warm-ups are 100% safe for your condition.
+- **Biometric Scanner Micro-HUD**: Features an animated "AI Neural Synthesis" scanner overlay with rotating step badges during split generation.
+
+---
+
+## 🛡️ Security, Auth & Rate Limiting
+
+*   **Server-Side Firebase JWT Authentication**: All AI and private backend endpoints enforce Bearer token verification using `jose` against Google's public JWKS certificates (`securetoken.google.com`).
+*   **Per-Endpoint Sliding-Window Rate Limiting**: Distributed rate limiting powered by Upstash Redis (`@upstash/ratelimit`), isolating heavy endpoints (`analyze-food`, `generate-diet-plan`, `generate-training-plan`) from lightweight chats.
+*   **Granular Cloud Firestore Rules**: Production security rules restricting private biometrics and workout entries strictly to account owners, while enabling public leaderboard reads and tamper-proof friend requests.
 
 ---
 
 ## 🛠️ Tech Stack
 
 - **Core**: HTML5, Vanilla JavaScript (ES Modules), CSS3
-- **Styling**: Tailwind CSS for rapid, responsive UI development.
-- **Backend**: Node.js & Express.
+- **Styling**: Tailwind CSS & modular component stylesheets.
+- **Backend**: Node.js & Express 5.
 - **Database**: Firebase Firestore for real-time sync and persistence.
-- **Auth**: Firebase Google Sign-In.
+- **Auth & Security**: Firebase Google Sign-In, `jose` (RS256 JWT JWKS verification), `helmet`.
+- **Rate Limiting & Cache**: `@upstash/ratelimit`, `@upstash/redis`, `@vercel/kv`.
 - **AI Engine**: Google Gemini API (2.5 Flash & Vision).
+- **External Data**: USDA FoodData Central API & OpenFoodFacts API.
 - **Frontend Motion**: Framer Motion (for smooth interactions).
 - **Icons**: Remix Icon.
 
@@ -93,7 +116,7 @@ A dedicated nutrition expert that lives in Diet Mode.
 
 ## 📱 PWA Support
 FitTrack is fully installable on **iOS** and **Android**.
-- **Offline Capability**: View your history even without a connection.
+- **Offline Capability**: View your history even without a connection via Service Worker caching.
 - **App-like Experience**: No browser bars, smooth transitions, and a custom gym-themed loading screen.
 
 ---
@@ -118,7 +141,14 @@ FitTrack is fully installable on **iOS** and **Android**.
 3.  **Environment Setup**
     Create a `.env` file in the root:
     ```env
+    # Required: Google Gemini AI
     GEMINI_API_KEY=your_gemini_api_key_here
+
+    # Optional / Production Security & Rate Limiting:
+    FIREBASE_PROJECT_ID=fittrack-app-f45d8
+    KV_REST_API_URL=your_upstash_redis_rest_url
+    KV_REST_API_TOKEN=your_upstash_redis_rest_token
+    USDA_API_KEY=your_usda_api_key_here
     ```
 4.  **Run Locally**
     ```bash

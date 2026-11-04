@@ -1,0 +1,97 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // -------------------------------------------------------------
+    // USERS COLLECTION & SUBCOLLECTIONS
+    // -------------------------------------------------------------
+    match /users/{userId} {
+      // Authenticated users can view public profiles (displayName, prs, friendCode, avatar)
+      allow read: if isAuthenticated();
+
+      // Only the account owner can create or delete their user record
+      allow create, delete: if isOwner(userId);
+
+      // Updates:
+      // 1. Account owner has full write permissions to their profile.
+      // 2. Another authenticated user can ONLY touch 'friends', and can ONLY add or remove THEIR OWN UID.
+      //    They can NEVER touch PRs, wipe friends, or tamper with another user's profile.
+      allow update: if isAuthenticated() && (
+        isOwner(userId) || (
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['friends']) &&
+          (
+            request.resource.data.friends.removeAll(resource.data.friends) == [request.auth.uid] ||
+            resource.data.friends.removeAll(request.resource.data.friends) == [request.auth.uid]
+          )
+        )
+      );
+
+      // Private biometric and personal health data (STRICTLY owner only!)
+      match /private/{docId} {
+        allow read, write: if isOwner(userId);
+      }
+
+      // Friend requests subcollection (Append-only inbox)
+      match /friendRequests/{senderId} {
+        // Anyone authenticated can create a request to this user IF senderId matches request.auth.uid
+        allow create: if isAuthenticated() 
+          && request.auth.uid == senderId 
+          && request.resource.data.fromUid == senderId;
+        
+        // Only the inbox owner can read or delete requests
+        allow read, delete: if isOwner(userId);
+        
+        // No edits to sent requests
+        allow update: if false;
+      }
+
+      // User subcollections (Diet, Meals, Recipes, Water, Exercise Tiers)
+      match /dietPlans/{planId} {
+        allow read, write: if isOwner(userId);
+      }
+
+      match /meals/{date}/items/{mealId} {
+        allow read, write: if isOwner(userId);
+      }
+
+      match /waterLogs/{date} {
+        allow read, write: if isOwner(userId);
+      }
+
+      match /recipes/{recipeId} {
+        allow read, write: if isOwner(userId);
+      }
+
+      match /exerciseTiers/{tierId} {
+        allow read, write: if isOwner(userId);
+      }
+    }
+
+    // -------------------------------------------------------------
+    // WORKOUTS COLLECTION
+    // -------------------------------------------------------------
+    match /workouts/{workoutId} {
+      allow read: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid;
+      allow update, delete: if isAuthenticated() && resource.data.userId == request.auth.uid;
+    }
+
+    // -------------------------------------------------------------
+    // BODYWEIGHT COLLECTION
+    // -------------------------------------------------------------
+    match /bodyweight/{bwId} {
+      allow read: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid;
+      allow update, delete: if isAuthenticated() && resource.data.userId == request.auth.uid;
+    }
+  }
+}

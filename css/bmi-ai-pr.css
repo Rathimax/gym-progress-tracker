@@ -252,16 +252,16 @@ button.refresh-btn:hover {
 
 /* ── Mobile: AI tab fills full available height ── */
 @media (max-width: 768px) {
-  #view-ai, #view-diet-ai-coach {
+  #view-ai {
     display: flex;
     flex-direction: column;
   }
 
-  #view-ai .card, #view-diet-ai-coach .card {
+  #view-ai .card {
     padding: 0.8rem; /* smaller padding for AI card to maximize space */
   }
 
-  #view-ai .card-wide, #view-diet-ai-coach .card-wide {
+  #view-ai .card-wide {
     flex: 1;
     height: 65vh !important;
   }

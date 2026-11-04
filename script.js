@@ -3,9 +3,9 @@
 // ==========================================
 import { initializeApp } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-app.js";
 import { getAuth, signInWithPopup, GoogleAuthProvider, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-auth.js";
-import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, query, orderBy, where, setDoc, getDoc, onSnapshot, enableIndexedDbPersistence } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore.js";
+import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, query, orderBy, where, setDoc, getDoc, onSnapshot, enableIndexedDbPersistence, writeBatch, deleteField } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore.js";
 import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-storage.js";
-import { initRoutines } from "./routines.js";
+import { initRoutines } from "./routines.js?v=103";
 import { initGamification } from "./gamification.js";
 import * as dietService from "./dietService.js"; // New Diet Service
 import { getLiftTier } from './js/services/strengthLeague.js';
@@ -52,6 +52,31 @@ const getLocalDateString = (d = new Date()) => {
     return `${year}-${month}-${day}`;
 };
 window.getLocalDateString = getLocalDateString;
+
+const getAuthHeaders = async (customHeaders = {}) => {
+    const headers = { 'Content-Type': 'application/json', ...customHeaders };
+    try {
+        if (auth && auth.currentUser) {
+            const token = await auth.currentUser.getIdToken();
+            headers['Authorization'] = `Bearer ${token}`;
+        }
+    } catch (err) {
+        console.warn('[auth] Could not attach ID token to request headers:', err);
+    }
+    return headers;
+};
+window.getAuthHeaders = getAuthHeaders;
+
+const escapeHtml = (str) => {
+    if (str === null || str === undefined) return '';
+    return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+};
+window.escapeHtml = escapeHtml;
 
 document.addEventListener('DOMContentLoaded', () => {
     // Handle back button / back swipe to prevent instant exit using hash routing
@@ -280,6 +305,16 @@ document.addEventListener('DOMContentLoaded', () => {
         // AI Diet Plan Elements
         btnGenerateDietPlan: document.getElementById('btn-generate-diet-plan'),
         btnGenerateDietPlanBf: document.getElementById('btn-generate-diet-plan-bf'),
+        btnGenerateDietPlanMain: document.getElementById('btn-generate-diet-plan-main'),
+        btnEditPlannerPrefs: document.getElementById('btn-edit-planner-prefs'),
+        btnToolsGotoDietPlanner: document.getElementById('btn-tools-goto-diet-planner'),
+        btnDeleteActiveDietPlan: document.getElementById('btn-delete-active-diet-plan'),
+        btnRenameActiveDietPlan: document.getElementById('btn-rename-active-diet-plan'),
+        plannerActivePlanTitle: document.getElementById('planner-active-plan-title'),
+        renameDietPlanOverlay: document.getElementById('rename-diet-plan-overlay'),
+        renameDietPlanInput: document.getElementById('rename-diet-plan-input'),
+        btnRenamePlanCancel: document.getElementById('btn-rename-plan-cancel'),
+        btnRenamePlanSave: document.getElementById('btn-rename-plan-save'),
         dietPrefsOverlay: document.getElementById('diet-prefs-overlay'),
         dietPrefGoal: document.getElementById('diet-pref-goal'),
         dietPrefType: document.getElementById('diet-pref-type'),
@@ -727,6 +762,7 @@ document.addEventListener('DOMContentLoaded', () => {
             notificationTimer = setTimeout(() => notif.classList.remove('show'), 2200);
         }
     };
+    window.showNotification = showNotification;
 
     const hideNotification = () => {
         const notif = document.getElementById('notification');
@@ -817,7 +853,23 @@ document.addEventListener('DOMContentLoaded', () => {
         try { const q2 = query(collection(db, "bodyweight"), where("userId", "==", user.uid), orderBy("date")); const s2 = await getDocs(q2); bwData = []; s2.forEach(doc => bwData.push({ id: doc.id, ...doc.data() })); } catch (e) { if (e.message.includes("indexes")) console.warn("Index Required for BodyWeight"); }
     };
     const deleteWorkoutFromServer = async (id) => { try { await deleteDoc(doc(db, "workouts", id)); return true; } catch (e) { return false; } };
-    const clearAllDataOnServer = async () => { showNotification("Deleting...", "info"); for (const w of data) await deleteDoc(doc(db, "workouts", w.id)); for (const bw of bwData) await deleteDoc(doc(db, "bodyweight", bw.id)); };
+    const clearAllDataOnServer = async () => {
+        showNotification("Deleting...", "info");
+        try {
+            const allDocRefs = [
+                ...data.map(w => doc(db, "workouts", w.id)),
+                ...bwData.map(bw => doc(db, "bodyweight", bw.id))
+            ];
+            for (let i = 0; i < allDocRefs.length; i += 400) {
+                const batch = writeBatch(db);
+                allDocRefs.slice(i, i + 400).forEach(dRef => batch.delete(dRef));
+                await batch.commit();
+            }
+        } catch (err) {
+            console.error("Batch delete failed:", err);
+            showNotification("Some items could not be deleted.", "error");
+        }
+    };
 
     // ==========================================
     // 5. UI & CALCULATIONS
@@ -2270,9 +2322,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const headerProfile = document.getElementById('header-profile');
 
         // ADD MEAL: Sub-mode toggle (Manual Entry / AI Scan)
-        document.querySelectorAll('.add-meal-toggle-btn').forEach(btn => {
+        document.querySelectorAll('#view-diet-add-meal .add-meal-toggle-btn').forEach(btn => {
             btn.addEventListener('click', () => {
-                document.querySelectorAll('.add-meal-toggle-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('#view-diet-add-meal .add-meal-toggle-btn').forEach(b => b.classList.remove('active'));
                 btn.classList.add('active');
                 const target = btn.dataset.subview;
                 document.querySelectorAll('.add-meal-subview').forEach(sv => sv.classList.remove('active'));
@@ -2283,6 +2335,28 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
                 if (target === 'ai-scan' && typeof window.resetScanState === 'function') {
                     window.resetScanState();
+                }
+            });
+        });
+
+        // DIET COACH / PLANNER: Sub-mode toggle (AI Diet Coach / Diet Planner)
+        document.querySelectorAll('.diet-coach-toggle-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.diet-coach-toggle-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                const target = btn.dataset.coachView;
+                document.querySelectorAll('.diet-coach-subview').forEach(sv => {
+                    sv.classList.remove('active');
+                    sv.style.display = 'none';
+                });
+                const targetView = document.getElementById(target === 'chat' ? 'subview-diet-coach-chat' : 'subview-diet-coach-planner');
+                if (targetView) {
+                    targetView.classList.add('active');
+                    targetView.style.display = 'block';
+                }
+                if (target === 'planner') {
+                    if (typeof window.syncPlannerBiometrics === 'function') window.syncPlannerBiometrics();
+                    if (typeof window.loadPastDietPlans === 'function') window.loadPastDietPlans();
                 }
             });
         });
@@ -2361,26 +2435,145 @@ document.addEventListener('DOMContentLoaded', () => {
             });
 
             // --- AI Diet Plan Logic ---
-            const renderActiveDietPlan = (planObj) => {
-                const p = planObj.planData;
-                elements.aiPlanSummary.textContent = p.summary || '';
-                elements.aiPlanCalories.textContent = `${p.dailyCalorieTarget || 0} kcal`;
-                elements.aiPlanMacros.textContent = `${p.macros?.protein_g || 0}g P | ${p.macros?.carbs_g || 0}g C | ${p.macros?.fats_g || 0}g F`;
-                
-                elements.aiPlanMeals.innerHTML = (p.meals || []).map(m => `
-                    <div style="background: rgba(255,255,255,0.05); padding: 10px; border-radius: 8px; border: 1px solid var(--border-color);">
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
-                            <strong style="color: var(--text-color);">${m.name}</strong>
-                            <span style="font-size: 0.8rem; color: var(--text-light);">${m.approxCalories} kcal</span>
-                        </div>
-                        <ul style="padding-left: 1rem; margin: 0; font-size: 0.85rem; color: var(--text-light);">
-                            ${m.items.map(i => `<li>${i}</li>`).join('')}
-                        </ul>
-                    </div>
-                `).join('');
+            const cleanDietText = (str) => {
+                if (!str || typeof str !== 'string') return '';
+                return str.replace(/\s*\([^)]*\)/g, '').trim();
+            };
 
-                elements.aiPlanNotes.innerHTML = (p.notes || []).map(n => `<li>${n}</li>`).join('');
-                elements.aiDietPlanCard.classList.remove('hidden');
+            window.syncPlannerBiometrics = () => {
+                const pd = (typeof getPersonalData === 'function') ? getPersonalData() : (userPreferences.personalData || {});
+                const weight = pd.weight || userPreferences.weight || '--';
+                const height = pd.height || userPreferences.height || '--';
+                const rawGoal = elements.dietPrefGoal ? elements.dietPrefGoal.value : (userPreferences.goalType || 'Maintain');
+                const goal = cleanDietText(rawGoal) || 'Maintain';
+
+                let bmi = '--';
+                let cat = '';
+                if (parseFloat(weight) > 0 && parseFloat(height) > 0) {
+                    const hM = parseFloat(height) / 100;
+                    bmi = (parseFloat(weight) / (hM * hM)).toFixed(1);
+                    if (bmi < 18.5) cat = ' (Underweight)';
+                    else if (bmi < 25) cat = ' (Normal)';
+                    else if (bmi < 30) cat = ' (Overweight)';
+                    else cat = ' (Obese)';
+                }
+
+                const statW = document.getElementById('planner-stat-weight');
+                const statH = document.getElementById('planner-stat-height');
+                const statBmi = document.getElementById('planner-stat-bmi');
+                const statGoal = document.getElementById('planner-stat-goal');
+
+                if (statW) statW.textContent = weight !== '--' ? `${weight} kg` : '--';
+                if (statH) statH.textContent = height !== '--' ? `${height} cm` : '--';
+                if (statBmi) statBmi.textContent = bmi !== '--' ? `${bmi}${cat}` : '--';
+                if (statGoal) statGoal.textContent = goal;
+            };
+
+            const renderActiveDietPlan = (planObj) => {
+                window._hasActiveDietPlanRendered = true;
+                const p = planObj.planData;
+                if (!p) return;
+
+                window.currentRenderedPlan = planObj;
+                window.currentRenderedPlanId = planObj.id || null;
+
+                const emptyState = document.getElementById('planner-empty-state');
+                if (emptyState) emptyState.style.display = 'none';
+
+                const planDateElem = document.getElementById('planner-plan-date');
+                if (planDateElem && planObj.createdAt) {
+                    planDateElem.textContent = 'Generated: ' + new Date(planObj.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+                }
+
+                const cleanGoal = cleanDietText(planObj.goalAtTimeOfGeneration || 'Maintain');
+                const planTitle = planObj.customName || (cleanGoal ? `${cleanGoal} Diet Plan` : 'Current Diet Plan');
+                const titleElem = document.getElementById('planner-active-plan-title');
+                if (titleElem) titleElem.textContent = planTitle;
+
+                if (elements.btnRenameActiveDietPlan) {
+                    if (window.currentRenderedPlanId) {
+                        elements.btnRenameActiveDietPlan.classList.remove('hidden');
+                    } else {
+                        elements.btnRenameActiveDietPlan.classList.add('hidden');
+                    }
+                }
+
+                if (elements.btnDeleteActiveDietPlan) {
+                    if (window.currentRenderedPlanId) {
+                        elements.btnDeleteActiveDietPlan.classList.remove('hidden');
+                    } else {
+                        elements.btnDeleteActiveDietPlan.classList.add('hidden');
+                    }
+                }
+
+                if (elements.aiPlanSummary) elements.aiPlanSummary.textContent = p.summary || '';
+                if (elements.aiPlanCalories) elements.aiPlanCalories.textContent = `${p.dailyCalorieTarget || 0} kcal`;
+                if (elements.aiPlanMacros) elements.aiPlanMacros.textContent = `${p.macros?.protein_g || 0}g P | ${p.macros?.carbs_g || 0}g C | ${p.macros?.fats_g || 0}g F`;
+                
+                if (elements.aiPlanMeals) {
+                    const totalTargetCals = Number(p.dailyCalorieTarget) || (p.meals || []).reduce((acc, cur) => acc + (Number(cur.approxCalories) || 0), 0) || 2000;
+                    const totalProtein = Number(p.macros?.protein_g) || 0;
+                    const totalCarbs = Number(p.macros?.carbs_g) || 0;
+                    const totalFats = Number(p.macros?.fats_g) || 0;
+
+                    elements.aiPlanMeals.innerHTML = (p.meals || []).map(m => {
+                        const mealCals = Number(m.approxCalories) || 0;
+                        const ratio = totalTargetCals > 0 ? (mealCals / totalTargetCals) : (1 / Math.max(1, (p.meals || []).length));
+                        
+                        // Use meal-specific macros if provided, otherwise compute proportional macros from daily targets
+                        const pG = (m.macros && typeof m.macros.protein_g === 'number' && m.macros.protein_g > 0)
+                            ? m.macros.protein_g
+                            : Math.round(totalProtein * ratio);
+                        const cG = (m.macros && typeof m.macros.carbs_g === 'number' && m.macros.carbs_g > 0)
+                            ? m.macros.carbs_g
+                            : Math.round(totalCarbs * ratio);
+                        const fG = (m.macros && typeof m.macros.fats_g === 'number' && m.macros.fats_g > 0)
+                            ? m.macros.fats_g
+                            : Math.round(totalFats * ratio);
+
+                        // Extract and normalize food items
+                        let itemsArr = [];
+                        if (Array.isArray(m.items) && m.items.length > 0) {
+                            itemsArr = m.items;
+                        } else if (typeof m.items === 'string' && m.items.trim()) {
+                            itemsArr = m.items.split(/\n|,/).map(s => s.trim()).filter(Boolean);
+                        } else if (m.description) {
+                            itemsArr = [m.description];
+                        }
+
+                        const itemsHtml = itemsArr.length > 0
+                            ? `<ul class="planner-meal-items" style="list-style: none; padding: 0; margin: 0.75rem 0 0 0; display: flex; flex-direction: column; gap: 8px;">
+                                ${itemsArr.map(item => `
+                                    <li style="display: flex; align-items: flex-start; gap: 10px; font-size: 0.9rem; color: var(--text-color); line-height: 1.45; background: rgba(0, 0, 0, 0.15); padding: 8px 12px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.04);">
+                                        <i class="ri-checkbox-circle-fill" style="color: var(--accent-start); font-size: 1rem; margin-top: 1px; flex-shrink: 0;"></i>
+                                        <span>${escapeHtml(item)}</span>
+                                    </li>
+                                `).join('')}
+                               </ul>`
+                            : `<div style="font-size: 0.85rem; color: var(--text-light); margin-top: 6px;">Balanced whole foods to meet ${mealCals} kcal target.</div>`;
+
+                        return `
+                        <div class="planner-meal-card" style="background: rgba(255,255,255,0.04); padding: 14px 16px; border-radius: 12px; border: 1px solid var(--border-color); display: flex; flex-direction: column; gap: 4px;">
+                            <div class="planner-meal-header" style="display: flex; justify-content: space-between; align-items: center;">
+                                <strong style="color: var(--text-color); font-size: 1.05rem; font-weight: 700;">${escapeHtml(m.name)}</strong>
+                                <span class="planner-meal-cals" style="font-size: 0.85rem; background: rgba(var(--accent-start-rgb, 255, 128, 8), 0.15); color: var(--accent-end); padding: 3px 10px; border-radius: 20px; font-weight: 700;">${mealCals} kcal</span>
+                            </div>
+                            
+                            <div class="planner-meal-macros" style="display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.82rem; font-weight: 600; padding: 4px 0;">
+                                <span style="color: #38bdf8; display: inline-flex; align-items: center; gap: 4px;"><i class="ri-fire-fill"></i> ${pG}g Protein</span>
+                                <span style="color: #fbbf24; display: inline-flex; align-items: center; gap: 4px;"><i class="ri-seedling-fill"></i> ${cG}g Carbs</span>
+                                <span style="color: #f472b6; display: inline-flex; align-items: center; gap: 4px;"><i class="ri-drop-fill"></i> ${fG}g Fat</span>
+                            </div>
+
+                            ${itemsHtml}
+                        </div>`;
+                    }).join('');
+                }
+
+                if (elements.aiPlanNotes) {
+                    elements.aiPlanNotes.innerHTML = (p.notes || []).map(n => `<li>${escapeHtml(n)}</li>`).join('');
+                }
+                if (elements.aiDietPlanCard) elements.aiDietPlanCard.classList.remove('hidden');
             };
 
             window.loadPastDietPlans = async () => {
@@ -2390,35 +2583,197 @@ document.addEventListener('DOMContentLoaded', () => {
                     const q = query(collection(db, `users/${user.uid}/dietPlans`), orderBy("createdAt", "desc"));
                     const snap = await getDocs(q);
                     if (snap.empty) {
-                        elements.pastPlansList.innerHTML = `<div style="text-align: center; color: var(--text-light); font-size: 0.9rem;">No past plans found.</div>`;
+                        if (elements.pastPlansList) elements.pastPlansList.innerHTML = `<div style="text-align: center; color: var(--text-light); font-size: 0.9rem;">No past plans found.</div>`;
+                        const emptyState = document.getElementById('planner-empty-state');
+                        if (emptyState) emptyState.style.display = 'block';
+                        if (elements.aiDietPlanCard) elements.aiDietPlanCard.classList.add('hidden');
+                        if (elements.btnDeleteActiveDietPlan) elements.btnDeleteActiveDietPlan.classList.add('hidden');
+                        if (elements.btnRenameActiveDietPlan) elements.btnRenameActiveDietPlan.classList.add('hidden');
+                        const planDateElem = document.getElementById('planner-plan-date');
+                        if (planDateElem) planDateElem.textContent = '';
+                        const titleElem = document.getElementById('planner-active-plan-title');
+                        if (titleElem) titleElem.textContent = 'Current Diet Plan';
                         return;
                     }
                     let html = '';
-                    snap.forEach(doc => {
-                        const d = doc.data();
-                        const dateStr = new Date(d.createdAt).toLocaleDateString();
+                    let first = true;
+                    snap.forEach(docSnap => {
+                        const d = { id: docSnap.id, ...docSnap.data() };
+                        if (first && !window._hasActiveDietPlanRendered) {
+                            renderActiveDietPlan(d);
+                            first = false;
+                        }
+                        const cleanGoal = cleanDietText(d.goalAtTimeOfGeneration || 'Maintain');
+                        const cleanType = cleanDietText(d.dietType || 'Any');
+                        const planName = d.customName || (cleanGoal ? `${cleanGoal} Plan` : 'Diet Plan');
+                        const dateStr = new Date(d.createdAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
                         const cals = d.planData?.dailyCalorieTarget || 0;
-                        const goal = d.goalAtTimeOfGeneration || 'Maintain';
-                        const type = d.dietType || 'Any';
+                        const macros = d.planData?.macros;
+                        const macrosText = macros ? `${macros.protein_g || 0}g P • ${macros.carbs_g || 0}g C • ${macros.fats_g || 0}g F` : '';
+                        const isActive = window.currentRenderedPlanId === docSnap.id;
+
+                        const metaParts = [dateStr, cleanGoal];
+                        if (cleanType && cleanType.toLowerCase() !== 'any') metaParts.push(cleanType);
                         
                         html += `
-                        <div class="past-plan-item" style="background: var(--surface-color); padding: 10px; border-radius: 8px; border: 1px solid var(--border-color); cursor: pointer;" onclick='window.renderPastPlan(${JSON.stringify(d).replace(/'/g, "&#39;")})'>
-                            <div style="display: flex; justify-content: space-between; align-items: center;">
-                                <strong style="color: var(--text-color);">${dateStr}</strong>
-                                <span style="font-size: 0.8rem; background: var(--accent-start); color: white; padding: 2px 6px; border-radius: 4px;">${cals} kcal</span>
+                        <div class="past-plan-item ${isActive ? 'is-active' : ''}" data-plan-id="${docSnap.id}" onclick='window.renderPastPlan(${JSON.stringify(d).replace(/'/g, "&#39;")})'>
+                            <div class="past-plan-info">
+                                <div class="past-plan-title">${escapeHtml(planName)}</div>
+                                <div class="past-plan-sub">
+                                    <span>${metaParts.map(p => escapeHtml(p)).join(' • ')}</span>
+                                </div>
+                                ${macrosText ? `<div class="past-plan-macros">${escapeHtml(macrosText)}</div>` : ''}
                             </div>
-                            <div style="font-size: 0.8rem; color: var(--text-light); margin-top: 4px;">${goal} • ${type}</div>
+                            <div class="past-plan-side">
+                                <span class="past-plan-cals">${cals} kcal</span>
+                                <div class="past-plan-actions">
+                                    <button type="button" class="btn-action-past-plan btn-rename-past-plan" title="Rename this plan" onclick="event.stopPropagation(); window.openRenameDietPlanModal('${docSnap.id}', '${escapeHtml(planName).replace(/'/g, "\\'")}')">
+                                        <i class="ri-edit-2-line"></i>
+                                    </button>
+                                    <button type="button" class="btn-action-past-plan btn-delete-past-plan" title="Delete this plan" onclick="event.stopPropagation(); window.deleteDietPlan('${docSnap.id}')">
+                                        <i class="ri-delete-bin-line"></i>
+                                    </button>
+                                </div>
+                            </div>
                         </div>`;
                     });
-                    elements.pastPlansList.innerHTML = html;
+                    if (elements.pastPlansList) elements.pastPlansList.innerHTML = html;
                 } catch (e) {
                     console.error("Failed to load past plans", e);
+                }
+            };
+
+            window.openRenameDietPlanModal = (planId, currentName) => {
+                if (!planId) return;
+                window._renamingPlanId = planId;
+                const overlay = document.getElementById('rename-diet-plan-overlay');
+                const input = document.getElementById('rename-diet-plan-input');
+                if (overlay && input) {
+                    input.value = currentName || '';
+                    overlay.classList.remove('hidden');
+                    setTimeout(() => {
+                        input.focus();
+                        input.select();
+                    }, 50);
+                }
+            };
+
+            window.closeRenameDietPlanModal = () => {
+                const overlay = document.getElementById('rename-diet-plan-overlay');
+                if (overlay) overlay.classList.add('hidden');
+                window._renamingPlanId = null;
+            };
+
+            window.saveRenamedDietPlan = async () => {
+                const planId = window._renamingPlanId;
+                const input = document.getElementById('rename-diet-plan-input');
+                if (!planId || !input) return;
+
+                const newName = input.value.trim();
+                if (!newName) {
+                    showNotification("Please enter a name for the diet plan.", "warning");
+                    return;
+                }
+
+                const user = auth.currentUser;
+                if (!user) {
+                    showNotification("Please log in to manage diet plans.", "error");
+                    return;
+                }
+
+                const btnSave = document.getElementById('btn-rename-plan-save');
+                try {
+                    if (btnSave) {
+                        btnSave.disabled = true;
+                        btnSave.textContent = "Saving...";
+                    }
+
+                    await setDoc(doc(db, `users/${user.uid}/dietPlans`, planId), { customName: newName }, { merge: true });
+
+                    if (window.currentRenderedPlanId === planId) {
+                        const titleElem = document.getElementById('planner-active-plan-title');
+                        if (titleElem) titleElem.textContent = newName;
+                        if (window.currentRenderedPlan) window.currentRenderedPlan.customName = newName;
+                    }
+
+                    window.closeRenameDietPlanModal();
+                    showNotification("Diet plan renamed!", "success");
+                    await window.loadPastDietPlans();
+                } catch (err) {
+                    console.error("Error renaming diet plan:", err);
+                    showNotification("Failed to rename diet plan.", "error");
+                } finally {
+                    if (btnSave) {
+                        btnSave.disabled = false;
+                        btnSave.textContent = "Save";
+                    }
+                }
+            };
+
+            window.deleteDietPlan = async (planId) => {
+                if (!planId) return;
+
+                const executeDeletion = async () => {
+                    const user = auth.currentUser;
+                    if (!user) {
+                        showNotification("Please log in to manage diet plans.", "error");
+                        return;
+                    }
+                    try {
+                        await deleteDoc(doc(db, `users/${user.uid}/dietPlans`, planId));
+                        showNotification("Diet plan deleted successfully.", "info");
+
+                        // If the currently viewed plan was deleted:
+                        if (window.currentRenderedPlanId === planId) {
+                            window.currentRenderedPlanId = null;
+                            window._hasActiveDietPlanRendered = false;
+
+                            if (elements.aiDietPlanCard) elements.aiDietPlanCard.classList.add('hidden');
+                            if (elements.btnDeleteActiveDietPlan) elements.btnDeleteActiveDietPlan.classList.add('hidden');
+                            if (elements.btnRenameActiveDietPlan) elements.btnRenameActiveDietPlan.classList.add('hidden');
+                            const emptyState = document.getElementById('planner-empty-state');
+                            if (emptyState) emptyState.style.display = 'block';
+                            const planDateElem = document.getElementById('planner-plan-date');
+                            if (planDateElem) planDateElem.textContent = '';
+                            const titleElem = document.getElementById('planner-active-plan-title');
+                            if (titleElem) titleElem.textContent = 'Current Diet Plan';
+
+                            if (userPreferences.latestDietPlanId === planId) {
+                                userPreferences.latestDietPlanId = null;
+                                userPreferences.lastPlanGenerationTime = null;
+                                try {
+                                    await setDoc(doc(db, "users", user.uid), { preferences: userPreferences }, { merge: true });
+                                } catch (prefErr) {
+                                    console.error("Failed to sync preferences after deleting plan:", prefErr);
+                                }
+                            }
+                        }
+
+                        // Refresh past plans list (will render next plan if active plan was deleted and plans remain)
+                        await window.loadPastDietPlans();
+                    } catch (err) {
+                        console.error("Error deleting diet plan:", err);
+                        showNotification("Failed to delete diet plan.", "error");
+                    }
+                };
+
+                if (typeof window.showConfirmDialog === 'function') {
+                    window.showConfirmDialog(
+                        "Delete Diet Plan?",
+                        "Are you sure you want to delete this diet plan? This action cannot be undone.",
+                        executeDeletion
+                    );
+                } else if (confirm("Are you sure you want to delete this diet plan? This action cannot be undone.")) {
+                    await executeDeletion();
                 }
             };
             
             window.renderPastPlan = (d) => {
                 renderActiveDietPlan(d);
-                elements.aiDietPlanCard.scrollIntoView({ behavior: 'smooth' });
+                document.querySelectorAll('.past-plan-item').forEach(el => {
+                    el.classList.toggle('is-active', el.dataset.planId === d.id);
+                });
+                if (elements.aiDietPlanCard) elements.aiDietPlanCard.scrollIntoView({ behavior: 'smooth' });
             };
 
             // Custom Select Dropdown Initializer for Diet Prefs
@@ -2470,7 +2825,34 @@ document.addEventListener('DOMContentLoaded', () => {
             initDietCustomSelect('diet-pref-strictness-wrapper');
 
             const showDietPrefModal = () => {
-                if (!window.currentBmiSnapshot) return;
+                // Ensure biometric snapshot exists or construct from saved personal data
+                if (!window.currentBmiSnapshot) {
+                    const pd = (typeof getPersonalData === 'function') ? getPersonalData() : (userPreferences.personalData || {});
+                    const h = parseFloat(pd.height || userPreferences.height || 0);
+                    const w = parseFloat(pd.weight || userPreferences.weight || 0);
+                    const age = parseInt(pd.age || userPreferences.age || 25, 10);
+                    const gender = pd.gender || userPreferences.gender || 'Unknown';
+                    
+                    if (h > 0 && w > 0) {
+                        const bmi = (w / ((h / 100) * (h / 100))).toFixed(1);
+                        let cat = 'Normal weight';
+                        if (bmi < 18.5) cat = 'Underweight';
+                        else if (bmi < 25) cat = 'Normal weight';
+                        else if (bmi < 30) cat = 'Overweight';
+                        else cat = 'Obese';
+
+                        window.currentBmiSnapshot = {
+                            bmi: bmi,
+                            category: cat,
+                            height: h,
+                            weight: w,
+                            age: age,
+                            sex: gender
+                        };
+                    } else {
+                        return showNotification("Please enter your height and weight in Settings or Tools first.", "info");
+                    }
+                }
                 
                 const lastGen = userPreferences.lastPlanGenerationTime;
                 if (lastGen) {
@@ -2503,6 +2885,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     });
                 }
 
+                if (typeof window.syncPlannerBiometrics === 'function') window.syncPlannerBiometrics();
                 elements.dietPrefsOverlay.classList.remove('hidden');
             };
 
@@ -2512,7 +2895,22 @@ document.addEventListener('DOMContentLoaded', () => {
             if (elements.btnGenerateDietPlanBf) {
                 elements.btnGenerateDietPlanBf.addEventListener('click', showDietPrefModal);
             }
-
+            if (elements.btnGenerateDietPlanMain) {
+                elements.btnGenerateDietPlanMain.addEventListener('click', showDietPrefModal);
+            }
+            if (elements.btnEditPlannerPrefs) {
+                elements.btnEditPlannerPrefs.addEventListener('click', showDietPrefModal);
+            }
+            if (elements.btnToolsGotoDietPlanner) {
+                elements.btnToolsGotoDietPlanner.addEventListener('click', () => {
+                    const dietBtn = document.querySelector('#global-mode-toggle .toggle-btn[data-mode="diet"]');
+                    if (dietBtn) dietBtn.click();
+                    const coachNav = document.querySelector('.nav-item[data-target="view-diet-ai-coach"]');
+                    if (coachNav) coachNav.click();
+                    const plannerToggle = document.querySelector('.diet-coach-toggle-btn[data-coach-view="planner"]');
+                    if (plannerToggle) plannerToggle.click();
+                });
+            }
 
             if (elements.btnCancelDietPlan) {
                 elements.btnCancelDietPlan.addEventListener('click', () => {
@@ -2536,7 +2934,11 @@ document.addEventListener('DOMContentLoaded', () => {
                         elements.btnGenerateDietPlanBf.innerHTML = '<span class="diet-plan-loader"><i class="ri-fork-line loader-fork"></i><i class="ri-knife-line loader-knife"></i></span> Generating...';
                         elements.btnGenerateDietPlanBf.disabled = true;
                     }
-
+                    const ogTextMain = elements.btnGenerateDietPlanMain ? elements.btnGenerateDietPlanMain.innerHTML : '';
+                    if (elements.btnGenerateDietPlanMain) {
+                        elements.btnGenerateDietPlanMain.innerHTML = '<span class="diet-plan-loader"><i class="ri-fork-line loader-fork"></i><i class="ri-knife-line loader-knife"></i></span> Generating...';
+                        elements.btnGenerateDietPlanMain.disabled = true;
+                    }
 
                     try {
                         let parsedData = null;
@@ -2544,7 +2946,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         for (let i = 0; i < 2; i++) {
                             const res = await fetch('/api/generate-diet-plan', {
                                 method: 'POST',
-                                headers: { 'Content-Type': 'application/json' },
+                                headers: await getAuthHeaders(),
                                 body: JSON.stringify({
                                     uid: user.uid,
                                     ...window.currentBmiSnapshot,
@@ -2570,11 +2972,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
                         if (!parsedData) throw new Error('Failed to generate plan.');
 
+                        const cleanGoal = cleanDietText(elements.dietPrefGoal.value) || 'Maintain';
+                        const cleanType = cleanDietText(elements.dietPrefType.value) || 'Any';
                         const newPlanObj = {
                             createdAt: Date.now(),
                             bmiSnapshot: window.currentBmiSnapshot,
-                            goalAtTimeOfGeneration: elements.dietPrefGoal.value,
-                            dietType: elements.dietPrefType.value,
+                            goalAtTimeOfGeneration: cleanGoal,
+                            dietType: cleanType,
+                            customName: `${cleanGoal} Plan`,
                             strictness: elements.dietPrefStrictness.value,
                             specialRequirements: specialReq,
                             planData: parsedData
@@ -2586,9 +2991,11 @@ document.addEventListener('DOMContentLoaded', () => {
                         userPreferences.latestDietPlanId = docRef.id;
                         await setDoc(doc(db, "users", user.uid), { preferences: userPreferences }, { merge: true });
 
+                        newPlanObj.id = docRef.id;
                         renderActiveDietPlan(newPlanObj);
                         showNotification("Diet Plan Generated!", "success");
                         window.loadPastDietPlans();
+                        if (typeof window.syncPlannerBiometrics === 'function') window.syncPlannerBiometrics();
                     } catch (err) {
                         console.error(err);
                         showNotification("Failed to generate plan. Try again.", "error");
@@ -2601,6 +3008,10 @@ document.addEventListener('DOMContentLoaded', () => {
                             elements.btnGenerateDietPlanBf.innerHTML = ogTextBf;
                             elements.btnGenerateDietPlanBf.disabled = false;
                         }
+                        if (elements.btnGenerateDietPlanMain) {
+                            elements.btnGenerateDietPlanMain.innerHTML = ogTextMain;
+                            elements.btnGenerateDietPlanMain.disabled = false;
+                        }
                     }
                 });
             }
@@ -2608,6 +3019,48 @@ document.addEventListener('DOMContentLoaded', () => {
             if (elements.btnCloseDietPlan) {
                 elements.btnCloseDietPlan.addEventListener('click', () => {
                     elements.aiDietPlanCard.classList.add('hidden');
+                });
+            }
+
+            if (elements.btnDeleteActiveDietPlan) {
+                elements.btnDeleteActiveDietPlan.addEventListener('click', () => {
+                    if (window.currentRenderedPlanId) {
+                        window.deleteDietPlan(window.currentRenderedPlanId);
+                    }
+                });
+            }
+
+            if (elements.btnRenameActiveDietPlan) {
+                elements.btnRenameActiveDietPlan.addEventListener('click', () => {
+                    if (window.currentRenderedPlanId) {
+                        const currentTitle = document.getElementById('planner-active-plan-title')?.textContent || '';
+                        window.openRenameDietPlanModal(window.currentRenderedPlanId, currentTitle);
+                    }
+                });
+            }
+
+            if (elements.btnRenamePlanCancel) {
+                elements.btnRenamePlanCancel.addEventListener('click', window.closeRenameDietPlanModal);
+            }
+
+            if (elements.btnRenamePlanSave) {
+                elements.btnRenamePlanSave.addEventListener('click', window.saveRenamedDietPlan);
+            }
+
+            if (elements.renameDietPlanOverlay) {
+                elements.renameDietPlanOverlay.addEventListener('click', (e) => {
+                    if (e.target === elements.renameDietPlanOverlay) window.closeRenameDietPlanModal();
+                });
+            }
+
+            if (elements.renameDietPlanInput) {
+                elements.renameDietPlanInput.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        window.saveRenamedDietPlan();
+                    } else if (e.key === 'Escape') {
+                        window.closeRenameDietPlanModal();
+                    }
                 });
             }
             
@@ -4598,13 +5051,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (typeof auth !== 'undefined' && auth.currentUser) {
             try {
-                const userRef = doc(db, "users", auth.currentUser.uid);
-                await setDoc(userRef, { personalData: userPreferences.personalData }, { merge: true });
+                // Save to private subcollection: users/{uid}/private/data (Only owner can read/write)
+                const privateDataRef = doc(db, "users", auth.currentUser.uid, "private", "data");
+                await setDoc(privateDataRef, { personalData: userPreferences.personalData }, { merge: true });
                 if (currentUserProfile) {
                     currentUserProfile.personalData = userPreferences.personalData;
                 }
             } catch (e) {
-                console.warn("Firestore personalData save warning:", e);
+                console.warn("Firestore private personalData save warning:", e);
             }
         }
 
@@ -5174,7 +5628,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     // 2. Transmit compressed base64 & details to Vercel/Express endpoint
                     const aiResponse = await fetch('/api/analyze-food', {
                         method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
+                        headers: await getAuthHeaders(),
                         body: JSON.stringify({
                             imageBase64: base64Data,
                             mimeType: compressedMimeType,
@@ -5370,7 +5824,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                     const resp = await fetch('/api/refine-food', {
                         method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
+                        headers: await getAuthHeaders(),
                         body: JSON.stringify(body)
                     });
 
@@ -6218,7 +6672,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const response = await fetch('/api/chat', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: await getAuthHeaders(),
                 body: JSON.stringify({ prompt: fullPrompt })
             });
 
@@ -6444,7 +6898,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 try {
                     const resp = await fetch('/api/diet-coach', {
                         method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
+                        headers: await getAuthHeaders(),
                         body: JSON.stringify({
                             message: 'Give me a quick overview of my nutrition today so far. Include one actionable tip.',
                             context: dcContext,
@@ -6480,7 +6934,7 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             const resp = await fetch('/api/diet-coach', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: await getAuthHeaders(),
                 body: JSON.stringify({
                     message: msg,
                     context: dcContext,
@@ -7054,6 +7508,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     window.initUserProfile = async (user) => {
         const userRef = doc(db, "users", user.uid);
+        const privateDataRef = doc(db, "users", user.uid, "private", "data");
         const docSnap = await getDoc(userRef);
         
         if (docSnap.exists()) {
@@ -7071,13 +7526,16 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!currentUserProfile.friends) {
                 currentUserProfile.friends = [];
                 needsUpdate = true;
+            } else if (Array.isArray(currentUserProfile.friends)) {
+                // Self-healing migration: Remove any duplicate friend UIDs in Firestore
+                const uniqueFriends = Array.from(new Set(currentUserProfile.friends));
+                if (uniqueFriends.length !== currentUserProfile.friends.length) {
+                    currentUserProfile.friends = uniqueFriends;
+                    needsUpdate = true;
+                }
             }
             if (!currentUserProfile.prs) {
                 currentUserProfile.prs = {};
-                needsUpdate = true;
-            }
-            if (!currentUserProfile.friendRequests) {
-                currentUserProfile.friendRequests = [];
                 needsUpdate = true;
             }
             if (!currentUserProfile.displayName || currentUserProfile.displayName === 'undefined') {
@@ -7086,6 +7544,18 @@ document.addEventListener('DOMContentLoaded', () => {
                 needsUpdate = true;
             }
             
+            // Backward compatibility migration:
+            // Move legacy personalData from public root document to private subcollection users/{uid}/private/data
+            if (currentUserProfile.personalData) {
+                try {
+                    await setDoc(privateDataRef, { personalData: currentUserProfile.personalData }, { merge: true });
+                    await setDoc(userRef, { personalData: deleteField() }, { merge: true });
+                    delete currentUserProfile.personalData;
+                } catch (migErr) {
+                    console.warn("[profile] Legacy personalData migration warning:", migErr);
+                }
+            }
+
             if (needsUpdate) {
                 await setDoc(userRef, currentUserProfile, { merge: true });
             }
@@ -7098,12 +7568,18 @@ document.addEventListener('DOMContentLoaded', () => {
                 savePreferences();
             }
 
-            // Sync Firestore personalData to local preferences
-            if (currentUserProfile.personalData) {
-                userPreferences.personalData = currentUserProfile.personalData;
-                localStorage.setItem('personalData', JSON.stringify(userPreferences.personalData));
-                if (typeof populatePersonalDataUI === 'function') populatePersonalDataUI();
-                if (typeof syncPersonalDataToTools === 'function') syncPersonalDataToTools();
+            // Load personalData from private subcollection (users/{uid}/private/data)
+            try {
+                const privateSnap = await getDoc(privateDataRef);
+                if (privateSnap.exists() && privateSnap.data().personalData) {
+                    userPreferences.personalData = privateSnap.data().personalData;
+                    currentUserProfile.personalData = privateSnap.data().personalData;
+                    localStorage.setItem('personalData', JSON.stringify(userPreferences.personalData));
+                    if (typeof populatePersonalDataUI === 'function') populatePersonalDataUI();
+                    if (typeof syncPersonalDataToTools === 'function') syncPersonalDataToTools();
+                }
+            } catch (privErr) {
+                console.warn("[profile] Could not read private personalData:", privErr);
             }
         } else {
             const friendCode = generateFriendCode();
@@ -7111,16 +7587,17 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!dName || dName === 'undefined') dName = user.email;
             if (!dName || dName === 'undefined') dName = 'Gym Bro';
             
+            // Public profile document (strictly public fields only)
             currentUserProfile = {
                 uid: user.uid,
                 displayName: dName,
                 friendCode: friendCode,
                 friends: [],
-                friendRequests: [],
-                prs: {},
-                personalData: getPersonalData()
+                prs: {}
             };
             await setDoc(userRef, currentUserProfile);
+            // Save biometric data strictly into private subcollection (owner only)
+            await setDoc(privateDataRef, { personalData: getPersonalData() });
         }
         
         const codeElem = document.getElementById('my-friend-code');
@@ -7129,7 +7606,11 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!window._userProfileListener) {
             window._userProfileListener = onSnapshot(userRef, async (snap) => {
                 if (snap.exists()) {
-                    currentUserProfile = snap.data();
+                    const rawData = snap.data();
+                    const cleanFriends = Array.isArray(rawData.friends) 
+                        ? Array.from(new Set(rawData.friends)) 
+                        : [];
+                    currentUserProfile = { ...currentUserProfile, ...rawData, friends: cleanFriends };
                     const liveCodeElem = document.getElementById('my-friend-code');
                     if (liveCodeElem && currentUserProfile.friendCode) liveCodeElem.innerText = currentUserProfile.friendCode;
                     
@@ -7141,14 +7622,6 @@ document.addEventListener('DOMContentLoaded', () => {
                         savePreferences();
                     }
 
-                    // Sync Firestore personalData
-                    if (currentUserProfile.personalData) {
-                        userPreferences.personalData = currentUserProfile.personalData;
-                        localStorage.setItem('personalData', JSON.stringify(userPreferences.personalData));
-                        if (typeof populatePersonalDataUI === 'function') populatePersonalDataUI();
-                        if (typeof syncPersonalDataToTools === 'function') syncPersonalDataToTools();
-                    }
-
                     await loadFriendsProfiles();
                     await renderFriendRequests();
                     await renderCurrentFriends();
@@ -7157,11 +7630,32 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             });
         } else {
-            // Manual fetch if listener already active (shouldn't happen often)
+            // Only manually fetch and render if snapshot listener was already attached
             await loadFriendsProfiles();
-            await renderFriendRequests(); // Render requests
+            await renderFriendRequests();
             await renderCurrentFriends();
-            populateLeaderboardExercises();
+            if (typeof populateLeaderboardExercises === 'function') populateLeaderboardExercises();
+            if (typeof renderLeaderboard === 'function') renderLeaderboard();
+        }
+
+        // Real-time listener for private biometric data
+        if (!window._privateDataListener) {
+            window._privateDataListener = onSnapshot(privateDataRef, (snap) => {
+                if (snap.exists() && snap.data().personalData) {
+                    userPreferences.personalData = snap.data().personalData;
+                    if (currentUserProfile) currentUserProfile.personalData = snap.data().personalData;
+                    localStorage.setItem('personalData', JSON.stringify(userPreferences.personalData));
+                    if (typeof populatePersonalDataUI === 'function') populatePersonalDataUI();
+                    if (typeof syncPersonalDataToTools === 'function') syncPersonalDataToTools();
+                }
+            });
+        }
+
+        // Real-time listener for incoming friendRequests subcollection
+        if (!window._friendRequestsListener) {
+            window._friendRequestsListener = onSnapshot(collection(db, "users", user.uid, "friendRequests"), () => {
+                renderFriendRequests();
+            });
         }
     };
 
@@ -7171,23 +7665,55 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
         
-        friendsProfiles = [];
-        // Fetch each friend's profile
-        for (const friendUid of currentUserProfile.friends) {
-            const friendSnap = await getDoc(doc(db, "users", friendUid));
-            if (friendSnap.exists()) {
-                friendsProfiles.push(friendSnap.data());
+        // Deduplicate friend UIDs before fetching
+        const uniqueFriendUids = Array.from(new Set(currentUserProfile.friends));
+        try {
+            const snaps = await Promise.all(
+                uniqueFriendUids.map(fUid => getDoc(doc(db, "users", fUid)).catch(err => {
+                    console.warn(`[friends] Failed to load profile for ${fUid}:`, err);
+                    return null;
+                }))
+            );
+            const seenUids = new Set();
+            friendsProfiles = [];
+            for (const s of snaps) {
+                if (s && s.exists() && !seenUids.has(s.id)) {
+                    seenUids.add(s.id);
+                    friendsProfiles.push(s.data());
+                }
             }
+        } catch (e) {
+            console.error("[friends] Error loading friend profiles in batch:", e);
+            friendsProfiles = [];
         }
     };
 
+    let friendRequestsRenderToken = 0;
     const renderFriendRequests = async () => {
         const container = document.getElementById('friend-requests-container');
         const listElem = document.getElementById('friend-requests-list');
         if (!container || !listElem || !currentUserProfile) return;
 
-        const requests = currentUserProfile.friendRequests || [];
-        if (requests.length === 0) {
+        const thisReqToken = ++friendRequestsRenderToken;
+
+        let requestDocs = [];
+        try {
+            const reqSnap = await getDocs(collection(db, "users", currentUserProfile.uid, "friendRequests"));
+            const seenReqs = new Set();
+            reqSnap.forEach(d => {
+                if (!seenReqs.has(d.id)) {
+                    seenReqs.add(d.id);
+                    requestDocs.push({ reqUid: d.id, ...d.data() });
+                }
+            });
+        } catch (e) {
+            console.warn("[friends] Error reading friendRequests subcollection:", e);
+        }
+
+        // Discard if another render was triggered while fetching
+        if (thisReqToken !== friendRequestsRenderToken) return;
+
+        if (requestDocs.length === 0) {
             listElem.innerHTML = `
                 <div class="social-empty-state">
                     <i class="ri-inbox-line"></i>
@@ -7196,33 +7722,36 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        listElem.innerHTML = '';
-
-        for (const reqUid of requests) {
-            const snap = await getDoc(doc(db, "users", reqUid));
-            if (snap.exists()) {
-                const reqData = snap.data();
-                const displayName = reqData.displayName || 'Athlete';
-                const initial = displayName.charAt(0).toUpperCase();
-                const item = document.createElement('div');
-                item.className = 'social-user-item';
-                
-                item.innerHTML = `
-                    <div class="social-user-info">
-                        <div class="social-user-avatar">${initial}</div>
-                        <div class="social-user-name">${displayName}</div>
-                    </div>
-                    <div style="display: flex; gap: 0.4rem;">
-                        <button class="social-btn-accept" onclick="acceptFriendRequest('${reqUid}')">Accept</button>
-                        <button class="social-btn-decline" onclick="declineFriendRequest('${reqUid}')">Decline</button>
-                    </div>
-                `;
-                listElem.appendChild(item);
-            }
+        const fragment = document.createDocumentFragment();
+        for (const itemData of requestDocs) {
+            const reqUid = itemData.reqUid;
+            const displayName = itemData.displayName || itemData.fromName || 'Athlete';
+            const initial = displayName.charAt(0).toUpperCase();
+            const safeName = escapeHtml(displayName);
+            const item = document.createElement('div');
+            item.className = 'social-user-item';
+            
+            item.innerHTML = `
+                <div class="social-user-info">
+                    <div class="social-user-avatar">${escapeHtml(initial)}</div>
+                    <div class="social-user-name">${safeName}</div>
+                </div>
+                <div style="display: flex; gap: 0.4rem;">
+                    <button class="social-btn-accept">Accept</button>
+                    <button class="social-btn-decline">Decline</button>
+                </div>
+            `;
+            item.querySelector('.social-btn-accept').addEventListener('click', () => acceptFriendRequest(reqUid));
+            item.querySelector('.social-btn-decline').addEventListener('click', () => declineFriendRequest(reqUid));
+            fragment.appendChild(item);
         }
+
+        listElem.innerHTML = '';
+        listElem.appendChild(fragment);
     };
 
     let isManagingFriends = false;
+    let currentFriendsRenderToken = 0;
 
     const renderCurrentFriends = async () => {
         const container = document.getElementById('current-friends-container');
@@ -7230,7 +7759,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const btnManage = document.getElementById('btn-manage-friends');
         if (!container || !listElem || !currentUserProfile) return;
 
-        const friends = currentUserProfile.friends || [];
+        // Deduplicate friend UIDs before rendering
+        const friends = Array.from(new Set(currentUserProfile.friends || []));
         if (friends.length === 0) {
             isManagingFriends = false;
             container.classList.remove('is-managing');
@@ -7257,28 +7787,52 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         container.classList.toggle('is-managing', isManagingFriends);
 
-        listElem.innerHTML = '';
+        // Token to discard stale concurrent renders
+        const thisRenderToken = ++currentFriendsRenderToken;
 
-        for (const friendUid of friends) {
-            const snap = await getDoc(doc(db, "users", friendUid));
-            if (snap.exists()) {
-                const friendData = snap.data();
-                const displayName = friendData.displayName || 'Athlete';
-                const initial = displayName.charAt(0).toUpperCase();
-                const item = document.createElement('div');
-                item.className = 'social-user-item';
-                
-                item.innerHTML = `
-                    <div class="social-user-info">
-                        <div class="social-user-avatar">${initial}</div>
-                        <div class="social-user-name">${displayName}</div>
-                    </div>
-                    <button class="social-btn-remove" onclick="removeFriend('${friendUid}', '${displayName.replace(/'/g, "\\'")}')">
-                        <i class="ri-user-unfollow-line"></i> Remove
-                    </button>
-                `;
-                listElem.appendChild(item);
+        try {
+            const friendSnaps = await Promise.all(
+                friends.map(friendUid => getDoc(doc(db, "users", friendUid))
+                    .then(snap => ({ friendUid, snap }))
+                    .catch(() => null))
+            );
+
+            // If a newer render was triggered while fetching, abort this stale render
+            if (thisRenderToken !== currentFriendsRenderToken) return;
+
+            const seenUids = new Set();
+            const fragment = document.createDocumentFragment();
+
+            for (const fItem of friendSnaps) {
+                if (fItem && fItem.snap && fItem.snap.exists()) {
+                    if (seenUids.has(fItem.friendUid)) continue;
+                    seenUids.add(fItem.friendUid);
+
+                    const friendData = fItem.snap.data();
+                    const displayName = friendData.displayName || 'Athlete';
+                    const initial = displayName.charAt(0).toUpperCase();
+                    const safeName = escapeHtml(displayName);
+                    const item = document.createElement('div');
+                    item.className = 'social-user-item';
+                    
+                    item.innerHTML = `
+                        <div class="social-user-info">
+                            <div class="social-user-avatar">${escapeHtml(initial)}</div>
+                            <div class="social-user-name">${safeName}</div>
+                        </div>
+                        <button class="social-btn-remove">
+                            <i class="ri-user-unfollow-line"></i> Remove
+                        </button>
+                    `;
+                    item.querySelector('.social-btn-remove').addEventListener('click', () => removeFriend(fItem.friendUid, displayName));
+                    fragment.appendChild(item);
+                }
             }
+
+            listElem.innerHTML = '';
+            listElem.appendChild(fragment);
+        } catch (e) {
+            console.error("[friends] Error rendering friends list:", e);
         }
     };
 
@@ -7298,24 +7852,19 @@ document.addEventListener('DOMContentLoaded', () => {
     window.acceptFriendRequest = async (senderUid) => {
         if (!currentUserProfile) return;
         try {
-            // Remove from requests, add to friends
-            const newRequests = (currentUserProfile.friendRequests || []).filter(uid => uid !== senderUid);
-            const myNewFriends = [...(currentUserProfile.friends || []), senderUid];
-            
-            // 1. Update MY profile
-            await setDoc(doc(db, "users", currentUserProfile.uid), {
-                friendRequests: newRequests,
-                friends: myNewFriends
-            }, { merge: true });
-            
-            currentUserProfile.friendRequests = newRequests;
+            // 1. Delete request from my inbox subcollection
+            await deleteDoc(doc(db, "users", currentUserProfile.uid, "friendRequests", senderUid));
+
+            // 2. Add to MY friends array
+            const myNewFriends = Array.from(new Set([...(currentUserProfile.friends || []), senderUid]));
+            await setDoc(doc(db, "users", currentUserProfile.uid), { friends: myNewFriends }, { merge: true });
             currentUserProfile.friends = myNewFriends;
 
-            // 2. Update SENDER'S profile (add me to their friends list)
+            // 3. Add MYSELF to SENDER'S friends array (allowed by rule because diff only appends auth.currentUser.uid)
             const senderSnap = await getDoc(doc(db, "users", senderUid));
             if (senderSnap.exists()) {
                 const senderData = senderSnap.data();
-                const theirNewFriends = [...(senderData.friends || []), currentUserProfile.uid];
+                const theirNewFriends = Array.from(new Set([...(senderData.friends || []), currentUserProfile.uid]));
                 await setDoc(doc(db, "users", senderUid), { friends: theirNewFriends }, { merge: true });
             }
 
@@ -7334,10 +7883,7 @@ document.addEventListener('DOMContentLoaded', () => {
     window.declineFriendRequest = async (senderUid) => {
         if (!currentUserProfile) return;
         try {
-            const newRequests = (currentUserProfile.friendRequests || []).filter(uid => uid !== senderUid);
-            await setDoc(doc(db, "users", currentUserProfile.uid), { friendRequests: newRequests }, { merge: true });
-            
-            currentUserProfile.friendRequests = newRequests;
+            await deleteDoc(doc(db, "users", currentUserProfile.uid, "friendRequests", senderUid));
             showNotification('Friend request declined.');
             await renderFriendRequests();
         } catch (e) {
@@ -7351,10 +7897,12 @@ document.addEventListener('DOMContentLoaded', () => {
         
         window.showConfirmDialog("Remove Friend", `Are you sure you wanna remove ${friendName} from the friend list?`, async () => {
             try {
-                const newFriends = (currentUserProfile.friends || []).filter(uid => uid !== friendUid);
-                await setDoc(doc(db, "users", currentUserProfile.uid), { friends: newFriends }, { merge: true });
-                currentUserProfile.friends = newFriends;
+                // 1. Remove from MY friends array
+                const myNewFriends = (currentUserProfile.friends || []).filter(uid => uid !== friendUid);
+                await setDoc(doc(db, "users", currentUserProfile.uid), { friends: myNewFriends }, { merge: true });
+                currentUserProfile.friends = myNewFriends;
 
+                // 2. Remove MYSELF from THEIR friends array (allowed by rule because diff only removes auth.currentUser.uid)
                 const friendSnap = await getDoc(doc(db, "users", friendUid));
                 if (friendSnap.exists()) {
                     const friendData = friendSnap.data();
@@ -7414,23 +7962,29 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
 
-            if (friendData.friendRequests && friendData.friendRequests.includes(myUid)) {
+            // Check if I already sent them a request
+            const existingReqSnap = await getDoc(doc(db, "users", targetFriendUid, "friendRequests", myUid));
+            if (existingReqSnap.exists()) {
                 showNotification('Friend request already sent!', 'info');
                 return;
             }
             
-            if (currentUserProfile.friendRequests && currentUserProfile.friendRequests.includes(targetFriendUid)) {
+            // Check if they already sent me a request
+            const incomingReqSnap = await getDoc(doc(db, "users", myUid, "friendRequests", targetFriendUid));
+            if (incomingReqSnap.exists()) {
                 showNotification('They already sent you a request! Check your Pending Requests.', 'info');
                 return;
             }
 
-            // Send Request
-            const theirNewRequests = [...(friendData.friendRequests || []), myUid];
-            
+            // Send Request directly to their inbox subcollection
             try {
-                await setDoc(doc(db, "users", targetFriendUid), { friendRequests: theirNewRequests }, { merge: true });
+                await setDoc(doc(db, "users", targetFriendUid, "friendRequests", myUid), {
+                    fromUid: myUid,
+                    displayName: currentUserProfile.displayName || auth.currentUser.displayName || 'Athlete',
+                    timestamp: Date.now()
+                });
                 codeInput.value = '';
-                showNotification(`Friend request sent to ${friendData.displayName}!`);
+                showNotification(`Friend request sent to ${friendData.displayName || 'Athlete'}!`);
             } catch (e) {
                 console.error("Could not send friend request:", e);
                 showNotification("Could not send friend request. Check permissions.", "error");
@@ -7627,7 +8181,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             <tr class="leaderboard-data-row" data-exercise="${exercise}" style="cursor: pointer;">
                                 ${rankTdHtml}
                                 ${exerciseTdHtml}
-                                <td class="leaderboard-center-cell leaderboard-name-cell"><span class="athlete-name">${c.name}</span></td>
+                                <td class="leaderboard-center-cell leaderboard-name-cell"><span class="athlete-name">${escapeHtml(c.name)}</span></td>
                                 <td class="leaderboard-center-cell leaderboard-weight-cell">${c.weight} kg</td>
                                 ${diffTdHtml}
                             </tr>
@@ -7691,8 +8245,8 @@ document.addEventListener('DOMContentLoaded', () => {
                             <div class="mobile-lb-row" data-exercise="${exercise}">
                                 <div class="mobile-lb-left">
                                     <span class="mobile-lb-rank">${mRankBadge}</span>
-                                    <div class="mobile-lb-avatar">${initial}</div>
-                                    <span class="mobile-lb-name">${c.name}</span>
+                                    <div class="mobile-lb-avatar">${escapeHtml(initial)}</div>
+                                    <span class="mobile-lb-name">${escapeHtml(c.name)}</span>
                                 </div>
                                 <div class="mobile-lb-right">
                                     <span class="mobile-lb-weight">${c.weight} kg</span>

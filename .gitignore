@@ -1,6 +1,17 @@
+# Environment variables & secrets
 .env
+.env.*
+.env*.local
+!.env.example
+
+# Dependencies
 node_modules/
+
+# OS metadata
 .DS_Store
+Thumbs.db
+
+# Build & temporary outputs
 dist/
 build/
 *.log
@@ -8,3 +19,7 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .vercel
+
+# IDE & Editor settings
+.vscode/
+.idea/

@@ -1,3 +1,6 @@
+import { checkRateLimit } from './rateLimit.js';
+import { authenticateRequest } from './auth.js';
+
 /**
  * API Route: /api/search-food
  * Searches Open Food Facts (over 4.5 million global & Indian products)
@@ -42,6 +45,21 @@ export default async function handler(req, res) {
     // Support both GET and POST
     if (req.method !== 'GET' && req.method !== 'POST') {
         return res.status(405).json({ success: false, error: 'Method Not Allowed' });
+    }
+
+    // 1. Authenticate user session
+    const user = await authenticateRequest(req, res);
+    if (!user) return; // 401 response already sent
+
+    // 2. Check rate limit
+    try {
+        const rateLimitResult = await checkRateLimit(req, 'search-food');
+        if (!rateLimitResult.allowed) {
+            res.setHeader('Retry-After', rateLimitResult.retryAfter ?? 60);
+            return res.status(429).json({ success: false, error: rateLimitResult.message || 'Too Many Requests' });
+        }
+    } catch (e) {
+        // Fail-open for search
     }
 
     const query = (req.method === 'GET' ? req.query?.q : req.body?.q) || '';

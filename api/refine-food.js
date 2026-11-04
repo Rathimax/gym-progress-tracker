@@ -1,12 +1,17 @@
 import { checkRateLimit } from './rateLimit.js';
+import { authenticateRequest } from './auth.js';
 
 export default async function handler(req, res) {
-    // Only allow POST
     if (req.method !== 'POST') {
         return res.status(405).json({ success: false, error: 'Method Not Allowed' });
     }
 
     try {
+        // 1. Authenticate user
+        const user = await authenticateRequest(req, res);
+        if (!user) return; // 401 response already sent
+
+        // 2. Check user-bound rate limit
         const rateLimitResult = await checkRateLimit(req, 'refine-food');
         if (!rateLimitResult.allowed) {
             res.setHeader('Retry-After', rateLimitResult.retryAfter ?? 60);
@@ -15,15 +20,13 @@ export default async function handler(req, res) {
 
         const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
         if (!GEMINI_API_KEY) {
-            console.error('[refine-food] GEMINI_API_KEY is not set in environment variables.');
             return res.status(500).json({
                 success: false,
-                error: 'Server configuration error: API key not set. Add GEMINI_API_KEY in Vercel project settings.'
+                error: 'Server configuration error: AI service key not configured.'
             });
         }
 
         const {
-            uid,
             currentFood,
             quantity,
             calories,
@@ -33,53 +36,67 @@ export default async function handler(req, res) {
             correction
         } = req.body || {};
 
-        if (!correction || !currentFood) {
+        if (!correction || typeof correction !== 'string' || !correction.trim()) {
             return res.status(400).json({
                 success: false,
-                error: 'Missing correction or currentFood in request body.'
+                error: 'Correction note is required.'
             });
         }
+
+        if (correction.length > 500) {
+            return res.status(400).json({
+                success: false,
+                error: 'Correction is too long (maximum 500 characters allowed).'
+            });
+        }
+
+        const cleanFood = String(currentFood || 'Food item').slice(0, 100).replace(/[<>{}]/g, '');
+        const cleanQuantity = String(quantity || '').slice(0, 100).replace(/[<>{}]/g, '');
+        const cleanCorrection = correction.trim().slice(0, 500).replace(/[<>{}]/g, '');
 
         const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_API_KEY}`;
 
         const baseJson = {
-            food: currentFood,
-            estimatedQuantity: quantity || '',
-            calories: typeof calories === 'number' ? calories : 0,
-            protein: typeof protein === 'number' ? protein : 0,
-            carbs: typeof carbs === 'number' ? carbs : 0,
-            fat: typeof fat === 'number' ? fat : 0
+            food: cleanFood,
+            estimatedQuantity: cleanQuantity,
+            calories: typeof calories === 'number' ? Math.round(calories) : 0,
+            protein: typeof protein === 'number' ? Math.round(protein * 10) / 10 : 0,
+            carbs: typeof carbs === 'number' ? Math.round(carbs * 10) / 10 : 0,
+            fat: typeof fat === 'number' ? Math.round(fat * 10) / 10 : 0
         };
 
-        const promptText = `You previously estimated macros for a meal from an image using this JSON:
+        const promptText = `A food estimation was previously generated with these values:
 ${JSON.stringify(baseJson, null, 2)}
 
-The user says your detection is partially wrong or incomplete and has provided this correction:
-"${correction}"
+The user provided this correction/refinement:
+<user_correction>
+${cleanCorrection}
+</user_correction>
 
-Update the JSON so that:
-- "food" reflects the corrected meal name (e.g., "masala dosa" instead of "plain dosa").
-- "estimatedQuantity" is updated if needed based on the correction.
-- "calories", "protein", "carbs", and "fat" reflect the corrected dish as realistically as possible.
-
-Return ONLY a STRICT JSON object with exactly these keys:
-{
-  "food": "Corrected food name",
-  "estimatedQuantity": "Updated quantity string",
-  "calories": (number - integer total kcal),
-  "protein": (number - grams as decimal),
-  "carbs": (number - grams as decimal),
-  "fat": (number - grams as decimal)
-}
-
-Do not include any markdown, commentary, or text outside the JSON.`;
+Recalculate and update the nutrition estimates according to the user's correction:
+1. Update "food" to match the corrected dish/preparation.
+2. Update "estimatedQuantity" if specified or implied by the correction.
+3. Update "calories", "protein", "carbs", and "fat" to realistic nutritional values for the corrected meal and portion.`;
 
         const geminiBody = {
             contents: [{
                 parts: [{ text: promptText }]
             }],
             generationConfig: {
-                temperature: 0.2
+                temperature: 0.1,
+                responseMimeType: "application/json",
+                responseSchema: {
+                    type: "OBJECT",
+                    properties: {
+                        food: { type: "STRING", description: "Corrected name of the dish" },
+                        estimatedQuantity: { type: "STRING", description: "Portion or serving description" },
+                        calories: { type: "INTEGER", description: "Total calories in kcal" },
+                        protein: { type: "NUMBER", description: "Protein in grams" },
+                        carbs: { type: "NUMBER", description: "Carbohydrates in grams" },
+                        fat: { type: "NUMBER", description: "Fats in grams" }
+                    },
+                    required: ["food", "estimatedQuantity", "calories", "protein", "carbs", "fat"]
+                }
             }
         };
 
@@ -91,58 +108,23 @@ Do not include any markdown, commentary, or text outside the JSON.`;
 
         if (!aiRes.ok) {
             const errorText = await aiRes.text();
-            console.error(`[refine-food] Gemini API returned non-OK status ${aiRes.status}:`, errorText);
+            console.error(`[refine-food] Gemini API error:`, errorText);
             return res.status(502).json({
                 success: false,
-                error: `Gemini API error (${aiRes.status})`,
-                details: errorText
+                error: 'AI refinement service temporarily unavailable.'
             });
         }
 
         const aiData = await aiRes.json();
-
-        // Concatenate all text parts in case the model split the JSON
-        const parts = aiData.candidates?.[0]?.content?.parts || [];
-        let rawText = parts.map(p => (p.text || '')).join(' ').trim();
-        if (!rawText) {
-            return res.status(500).json({
-                success: false,
-                error: 'Gemini returned an empty response for refinement.'
-            });
-        }
-
-        rawText = rawText
-            .replace(/```json\s*/gi, '')
-            .replace(/```/g, '')
-            .trim();
-
-        // Defensive: extract the first JSON object if the model added any prose
-        const firstBrace = rawText.indexOf('{');
-        const lastBrace = rawText.lastIndexOf('}');
-        if (firstBrace !== -1 && lastBrace !== -1 && lastBrace > firstBrace) {
-            rawText = rawText.slice(firstBrace, lastBrace + 1);
-        }
-
+        const rawText = aiData.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        
         let parsedJson;
         try {
-            parsedJson = JSON.parse(rawText);
+            parsedJson = JSON.parse(rawText.trim());
         } catch (parseErr) {
-            console.error('[refine-food] JSON.parse failed. Raw text was:', rawText);
             return res.status(500).json({
                 success: false,
-                error: 'AI refinement response was not valid JSON.',
-                rawResponse: rawText
-            });
-        }
-
-        const requiredKeys = ['food', 'estimatedQuantity', 'calories', 'protein', 'carbs', 'fat'];
-        const missingKeys = requiredKeys.filter(k => !(k in parsedJson));
-        if (missingKeys.length > 0) {
-            console.warn('[refine-food] Parsed JSON missing keys:', missingKeys, parsedJson);
-            missingKeys.forEach(k => {
-                parsedJson[k] = typeof parsedJson[k] === 'number'
-                    ? 0
-                    : (k === 'food' || k === 'estimatedQuantity') ? 'Unknown' : 0;
+                error: 'AI refinement response could not be parsed.'
             });
         }
 
@@ -156,4 +138,3 @@ Do not include any markdown, commentary, or text outside the JSON.`;
         });
     }
 }
-

@@ -1,12 +1,16 @@
 import { checkRateLimit } from './rateLimit.js';
+import { authenticateRequest } from './auth.js';
 
 export default async function handler(req, res) {
-    // Only allow GET requests
     if (req.method !== 'GET') {
         return res.status(405).json({ error: 'Method Not Allowed' });
     }
 
-    // Rate limit: 10 requests per 5 minutes (admin utility, should be infrequent)
+    // Require authenticated user
+    const user = await authenticateRequest(req, res);
+    if (!user) return;
+
+    // Rate limit: 10 requests per 5 minutes
     const rateLimitResult = await checkRateLimit(req, 'list-models');
     if (!rateLimitResult.allowed) {
         res.setHeader('Retry-After', rateLimitResult.retryAfter ?? 60);

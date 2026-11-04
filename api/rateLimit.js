@@ -9,10 +9,12 @@ import { Redis } from '@upstash/redis';
 const ENDPOINT_CONFIGS = {
     'analyze-food':       { requests: 3,  window: '1 m'  },  // Heavy: vision model + large base64
     'refine-food':        { requests: 5,  window: '1 m'  },  // Moderate: text-only AI inference
-    'generate-diet-plan': { requests: 3,  window: '1 m'  },  // Heavy: complex prompt, infrequent
-    'chat':               { requests: 5,  window: '1 m'  },  // Light: Exercise AI (5 req/min)
+    'generate-diet-plan':     { requests: 3,  window: '1 m'  },  // Heavy: complex prompt, infrequent
+    'generate-training-plan': { requests: 5,  window: '1 m'  },  // Heavy: workout plan generation
+    'chat':                   { requests: 5,  window: '1 m'  },  // Light: Exercise AI (5 req/min)
     'diet-coach':         { requests: 8,  window: '1 m'  },  // Light: multi-turn chat
     'list-models':        { requests: 10, window: '5 m'  },  // Admin utility, should be rare
+    'search-food':        { requests: 30, window: '1 m'  },  // Search autocomplete / lookup
     'default':            { requests: 5,  window: '1 m'  },  // Safety fallback
 };
 
@@ -51,17 +53,21 @@ export async function checkRateLimit(req, endpointKey = 'default') {
     }
 
     // ---------------------------------------------------------------------------
-    // Sanitize x-forwarded-for: it can be a comma-separated proxy chain.
-    // Only trust the first IP. Trim whitespace to avoid key collisions.
+    // Use authenticated user ID if present (preferred for fair rate limiting),
+    // otherwise fall back to client IP.
     // ---------------------------------------------------------------------------
-    const rawForwarded = req.headers['x-forwarded-for'];
-    const ip = (rawForwarded ? rawForwarded.split(',')[0].trim() : null)
-                || req.socket?.remoteAddress
-                || req.connection?.remoteAddress
-                || '127.0.0.1';
-
-    // Namespace the identifier with the endpoint so Redis keys don't collide
-    const identifier = `${endpointKey}:${ip}`;
+    let identifier;
+    if (req.user && req.user.uid) {
+        identifier = `${endpointKey}:user:${req.user.uid}`;
+    } else {
+        const rawForwarded = req.headers['x-forwarded-for'];
+        const ip = req.ip
+                    || (rawForwarded ? rawForwarded.split(',')[0].trim() : null)
+                    || req.socket?.remoteAddress
+                    || req.connection?.remoteAddress
+                    || '127.0.0.1';
+        identifier = `${endpointKey}:ip:${ip}`;
+    }
 
     try {
         const config = ENDPOINT_CONFIGS[endpointKey] || ENDPOINT_CONFIGS['default'];

@@ -58,10 +58,8 @@ button {
 /* Smooth Focus Ring for Inputs */
 input:focus,
 select:focus {
-  transform: translateY(-2px);
-  /* Subtle lift when typing */
-  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.15);
-  /* Soft colored glow */
+  transform: none !important;
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.15);
   border-color: var(--accent-start);
 }
 
