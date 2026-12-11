@@ -425,6 +425,10 @@ body:not(.dark-mode) #ai-rate-limit-overlay .rate-limit-modal {
   width: 100%;
 }
 
+.diet-coach-subview:not(.active) {
+  display: none !important;
+}
+
 .diet-coach-subview.active {
   display: block;
   width: 100%;
@@ -453,12 +457,34 @@ body:not(.dark-mode) #ai-rate-limit-overlay .rate-limit-modal {
     height: calc(100vh - 225px) !important;
     height: calc(100dvh - 225px) !important;
   }
+
+  .diet-coach-toggle {
+    width: fit-content !important;
+    max-width: calc(100% - 16px) !important;
+    height: auto !important;
+    margin: 0 auto 0.85rem auto !important;
+    padding: 3px !important;
+    border-radius: 12px !important;
+  }
+
+  .diet-coach-toggle .add-meal-toggle-btn {
+    flex: 1 !important;
+    height: auto !important;
+    font-size: 0.75rem !important;
+    gap: 5px !important;
+    padding: 6px 14px !important;
+    border-radius: 9px !important;
+  }
+
+  .diet-coach-toggle .add-meal-toggle-btn i {
+    font-size: 0.85rem !important;
+  }
 }
 
 /* =========================================
    DIET PLANNER CARDS & FLOW (Fix height/overflow)
    ========================================= */
-#subview-diet-coach-planner {
+#subview-diet-coach-planner.active {
   display: flex !important;
   flex-direction: column !important;
   gap: 1.25rem !important;
@@ -697,26 +723,6 @@ body:not(.dark-mode) #ai-rate-limit-overlay .rate-limit-modal {
     max-height: none !important;
     flex: 0 0 auto !important;
     overflow: visible !important;
-  }
-
-  /* Toggle bar compact scaling */
-  .diet-coach-toggle {
-    width: 100% !important;
-    max-width: 100% !important;
-    height: 44px !important;
-    margin: 0 0 1.1rem 0 !important;
-    padding: 3px !important;
-  }
-
-  .diet-coach-toggle .add-meal-toggle-btn {
-    height: 38px !important;
-    font-size: 0.86rem !important;
-    gap: 6px !important;
-    padding: 0 10px !important;
-  }
-
-  .diet-coach-toggle .add-meal-toggle-btn i {
-    font-size: 1rem !important;
   }
 
   /* Biometrics summary bar */

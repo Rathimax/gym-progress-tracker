@@ -171,3 +171,542 @@ header {
   width: auto;
 }
 
+/* ==========================================
+   HEADER PROFILE QUICK POPUP & SHARE QR MODAL
+   ========================================== */
+.header-profile-btn {
+  width: auto;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  border: none;
+  border-radius: 50%;
+  box-shadow: none;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.header-profile-btn .profile-pic {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  border: 2px solid transparent;
+}
+
+.header-profile-btn:hover .profile-pic,
+.header-profile-btn[aria-expanded="true"] .profile-pic {
+  transform: scale(1.05);
+  border-color: var(--accent-start);
+  box-shadow: 0 0 0 3px rgba(var(--accent-start-rgb, 255, 128, 8), 0.18);
+}
+
+.profile-quick-popover {
+  padding: 0.5rem;
+  width: 262px;
+  max-width: calc(100vw - 24px);
+  background: var(--card-bg);
+  color: var(--text);
+  border: 1px solid var(--card-border);
+  border-radius: 18px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+  display: none;
+  flex-direction: column;
+  gap: 4px;
+  overscroll-behavior: contain;
+  z-index: 10050;
+}
+
+.profile-quick-popover::backdrop {
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+body.profile-popover-open > *:not(#profile-quick-popover):not(#share-fittrack-dialog) {
+  pointer-events: none !important;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.profile-quick-popover:is(:popover-open, .\:popover-open),
+.profile-quick-popover.is-open {
+  display: flex;
+  animation: profilePopoverIn 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@supports (position-area: block-end) {
+  .profile-quick-popover {
+    inset: auto;
+    margin: 8px 0 0 0;
+    position-area: block-end span-inline-start;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+  }
+}
+
+@supports not (position-area: block-end) {
+  .profile-quick-popover {
+    position: fixed;
+    top: 74px;
+    right: 24px;
+    left: auto;
+    bottom: auto;
+    margin: 0;
+  }
+
+  @media (max-width: 768px) {
+    .profile-quick-popover {
+      top: 62px;
+      right: 12px;
+    }
+  }
+}
+
+@keyframes profilePopoverIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.profile-popover-item {
+  width: 100%;
+  padding: 0.65rem 0.75rem;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.75rem;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: none;
+  transition: background 0.16s ease, transform 0.16s ease;
+}
+
+.profile-popover-item:hover {
+  background: var(--input-bg);
+}
+
+.profile-popover-item:active {
+  transform: scale(0.98);
+}
+
+.profile-popover-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.15rem;
+  flex-shrink: 0;
+}
+
+.profile-popover-icon--share {
+  background: rgba(var(--accent-start-rgb, 255, 128, 8), 0.14);
+  color: var(--accent-end, #fb923c);
+}
+
+.profile-popover-icon--settings {
+  background: rgba(99, 102, 241, 0.14);
+  color: #818cf8;
+}
+
+.profile-popover-icon--theme {
+  background: rgba(245, 158, 11, 0.14);
+  color: #f59e0b;
+}
+
+.profile-popover-icon--logout {
+  background: rgba(239, 68, 68, 0.14);
+  color: #ef4444;
+}
+
+.profile-popover-user {
+  padding: 0.5rem 0.65rem 0.45rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.profile-popover-user-name {
+  font-size: 0.94rem;
+  font-weight: 800;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.profile-popover-user-email {
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: var(--text-light);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.profile-popover-divider {
+  height: 1px;
+  background: var(--card-border);
+  margin: 4px 6px;
+}
+
+.profile-theme-pill {
+  margin-left: auto;
+  width: 34px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--input-bg);
+  border: 1px solid var(--card-border);
+  position: relative;
+  flex-shrink: 0;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.profile-theme-pill::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--text-light);
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+#btn-profile-toggle-theme[aria-pressed="true"] .profile-theme-pill {
+  background: var(--accent-gradient);
+  border-color: transparent;
+}
+
+#btn-profile-toggle-theme[aria-pressed="true"] .profile-theme-pill::after {
+  transform: translateX(14px);
+  background: #ffffff;
+}
+
+.profile-popover-item--danger .profile-popover-title {
+  color: #ef4444;
+}
+
+.profile-popover-item--danger:hover {
+  background: rgba(239, 68, 68, 0.08);
+}
+
+@media (max-width: 768px) {
+  .profile-quick-popover {
+    width: 214px;
+    padding: 0.38rem;
+    border-radius: 15px;
+    gap: 2px;
+  }
+
+  .profile-popover-user {
+    padding: 0.38rem 0.5rem 0.32rem;
+    gap: 1px;
+  }
+
+  .profile-popover-user-name {
+    font-size: 0.84rem;
+  }
+
+  .profile-popover-user-email {
+    font-size: 0.68rem;
+  }
+
+  .profile-popover-divider {
+    margin: 3px 4px;
+  }
+
+  .profile-popover-item {
+    padding: 0.48rem 0.55rem;
+    border-radius: 10px;
+    gap: 0.58rem;
+  }
+
+  .profile-popover-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    font-size: 0.96rem;
+  }
+
+  .profile-popover-title {
+    font-size: 0.82rem;
+  }
+
+  .profile-popover-sub {
+    font-size: 0.67rem;
+    margin-top: 1px;
+  }
+
+  .profile-theme-pill {
+    width: 28px;
+    height: 16px;
+  }
+
+  .profile-theme-pill::after {
+    width: 10px;
+    height: 10px;
+  }
+
+  #btn-profile-toggle-theme[aria-pressed="true"] .profile-theme-pill::after {
+    transform: translateX(12px);
+  }
+}
+
+.profile-popover-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.profile-popover-title {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.profile-popover-sub {
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: var(--text-light);
+  margin-top: 2px;
+}
+
+/* Native Share QR Modal (<dialog>) */
+dialog.fittrack-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.fittrack-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.62);
+  backdrop-filter: blur(6px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+dialog.share-qr-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+dialog.share-qr-dialog {
+  width: min(92vw, 390px);
+  max-width: 390px;
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  margin: auto;
+  padding: 1.5rem;
+  border-radius: 24px;
+  border: 1px solid var(--card-border);
+  background: var(--card-bg);
+  color: var(--text);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+}
+
+.share-qr-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.share-qr-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.share-qr-badge-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--accent-gradient);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  flex-shrink: 0;
+}
+
+.share-qr-title-wrap h1 {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1.2;
+}
+
+.share-qr-subtitle {
+  margin: 3px 0 0 0;
+  font-size: 0.8rem;
+  color: var(--text-light);
+  line-height: 1.35;
+}
+
+.share-qr-close-btn {
+  width: auto;
+  min-inline-size: 34px;
+  min-block-size: 34px;
+  padding: 0;
+  border-radius: 10px;
+  background: var(--input-bg);
+  border: 1px solid var(--card-border);
+  color: var(--text-light);
+  font-size: 1.2rem;
+  box-shadow: none;
+  flex-shrink: 0;
+}
+
+.share-qr-close-btn:hover {
+  color: var(--text);
+  border-color: var(--accent-start);
+}
+
+.share-qr-card-frame {
+  background: #ffffff;
+  padding: 14px;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.08);
+  align-self: center;
+  width: min(100%, 248px);
+  aspect-ratio: 1 / 1;
+}
+
+.share-qr-code-wrap {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.share-qr-code-wrap svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.share-qr-url-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.5rem 0.5rem 0.85rem;
+  background: var(--input-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 14px;
+}
+
+.share-qr-url-text {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-light);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.share-qr-copy-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.share-qr-copy-btn {
+  width: auto;
+  min-inline-size: 34px;
+  min-block-size: 34px;
+  padding: 0 0.65rem;
+  border-radius: 10px;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  color: var(--text);
+  font-size: 1rem;
+  box-shadow: none;
+}
+
+.share-qr-copy-btn .share-check-icon {
+  display: none;
+}
+
+.share-qr-copy-btn[data-copied] {
+  border-color: #10b981;
+  color: #10b981;
+}
+
+.share-qr-copy-btn[data-copied] .share-copy-icon {
+  display: none;
+}
+
+.share-qr-copy-btn[data-copied] .share-check-icon {
+  display: inline-block;
+}
+
+.share-qr-copy-tip {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  right: 0;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: #0f172a;
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.share-qr-copy-btn[data-copied] + .share-qr-copy-tip,
+.share-qr-copy-btn[data-failed] + .share-qr-copy-tip {
+  opacity: 1;
+}
+
+.share-qr-native-btn {
+  width: 100%;
+  padding: 0.88rem 1.25rem;
+  border: none;
+  border-radius: 14px;
+  background: var(--accent-gradient);
+  color: #ffffff;
+  font-size: 0.95rem;
+  font-weight: 700;
+  box-shadow: var(--shadow-btn);
+}
+
+.share-qr-native-btn:hover {
+  transform: translateY(-1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .profile-quick-popover:is(:popover-open, .\:popover-open),
+  .profile-quick-popover.is-open {
+    animation: none;
+  }
+}
+
+

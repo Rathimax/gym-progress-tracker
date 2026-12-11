@@ -10,6 +10,18 @@ import { initGamification } from "./gamification.js";
 import * as dietService from "./dietService.js"; // New Diet Service
 import { getLiftTier } from './js/services/strengthLeague.js';
 import { initFoodDatabase } from './js/diet/foodDatabaseUI.js?v=2';
+import { createQrSvgString } from './js/qrcode-svg.js';
+
+const FITTRACK_SHARE_URL = 'https://fittrack-rathiabhay-app.vercel.app';
+let deferredInstallPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+});
+window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    sessionStorage.setItem('fittrack_install_prompt_done', '1');
+});
 
 const firebaseConfig = {
     apiKey: "AIzaSyD0hdb9-NZ3Et3owriYW5d6iEl6JIdqvV4",
@@ -2342,17 +2354,23 @@ document.addEventListener('DOMContentLoaded', () => {
         // DIET COACH / PLANNER: Sub-mode toggle (AI Diet Coach / Diet Planner)
         document.querySelectorAll('.diet-coach-toggle-btn').forEach(btn => {
             btn.addEventListener('click', () => {
-                document.querySelectorAll('.diet-coach-toggle-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.diet-coach-toggle-btn').forEach(b => {
+                    b.classList.remove('active');
+                    b.setAttribute('aria-selected', 'false');
+                });
                 btn.classList.add('active');
+                btn.setAttribute('aria-selected', 'true');
                 const target = btn.dataset.coachView;
                 document.querySelectorAll('.diet-coach-subview').forEach(sv => {
                     sv.classList.remove('active');
+                    sv.hidden = true;
                     sv.style.display = 'none';
                 });
                 const targetView = document.getElementById(target === 'chat' ? 'subview-diet-coach-chat' : 'subview-diet-coach-planner');
                 if (targetView) {
                     targetView.classList.add('active');
-                    targetView.style.display = 'block';
+                    targetView.hidden = false;
+                    targetView.style.display = target === 'planner' ? 'flex' : 'block';
                 }
                 if (target === 'planner') {
                     if (typeof window.syncPlannerBiometrics === 'function') window.syncPlannerBiometrics();
@@ -2360,23 +2378,245 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             });
         });
-        if (headerProfile) {
-            headerProfile.addEventListener('click', () => {
-                if (appMode === 'diet') {
-                    document.querySelector('.nav-item[data-target="view-diet-settings"]').click();
-                } else {
-                    document.querySelector('.nav-item[data-target="view-settings"]').click();
+        const profilePopover = document.getElementById('profile-quick-popover');
+        const btnProfileShareQr = document.getElementById('btn-profile-share-qr');
+        const btnProfileToggleTheme = document.getElementById('btn-profile-toggle-theme');
+        const btnProfileOpenSettings = document.getElementById('btn-profile-open-settings');
+        const btnProfileLogout = document.getElementById('btn-profile-logout');
+        const profileThemeIcon = document.getElementById('profile-theme-icon');
+        const profileThemeSub = document.getElementById('profile-theme-sub');
+        const shareDialog = document.getElementById('share-fittrack-dialog');
+        const shareQrCodeWrap = document.getElementById('share-qr-code-wrap');
+        const btnCloseShareQr = document.getElementById('btn-close-share-qr');
+        const btnCopyFitTrackUrl = document.getElementById('btn-copy-fittrack-url');
+        const btnNativeShareFitTrack = document.getElementById('btn-native-share-fittrack');
+
+        const supportsPopover = Object.hasOwn(HTMLElement.prototype, 'popover');
+        const popoverBgNodes = document.querySelectorAll('nav.sidebar, .container, #app-container-diet, .bottom-nav, #bottom-nav-exercise, #bottom-nav-diet, #timer-widget');
+        const setProfilePopoverBackdropActive = (isOpen) => {
+            document.body.classList.toggle('profile-popover-open', isOpen);
+            if (headerProfile) headerProfile.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+            popoverBgNodes.forEach(node => {
+                if (node) node.inert = isOpen;
+            });
+        };
+
+        const closeProfilePopover = () => {
+            if (!profilePopover) return;
+            if (supportsPopover && profilePopover.matches(':popover-open')) {
+                profilePopover.hidePopover();
+            } else {
+                profilePopover.classList.remove('is-open');
+            }
+            setProfilePopoverBackdropActive(false);
+        };
+
+        if (headerProfile && profilePopover) {
+            if (supportsPopover) {
+                profilePopover.addEventListener('toggle', (e) => {
+                    setProfilePopoverBackdropActive(e.newState === 'open');
+                });
+            } else {
+                headerProfile.removeAttribute('popovertarget');
+                headerProfile.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const isOpen = profilePopover.classList.toggle('is-open');
+                    setProfilePopoverBackdropActive(isOpen);
+                });
+                document.addEventListener('click', (e) => {
+                    if (profilePopover.classList.contains('is-open') && !profilePopover.contains(e.target) && !headerProfile.contains(e.target)) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        closeProfilePopover();
+                    }
+                }, true);
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape') closeProfilePopover();
+                });
+            }
+        }
+
+        if (btnProfileToggleTheme) {
+            btnProfileToggleTheme.addEventListener('click', () => {
+                applyDarkModeState(!userPreferences.darkMode, true);
+            });
+        }
+
+        if (btnProfileOpenSettings) {
+            btnProfileOpenSettings.addEventListener('click', () => {
+                closeProfilePopover();
+                const target = appMode === 'diet' ? 'view-diet-settings' : 'view-settings';
+                const navItem = document.querySelector(`.nav-item[data-target="${target}"]`);
+                if (navItem) navItem.click();
+            });
+        }
+
+        if (btnProfileLogout) {
+            btnProfileLogout.addEventListener('click', () => {
+                closeProfilePopover();
+                handleLogout();
+            });
+        }
+
+        const openShareQrDialog = () => {
+            if (!shareDialog) return;
+            if (shareQrCodeWrap && !shareQrCodeWrap.dataset.rendered) {
+                shareQrCodeWrap.innerHTML = createQrSvgString(FITTRACK_SHARE_URL);
+                shareQrCodeWrap.dataset.rendered = '1';
+            }
+            if (typeof shareDialog.showModal === 'function') {
+                shareDialog.showModal();
+            } else {
+                shareDialog.setAttribute('open', '');
+            }
+        };
+
+        if (btnProfileShareQr) {
+            btnProfileShareQr.addEventListener('click', () => {
+                closeProfilePopover();
+                openShareQrDialog();
+            });
+        }
+
+        if (btnCloseShareQr && shareDialog) {
+            btnCloseShareQr.addEventListener('click', () => {
+                if (typeof shareDialog.close === 'function') shareDialog.close();
+                else shareDialog.removeAttribute('open');
+            });
+        }
+
+        if (shareDialog && !('closedBy' in HTMLDialogElement.prototype)) {
+            const isOutsideDialog = (e) => {
+                const r = shareDialog.getBoundingClientRect();
+                return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+            };
+            let pressedOutside = false;
+            shareDialog.addEventListener('pointerdown', (e) => { pressedOutside = isOutsideDialog(e); });
+            shareDialog.addEventListener('pointerup', (e) => {
+                if (pressedOutside && isOutsideDialog(e)) shareDialog.close();
+            });
+        }
+
+        // Scroll lock for Share QR modal & Profile Quick Popover (covers Safari where overscroll-behavior on non-scrollable/backdrop is unsupported)
+        if (shareDialog || profilePopover) {
+            let touchStartY = 0;
+            const isProfilePopoverOpen = () => {
+                if (!profilePopover) return false;
+                return supportsPopover
+                    ? profilePopover.matches(':popover-open')
+                    : profilePopover.classList.contains('is-open');
+            };
+            const getActiveLockedOverlay = () => {
+                if (shareDialog?.open) return shareDialog;
+                if (isProfilePopoverOpen()) return profilePopover;
+                return null;
+            };
+            const isScrollableAtDelta = (el, deltaY) => {
+                if (el.scrollHeight <= el.clientHeight + 1) return false;
+                if (deltaY < 0 && el.scrollTop <= 0) return false;
+                if (deltaY > 0 && el.scrollTop + el.clientHeight >= el.scrollHeight - 1) return false;
+                return true;
+            };
+            const isPointInsideEl = (el, clientX, clientY) => {
+                const r = el.getBoundingClientRect();
+                return clientX >= r.left && clientX <= r.right && clientY >= r.top && clientY <= r.bottom;
+            };
+
+            document.addEventListener('touchstart', (e) => {
+                if (!getActiveLockedOverlay() || !e.touches.length) return;
+                touchStartY = e.touches[0].clientY;
+            }, { passive: true });
+
+            document.addEventListener('touchmove', (e) => {
+                const activeEl = getActiveLockedOverlay();
+                if (!activeEl || !e.touches.length) return;
+                const touch = e.touches[0];
+                const deltaY = touchStartY - touch.clientY;
+                if (!isPointInsideEl(activeEl, touch.clientX, touch.clientY) || !isScrollableAtDelta(activeEl, deltaY)) {
+                    e.preventDefault();
                 }
+            }, { passive: false });
+
+            document.addEventListener('wheel', (e) => {
+                const activeEl = getActiveLockedOverlay();
+                if (!activeEl) return;
+                if (!isPointInsideEl(activeEl, e.clientX, e.clientY) || !isScrollableAtDelta(activeEl, e.deltaY)) {
+                    e.preventDefault();
+                }
+            }, { passive: false });
+        }
+
+        const copyTimers = new WeakMap();
+        let lastCopyAnnouncement = '';
+        const reportCopyStatus = (button, ok) => {
+            const tip = button?.nextElementSibling;
+            if (!button || !tip) return;
+            clearTimeout(copyTimers.get(button));
+            button.removeAttribute('data-copied');
+            button.removeAttribute('data-failed');
+            let message = ok ? 'Copied' : 'Copy failed';
+            if (message === lastCopyAnnouncement) message += '\u00A0';
+            lastCopyAnnouncement = message;
+            tip.textContent = '';
+            void button.offsetWidth;
+            button.setAttribute(ok ? 'data-copied' : 'data-failed', '');
+            requestAnimationFrame(() => { tip.textContent = message; });
+            copyTimers.set(button, setTimeout(() => {
+                button.removeAttribute('data-copied');
+                button.removeAttribute('data-failed');
+                tip.textContent = '';
+            }, 2000));
+        };
+
+        const copyFitTrackLink = async (feedbackBtn) => {
+            try {
+                if (navigator.clipboard?.writeText) {
+                    await navigator.clipboard.writeText(FITTRACK_SHARE_URL);
+                } else {
+                    const prev = document.activeElement;
+                    const ta = Object.assign(document.createElement('textarea'), { value: FITTRACK_SHARE_URL });
+                    ta.setAttribute('readonly', '');
+                    ta.style.cssText = 'position:fixed;inset-block-start:0;opacity:0';
+                    document.body.append(ta);
+                    ta.select();
+                    const ok = document.execCommand('copy');
+                    ta.remove();
+                    prev?.focus({ preventScroll: true });
+                    if (!ok) throw new Error('Copy failed');
+                }
+                if (feedbackBtn) reportCopyStatus(feedbackBtn, true);
+                return true;
+            } catch {
+                if (feedbackBtn) reportCopyStatus(feedbackBtn, false);
+                return false;
+            }
+        };
+
+        if (btnCopyFitTrackUrl) {
+            btnCopyFitTrackUrl.addEventListener('click', () => copyFitTrackLink(btnCopyFitTrackUrl));
+        }
+
+        if (btnNativeShareFitTrack) {
+            btnNativeShareFitTrack.addEventListener('click', async () => {
+                if (navigator.share) {
+                    try {
+                        await navigator.share({
+                            title: 'FitTrack Gym Tracker',
+                            text: 'Track your workouts & nutrition with FitTrack',
+                            url: FITTRACK_SHARE_URL
+                        });
+                        return;
+                    } catch (err) {
+                        if (err?.name === 'AbortError') return;
+                    }
+                }
+                const copied = await copyFitTrackLink(btnCopyFitTrackUrl);
+                if (copied) showNotification('FitTrack link copied to clipboard!');
             });
         }
 
         elements.themeToggle.addEventListener('change', (e) => {
-            document.documentElement.classList.toggle('dark-mode', e.target.checked);
-            document.documentElement.setAttribute('data-theme', e.target.checked ? 'dark' : 'light');
-            document.body.classList.toggle('dark-mode', e.target.checked);
-            userPreferences.darkMode = e.target.checked;
-            savePreferences();
-            updateChart();
+            applyDarkModeState(e.target.checked, true);
         });
         elements.timerToggleIcon.addEventListener('click', () => elements.timerWidget.classList.toggle('open')); elements.timerBtns.forEach(btn => btn.addEventListener('click', () => startTimer(parseInt(btn.dataset.time)))); elements.timerCancel.addEventListener('click', () => { clearInterval(timerInterval); elements.timerDisplay.classList.add('hidden'); elements.timerCancel.classList.add('hidden'); elements.timerWidget.classList.remove('timer-active'); });
 
@@ -4412,6 +4652,24 @@ document.addEventListener('DOMContentLoaded', () => {
         if (elements.dietLogoutBtn) elements.dietLogoutBtn.addEventListener('click', handleLogout);
     };
 
+    function applyDarkModeState(isDark, persist = true) {
+        document.documentElement.classList.toggle('dark-mode', isDark);
+        document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+        document.body.classList.toggle('dark-mode', isDark);
+        userPreferences.darkMode = isDark;
+        if (elements.themeToggle) elements.themeToggle.checked = isDark;
+        const pToggle = document.getElementById('btn-profile-toggle-theme');
+        const pIcon = document.getElementById('profile-theme-icon');
+        const pSub = document.getElementById('profile-theme-sub');
+        if (pToggle) pToggle.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+        if (pIcon) pIcon.className = isDark ? 'ri-moon-clear-line' : 'ri-sun-line';
+        if (pSub) pSub.textContent = isDark ? 'Dark Mode' : 'Light Mode';
+        if (persist) {
+            savePreferences();
+            updateChart();
+        }
+    }
+
     // Preferences Logic ==============================
     const initPreferences = () => {
         const saved = localStorage.getItem('appPreferences');
@@ -4422,14 +4680,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // Apply Compact Mode
         applyCompactMode(userPreferences.compactMode || false);
         // Apply Dark Mode
-        if (userPreferences.darkMode) {
-            document.documentElement.classList.add('dark-mode');
-            document.documentElement.setAttribute('data-theme', 'dark');
-            document.body.classList.add('dark-mode');
-            if (elements.themeToggle) elements.themeToggle.checked = true;
-        } else {
-            document.documentElement.setAttribute('data-theme', 'light');
-        }
+        applyDarkModeState(Boolean(userPreferences.darkMode), false);
         // Apply Units
         applyUnits(userPreferences.units || 'kg');
         // Apply Avatar
@@ -6454,17 +6705,79 @@ document.addEventListener('DOMContentLoaded', () => {
     // ==========================================
     const initAuth = () => {
         const loginScreen = document.getElementById('login-screen');
+        const installStep = document.getElementById('login-install-step');
+        const authStep = document.getElementById('login-auth-step');
+        const pwaInstallBtn = document.getElementById('btn-pwa-install');
+        const pwaLaterBtn = document.getElementById('btn-pwa-later');
+        const installManualGuide = document.getElementById('install-manual-guide');
+        const installManualText = document.getElementById('install-manual-text');
         const appContent = document.querySelectorAll('nav.sidebar, header, .container, #app-container-diet, .bottom-nav, #bottom-nav-exercise, #bottom-nav-diet');
+
+        const isAppInstalled = () =>
+            window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+        const showAuthStep = () => {
+            if (installStep) installStep.hidden = true;
+            if (authStep) authStep.hidden = false;
+        };
 
         const showLogin = () => {
             loginScreen.classList.add('active');
             appContent.forEach(el => { if (el) el.style.display = 'none'; });
+            const installDone = sessionStorage.getItem('fittrack_install_prompt_done') === '1';
+            if (!isAppInstalled() && !installDone && installStep && authStep) {
+                installStep.hidden = false;
+                authStep.hidden = true;
+                if (installManualGuide) installManualGuide.hidden = true;
+                if (pwaLaterBtn) pwaLaterBtn.textContent = 'Later';
+            } else {
+                showAuthStep();
+            }
         };
 
         const hideLogin = () => {
             loginScreen.classList.remove('active');
             appContent.forEach(el => { if (el) el.style.display = ''; });
         };
+
+        if (pwaInstallBtn) {
+            pwaInstallBtn.addEventListener('click', async () => {
+                if (deferredInstallPrompt) {
+                    try {
+                        deferredInstallPrompt.prompt();
+                        const { outcome } = await deferredInstallPrompt.userChoice;
+                        deferredInstallPrompt = null;
+                        if (outcome === 'accepted') {
+                            sessionStorage.setItem('fittrack_install_prompt_done', '1');
+                            showNotification('Installing FitTrack...');
+                            showAuthStep();
+                        }
+                    } catch (err) {
+                        console.warn('Install prompt error:', err);
+                        showAuthStep();
+                    }
+                    return;
+                }
+
+                // Fallback for iOS Safari & browsers without beforeinstallprompt
+                const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+                    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+                if (installManualText) {
+                    installManualText.innerHTML = isIOS
+                        ? '<strong>On iPhone / iPad Safari:</strong><br>1. Tap the <strong>Share</strong> icon in Safari\'s toolbar.<br>2. Select <strong>Add to Home Screen</strong>.'
+                        : '<strong>Install from your browser:</strong><br>Open your browser menu and select <strong>Install FitTrack</strong> or <strong>Add to Home Screen</strong>.';
+                }
+                if (installManualGuide) installManualGuide.hidden = false;
+                if (pwaLaterBtn) pwaLaterBtn.textContent = 'Continue to Sign In';
+            });
+        }
+
+        if (pwaLaterBtn) {
+            pwaLaterBtn.addEventListener('click', () => {
+                sessionStorage.setItem('fittrack_install_prompt_done', '1');
+                showAuthStep();
+            });
+        }
 
         // Google Sign-In Button
         const googleSignInBtn = document.getElementById('btn-google-signin');
@@ -6480,10 +6793,24 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         }
 
+        const updateProfilePopoverUser = (user) => {
+            const nameEl = document.getElementById('profile-popover-name');
+            const emailEl = document.getElementById('profile-popover-email');
+            if (!nameEl || !emailEl) return;
+            if (user) {
+                nameEl.textContent = user.displayName || (user.email ? user.email.split('@')[0] : 'FitTrack Member');
+                emailEl.textContent = user.email || 'Signed in';
+            } else {
+                nameEl.textContent = 'FitTrack Member';
+                emailEl.textContent = 'Signed out';
+            }
+        };
+
         // AUTH STATE LISTENER
         onAuthStateChanged(auth, async (user) => {
             if (user) {
                 // User is signed in
+                updateProfilePopoverUser(user);
                 hideLogin();
                 
                 // Show persistent syncing toast
@@ -6535,6 +6862,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             } else {
                 // User is signed out, show login screen
+                updateProfilePopoverUser(null);
                 showLogin();
             }
         });

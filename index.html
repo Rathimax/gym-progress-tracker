@@ -53,7 +53,7 @@
     rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet" />
   <link href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=180">
+  <link rel="stylesheet" href="style.css?v=189">
   <link rel="stylesheet" href="css/routines.css?v=116">
   <link rel="stylesheet" href="css/food-database.css?v=27">
   <link rel="stylesheet" href="css/strength-league.css?v=6">
@@ -424,15 +424,33 @@
     </div>
   </div>
 
-  <!-- INLINE LOGIN SCREEN (Google Sign-In Only) -->
+  <!-- INLINE LOGIN SCREEN (Pre-Auth Install Prompt + Google Sign-In) -->
   <div id="login-screen" class="login-screen">
-    <div class="login-container">
+    <div id="login-install-step" class="login-container" hidden>
+      <div class="login-logo">
+        <img src="assets/app-logo.png" alt="FitTrack" class="login-logo-img">
+      </div>
+      <h1 class="login-title">FitTrack</h1>
+      <p class="login-subtitle">Install the FitTrack app on your device for faster access and a full-screen experience.</p>
+      <div id="install-manual-guide" class="install-manual-guide" hidden>
+        <p id="install-manual-text"></p>
+      </div>
+      <div class="login-install-actions">
+        <button type="button" id="btn-pwa-install" class="login-install-btn">
+          <i class="ri-download-2-line" aria-hidden="true"></i>
+          <span>Install</span>
+        </button>
+        <button type="button" id="btn-pwa-later" class="login-later-btn">Later</button>
+      </div>
+    </div>
+
+    <div id="login-auth-step" class="login-container">
       <div class="login-logo">
         <img src="assets/app-logo.png" alt="FitTrack" class="login-logo-img">
       </div>
       <h1 class="login-title">FitTrack</h1>
       <p class="login-subtitle">Track your fitness journey</p>
-      <button id="btn-google-signin" class="login-google-btn">
+      <button type="button" id="btn-google-signin" class="login-google-btn">
         <svg class="google-icon" viewBox="0 0 24 24" width="20" height="20">
           <path fill="#4285F4"
             d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
@@ -558,13 +576,88 @@
       </div>
     </div>
 
-    <div class="header-right" id="header-profile" style="display:flex; align-items:center; gap:0.5rem; cursor:pointer;">
+    <button type="button" class="header-right header-profile-btn" id="header-profile" popovertarget="profile-quick-popover" aria-label="Profile menu" aria-expanded="false">
       <!-- Profile injected by JS -->
       <div class="profile-pic" style="width:35px; height:35px; border-radius:50%; background:#ddd; overflow:hidden;">
         <img class="header-avatar" src="assets/app-logo.png" style="width:100%; height:100%; object-fit:cover;">
       </div>
-    </div>
+    </button>
   </header>
+
+  <!-- Profile Quick Popup Card -->
+  <div id="profile-quick-popover" popover="auto" class="profile-quick-popover">
+    <div id="profile-popover-user" class="profile-popover-user">
+      <div class="profile-popover-user-name" id="profile-popover-name">FitTrack Member</div>
+      <div class="profile-popover-user-email" id="profile-popover-email">Signed in</div>
+    </div>
+    <div class="profile-popover-divider" role="separator"></div>
+    <button type="button" class="profile-popover-item" id="btn-profile-open-settings">
+      <span class="profile-popover-icon profile-popover-icon--settings" aria-hidden="true"><i class="ri-settings-4-line"></i></span>
+      <span class="profile-popover-text">
+        <span class="profile-popover-title">Settings</span>
+        <span class="profile-popover-sub">Preferences &amp; account</span>
+      </span>
+    </button>
+    <button type="button" class="profile-popover-item" id="btn-profile-toggle-theme" aria-pressed="false">
+      <span class="profile-popover-icon profile-popover-icon--theme" aria-hidden="true"><i id="profile-theme-icon" class="ri-moon-clear-line"></i></span>
+      <span class="profile-popover-text">
+        <span class="profile-popover-title">Theme</span>
+        <span class="profile-popover-sub" id="profile-theme-sub">Light Mode</span>
+      </span>
+      <span class="profile-theme-pill" id="profile-theme-pill" aria-hidden="true"></span>
+    </button>
+    <button type="button" class="profile-popover-item" id="btn-profile-share-qr">
+      <span class="profile-popover-icon profile-popover-icon--share" aria-hidden="true"><i class="ri-qr-code-line"></i></span>
+      <span class="profile-popover-text">
+        <span class="profile-popover-title">Share FitTrack (QR)</span>
+        <span class="profile-popover-sub">Scan to open &amp; install</span>
+      </span>
+    </button>
+    <div class="profile-popover-divider" role="separator"></div>
+    <button type="button" class="profile-popover-item profile-popover-item--danger" id="btn-profile-logout">
+      <span class="profile-popover-icon profile-popover-icon--logout" aria-hidden="true"><i class="ri-logout-box-r-line"></i></span>
+      <span class="profile-popover-text">
+        <span class="profile-popover-title">Log Out</span>
+        <span class="profile-popover-sub">Sign out of account</span>
+      </span>
+    </button>
+  </div>
+
+  <!-- Share FitTrack QR Modal -->
+  <dialog id="share-fittrack-dialog" class="fittrack-dialog share-qr-dialog" closedby="any" aria-labelledby="share-qr-title">
+    <div class="share-qr-header">
+      <div class="share-qr-title-wrap">
+        <span class="share-qr-badge-icon" aria-hidden="true"><i class="ri-qr-code-fill"></i></span>
+        <div>
+          <h1 id="share-qr-title">Share FitTrack</h1>
+          <p class="share-qr-subtitle">Scan to open &amp; install</p>
+        </div>
+      </div>
+      <button type="button" id="btn-close-share-qr" class="share-qr-close-btn" aria-label="Close" autofocus>
+        <i class="ri-close-line" aria-hidden="true"></i>
+      </button>
+    </div>
+
+    <div class="share-qr-card-frame">
+      <div id="share-qr-code-wrap" class="share-qr-code-wrap"></div>
+    </div>
+
+    <div class="share-qr-url-row">
+      <span id="share-fittrack-url" class="share-qr-url-text">https://fittrack-rathiabhay-app.vercel.app</span>
+      <span class="share-qr-copy-wrap">
+        <button type="button" id="btn-copy-fittrack-url" class="share-qr-copy-btn" aria-label="Copy FitTrack link">
+          <i class="ri-file-copy-line share-copy-icon" aria-hidden="true"></i>
+          <i class="ri-check-line share-check-icon" aria-hidden="true"></i>
+        </button>
+        <span class="share-qr-copy-tip" role="status"></span>
+      </span>
+    </div>
+
+    <button type="button" id="btn-native-share-fittrack" class="share-qr-native-btn">
+      <i class="ri-share-forward-fill" aria-hidden="true"></i>
+      <span>Share Link</span>
+    </button>
+  </dialog>
 
   <div class="container" id="app-container-exercise">
 
@@ -2822,13 +2915,13 @@
     <div id="view-diet-ai-coach" class="view-section">
 
       <!-- Sub-mode Toggle (Pill Shape matching Add Meal) -->
-      <div class="add-meal-toggle diet-coach-toggle" id="diet-coach-subview-toggle">
-        <button type="button" class="add-meal-toggle-btn diet-coach-toggle-btn active" data-coach-view="chat">
+      <div class="add-meal-toggle diet-coach-toggle" id="diet-coach-subview-toggle" role="tablist" aria-label="AI Diet Coach modes">
+        <button type="button" id="tab-diet-coach-chat" class="add-meal-toggle-btn diet-coach-toggle-btn active" data-coach-view="chat" role="tab" aria-selected="true">
           <i class="ri-sparkling-fill"></i>
           <span class="toggle-label-full">AI Diet Coach</span>
           <span class="toggle-label-short">Coach</span>
         </button>
-        <button type="button" class="add-meal-toggle-btn diet-coach-toggle-btn" data-coach-view="planner">
+        <button type="button" id="tab-diet-coach-planner" class="add-meal-toggle-btn diet-coach-toggle-btn" data-coach-view="planner" role="tab" aria-selected="false">
           <i class="ri-restaurant-fill"></i>
           <span class="toggle-label-full">Diet Planner</span>
           <span class="toggle-label-short">Planner</span>
@@ -2836,7 +2929,7 @@
       </div>
 
       <!-- SUBVIEW 1: AI Diet Coach Chat -->
-      <div id="subview-diet-coach-chat" class="diet-coach-subview active">
+      <div id="subview-diet-coach-chat" class="diet-coach-subview active" role="tabpanel" aria-labelledby="tab-diet-coach-chat">
         <div class="card card-wide ai-chat-container">
           <h2>
             <span class="icon"><i class="ri-sparkling-fill"></i></span>
@@ -2875,7 +2968,7 @@
       </div>
 
       <!-- SUBVIEW 2: Diet Planner -->
-      <div id="subview-diet-coach-planner" class="diet-coach-subview" style="display: none;">
+      <div id="subview-diet-coach-planner" class="diet-coach-subview" role="tabpanel" aria-labelledby="tab-diet-coach-planner" hidden style="display: none;">
 
         <!-- Planner Generator Card -->
         <div class="card card-wide" style="margin-bottom: 1.5rem;">
@@ -4156,7 +4249,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
-  <script type="module" src="script.js?v=164"></script>
+  <script type="module" src="script.js?v=170"></script>
   <script>
     // EMERGENCY FIX: Unregister Service Worker to clear cache issues
     if ('serviceWorker' in navigator) {
