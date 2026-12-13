@@ -26,24 +26,30 @@
   border: 1px solid rgba(255, 255, 255, 0.15);
   color: white;
   font-size: 1.5rem;
-  box-shadow: 
-    0 8px 32px 0 rgba(0, 0, 0, 0.15),
-    inset 0 0 12px rgba(255, 255, 255, 0.1);
+  box-shadow: none;
   display: flex;
   justify-content: center;
   align-items: center;
   cursor: pointer;
-  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
   white-space: nowrap;
 }
 
-#timer-toggle-icon:hover {
-  transform: scale(1.05) translateY(-2px);
-  background: rgba(255, 255, 255, 0.15);
-  border-color: rgba(255, 255, 255, 0.3);
-  box-shadow: 
-    0 12px 40px 0 rgba(0, 0, 0, 0.2),
-    inset 0 0 15px rgba(255, 255, 255, 0.2);
+#timer-toggle-icon:not(:disabled):hover {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.35);
+  box-shadow: none;
+}
+
+body:not(.dark-mode) #timer-toggle-icon {
+  background: rgba(15, 23, 42, 0.08);
+  border-color: rgba(15, 23, 42, 0.14);
+  color: var(--text);
+}
+
+body:not(.dark-mode) #timer-toggle-icon:not(:disabled):hover {
+  background: rgba(15, 23, 42, 0.16);
+  border-color: var(--accent-start);
 }
 
 #timer-controls {
@@ -67,10 +73,11 @@
   transition: all 0.2s ease;
 }
 
-.timer-btn[data-time]:hover {
+.timer-btn[data-time]:not(:disabled):hover {
   background: var(--accent-gradient);
-  color: white;
+  color: white !important;
   border-color: transparent;
+  box-shadow: none;
 }
 
 .timer-btn-cancel {
@@ -85,13 +92,14 @@
   box-shadow: none;
   border: 1px solid rgba(255, 107, 107, 0.3);
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
 }
 
-.timer-btn-cancel:hover {
+.timer-btn-cancel:not(:disabled):hover {
   background: var(--danger);
   color: white;
   border-color: transparent;
+  box-shadow: none;
 }
 
 .timer-widget.open #timer-controls {
@@ -117,14 +125,15 @@
   border-radius: 50%;
   background: var(--card-bg);
   font-weight: 700;
-  box-shadow: var(--shadow-sm);
+  box-shadow: none;
   color: var(--text) !important;
   border: 2px solid var(--text-light) !important;
 }
 
-.timer-btn:hover {
+.timer-btn:not(:disabled):hover {
   background: var(--accent-start);
-  color: white;
+  color: white !important;
+  box-shadow: none;
 }
 
 #timer-display {

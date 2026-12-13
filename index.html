@@ -53,11 +53,11 @@
     rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet" />
   <link href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=189">
-  <link rel="stylesheet" href="css/routines.css?v=116">
-  <link rel="stylesheet" href="css/food-database.css?v=27">
-  <link rel="stylesheet" href="css/strength-league.css?v=6">
-  <link rel="stylesheet" href="css/ai-speedometer.css?v=5">
+  <link rel="stylesheet" href="style.css?v=191">
+  <link rel="stylesheet" href="css/routines.css?v=118">
+  <link rel="stylesheet" href="css/food-database.css?v=29">
+  <link rel="stylesheet" href="css/strength-league.css?v=8">
+  <link rel="stylesheet" href="css/ai-speedometer.css?v=6">
 </head>
 
 <body>
@@ -143,7 +143,7 @@
       </div>
       <div class="confirm-actions" style="display: flex; gap: 10px; justify-content: flex-end;">
         <button type="button" id="btn-rename-plan-cancel"
-          style="padding: 8px 16px; border-radius: 8px; border: 1px solid var(--card-border); background: transparent; color: var(--text); cursor: pointer; font-weight: 600;">Cancel</button>
+          style="padding: 8px 16px; border-radius: 8px; cursor: pointer; font-weight: 600;">Cancel</button>
         <button type="button" id="btn-rename-plan-save" class="btn-primary"
           style="padding: 8px 18px; border-radius: 8px; background: var(--accent-gradient); color: white; border: none; cursor: pointer; font-weight: 700;">Save</button>
       </div>
@@ -220,8 +220,7 @@
 
 
       <div class="confirm-actions">
-        <button id="btn-cancel-diet-plan"
-          style="background: transparent; color: var(--text-light); border: 1px solid var(--border-color);">Cancel</button>
+        <button id="btn-cancel-diet-plan">Cancel</button>
         <button id="btn-confirm-diet-plan" class="btn-primary" style="flex: 1;"><i class="ri-magic-line"></i>
           Generate</button>
       </div>
@@ -243,7 +242,7 @@
         allowed <strong>5 AI requests per minute</strong>.</p>
       <div class="confirm-actions" style="display: flex; justify-content: center;">
         <button id="btn-rate-limit-ok" class="btn-primary"
-          style="min-width: 140px; padding: 0.75rem 1.75rem; border-radius: 12px; font-weight: 700; font-size: 0.9rem; background: var(--accent-gradient); color: white; border: none; cursor: pointer; box-shadow: none;">Got
+          style="min-width: 140px; padding: 0.75rem 1.75rem; border-radius: 12px; font-weight: 700; font-size: 0.9rem; background: var(--accent-gradient); color: white; border: none; cursor: pointer;">Got
           it</button>
       </div>
     </div>
@@ -258,7 +257,7 @@
           <i class="ri-palette-fill" style="color: var(--accent-start, #38bdf8);"></i> Theme Gallery
         </h3>
         <button id="btn-close-theme-modal" type="button" aria-label="Close"
-          style="background: var(--input-bg); border: 1px solid var(--card-border); font-size: 1.2rem; color: var(--text-light); cursor: pointer; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; border-radius: 10px; transition: all 0.2s;">
+          style="font-size: 1.2rem; cursor: pointer; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; border-radius: 10px;">
           <i class="ri-close-line"></i>
         </button>
       </div>
@@ -414,9 +413,9 @@
 
         <div class="confirm-actions" style="margin-top: 1rem; display: flex; gap: 10px;">
           <button type="button" id="btn-cancel-recipe"
-            style="background: var(--input-bg); color: var(--text); border: 1px solid var(--card-border); flex: 1; padding: 0.8rem; border-radius: 8px; font-weight: 600; cursor: pointer; height: 42px; display: flex; align-items: center; justify-content: center;">Cancel</button>
+            style="flex: 1; padding: 0.8rem; border-radius: 8px; font-weight: 600; cursor: pointer; height: 42px; display: flex; align-items: center; justify-content: center;">Cancel</button>
           <button type="submit" id="btn-submit-recipe" class="btn-primary"
-            style="flex: 1; padding: 0.8rem; border-radius: 8px; font-weight: 600; cursor: pointer; height: 42px; display: flex; align-items: center; justify-content: center; margin: 0; box-shadow: var(--shadow-btn);"><i
+            style="flex: 1; padding: 0.8rem; border-radius: 8px; font-weight: 600; cursor: pointer; height: 42px; display: flex; align-items: center; justify-content: center; margin: 0;"><i
               class="ri-save-line" id="btn-submit-recipe-icon"></i> <span id="btn-submit-recipe-text">Save
               Recipe</span></button>
         </div>
@@ -671,7 +670,7 @@
           <h3 style="margin:0; font-size:1.1rem; color:var(--accent-end);"><i class="ri-flashlight-fill"></i> Active
             Routine</h3>
           <button id="btn-quit-routine"
-            style="width:auto; padding:0.4rem 0.8rem; background:transparent; color:var(--text-light); border:1px solid var(--card-border); border-radius:12px; font-size:0.8rem;">Exit</button>
+            style="width:auto; padding:0.4rem 0.8rem; border-radius:12px; font-size:0.8rem;">Exit</button>
         </div>
         <div style="margin-bottom:0.8rem; font-weight:700; font-size:1.2rem;" id="active-routine-name">--</div>
         <div id="routine-checklist" class="checklist-grid"></div>
@@ -686,7 +685,7 @@
                   class="ri-edit-circle-fill"></i></span>
               Log Workout</h2>
             <button id="btn-open-routines"
-              style="width:auto; padding:0.5rem 1rem; font-size:0.85rem; background:var(--input-bg); color:var(--accent-end); border-radius:20px; box-shadow:none; border:1px solid var(--card-border); display:flex; align-items:center; gap:6px; flex-shrink:0; white-space:nowrap;">
+              style="width:auto; padding:0.5rem 1rem; font-size:0.85rem; border-radius:20px; display:flex; align-items:center; gap:6px; flex-shrink:0; white-space:nowrap;">
               <span class="routine-btn-icon"></span> Load Routine
             </button>
           </div>
@@ -1164,7 +1163,7 @@
           <h2 style="display:flex; align-items:center;"><span class="icon"><i class="ri-sword-fill"></i></span> Strength
             League
             <button id="btn-league-info"
-              style="background:none; border:none; color:var(--text-light); font-size:1.2rem; cursor:pointer; margin-left:0.5rem; padding:0; display:flex; align-items:center;"><i
+              style="font-size:1.2rem; cursor:pointer; margin-left:0.5rem; display:flex; align-items:center;"><i
                 class="ri-question-line"></i></button>
           </h2>
           <div class="expandable-search" id="league-search-container">
@@ -1550,7 +1549,7 @@
         <p style="font-size: 0.85rem; color: var(--text-light); margin-bottom: 1.25rem; line-height: 1.5;">Personalized
           AI Diet Plans and meal generation are now located under the <strong>Diet</strong> section.</p>
         <button type="button" id="btn-tools-goto-diet-planner" class="btn-primary"
-          style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.8rem; border-radius: 50px; font-weight: 700; background: var(--accent-gradient); color: white; border: none; cursor: pointer; box-shadow: 0 4px 15px rgba(239, 68, 68, 0.2); transition: transform 0.2s, box-shadow 0.2s;">
+          style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.8rem; border-radius: 50px; font-weight: 700; background: var(--accent-gradient); color: white; border: none; cursor: pointer;">
           <i class="ri-restaurant-fill"></i> Open Diet Planner <i class="ri-arrow-right-line"></i>
         </button>
       </div>
@@ -2404,9 +2403,6 @@
       </div> <!-- end subview-manual -->
 
       <!-- SUB-VIEW: Recipes -->
-      <style>
-        @import url('./css/add-meal.css?v=64');
-      </style>
       <div id="subview-recipes" class="add-meal-subview">
         <div class="card card-wide">
           <div class="recipes-card-header">
@@ -2936,9 +2932,7 @@
             <span style="display: flex; flex-direction: column; line-height: 1.2; min-width: 0;">
               <span style="display:inline-flex; align-items:center; gap:4px; white-space: nowrap;">Diet Coach
                 <button type="button" class="ai-rate-limit-btn" onclick="window.showRateLimitModal()"
-                  style="background:none; border:none; color:var(--text-light); cursor:pointer; font-size:0.85rem; padding:0 2px; opacity:0.75; transition:opacity 0.2s, color 0.2s; display:inline-flex; align-items:center;"
-                  onmouseover="this.style.opacity='1'; this.style.color='var(--accent-end)'"
-                  onmouseout="this.style.opacity='0.75'; this.style.color='var(--text-light)'">
+                  style="width:auto; cursor:pointer; font-size:0.85rem; padding:0 2px; display:inline-flex; align-items:center;">
                   <i class="ri-information-line"></i>
                 </button>
               </span>
@@ -2999,14 +2993,14 @@
                   style="color: var(--text);">--</strong></div>
             </div>
             <button type="button" id="btn-edit-planner-prefs"
-              style="background: var(--surface-color, rgba(255,255,255,0.05)); border: 1px solid var(--card-border); color: var(--text); font-size: 0.8rem; padding: 6px 12px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; gap: 6px; font-weight: 600; transition: all 0.2s ease;">
+              style="font-size: 0.8rem; padding: 6px 12px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; gap: 6px; font-weight: 600;">
               <i class="ri-equalizer-line"></i> Preferences
             </button>
           </div>
 
           <!-- Generate AI Diet Plan CTA Button -->
           <button id="btn-generate-diet-plan-main" class="btn-primary"
-            style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 0.6rem; padding: 0.85rem 1.5rem; font-size: 1rem; font-weight: 700; border-radius: 12px; background: var(--accent-gradient); color: white; border: none; cursor: pointer; box-shadow: 0 4px 15px rgba(239, 68, 68, 0.2); transition: transform 0.2s, box-shadow 0.2s;">
+            style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 0.6rem; padding: 0.85rem 1.5rem; font-size: 1rem; font-weight: 700; border-radius: 12px; background: var(--accent-gradient); color: white; border: none; cursor: pointer;">
             <i class="ri-ai-generate"></i> Generate AI Diet Plan
           </button>
         </div>
@@ -3427,8 +3421,7 @@
         <div id="routines-list-view">
           <div id="saved-routines-list" style="display:flex; flex-direction:column; gap:0.5rem; margin-bottom:1.5rem;">
           </div>
-          <button id="btn-new-routine"
-            style="background:var(--input-bg); color:var(--text); border:1.5px dashed var(--accent-start); box-shadow:none;">+
+          <button id="btn-new-routine">+
             Create Custom Routine</button>
         </div>
 
@@ -3829,9 +3822,9 @@
 
       <div style="display: flex; gap: 10px;">
         <button type="button" id="btn-injury-modal-cancel" class="btn-cancel"
-          style="flex: 1; padding: 0.75rem; border-radius: 12px; background: transparent; color: var(--text-light); border: 1px solid var(--card-border); cursor: pointer;">Cancel</button>
+          style="flex: 1; padding: 0.75rem; border-radius: 12px; cursor: pointer;">Cancel</button>
         <button type="button" id="btn-injury-modal-save" class="btn-save"
-          style="flex: 1; padding: 0.75rem; border-radius: 12px; background: #f59e0b; color: #fff; font-weight: 700; border: none; cursor: pointer;">Apply
+          style="flex: 1; padding: 0.75rem; border-radius: 12px; color: #fff; font-weight: 700; border: none; cursor: pointer;">Apply
           Modifications</button>
       </div>
     </div>
@@ -3969,8 +3962,8 @@
           <button type="submit" id="btn-calculate-quest" class="btn-primary"
             style="flex: 1; height: 50px; border-radius: 12px; background: var(--accent-gradient); color: white; padding: 0; font-size: 1rem; margin: 0;">Calculate
             Goals</button>
-          <button type="button" id="btn-skip-quest" class="btn-primary"
-            style="flex: 1; height: 50px; border-radius: 12px; background: var(--input-bg); color: var(--text); box-shadow: none; padding: 0; font-size: 1rem; margin: 0;">Skip</button>
+          <button type="button" id="btn-skip-quest" class="btn-secondary"
+            style="flex: 1; height: 50px; border-radius: 12px; padding: 0; font-size: 1rem; margin: 0;">Skip</button>
         </div>
       </form>
     </div>
@@ -4249,7 +4242,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
-  <script type="module" src="script.js?v=170"></script>
+  <script type="module" src="script.js?v=171"></script>
   <script>
     // EMERGENCY FIX: Unregister Service Worker to clear cache issues
     if ('serviceWorker' in navigator) {

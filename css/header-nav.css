@@ -70,7 +70,7 @@ header {
   width: calc(50% - 4px);
   background: var(--card-bg);
   border-radius: 9999px;
-  box-shadow: var(--shadow-sm);
+  box-shadow: none;
   transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   z-index: 1;
 }
@@ -97,7 +97,7 @@ header {
   font-weight: 700;
   color: var(--text-light);
   cursor: pointer;
-  transition: color 0.3s ease;
+  transition: color 0.2s ease, background-color 0.2s ease;
   margin: 0;
   display: flex;
   align-items: center;
@@ -146,6 +146,20 @@ header {
 
 .mode-toggle .toggle-btn:hover {
   transform: none;
+  box-shadow: none;
+}
+
+.mode-toggle .toggle-btn:not(.active):not(:disabled):hover {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+body:not(.dark-mode) .mode-toggle .toggle-btn:not(.active):not(:disabled):hover {
+  background: rgba(0, 0, 0, 0.04);
+}
+
+.mode-toggle .toggle-btn.active:not(:disabled):hover {
+  color: var(--accent-end);
 }
 
 .mode-toggle .toggle-btn:hover .toggle-icon {
@@ -169,6 +183,13 @@ header {
   cursor: pointer;
   padding: 0;
   width: auto;
+  box-shadow: none;
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.hamburger-btn:not(:disabled):hover {
+  color: var(--accent-end);
+  box-shadow: none;
 }
 
 /* ==========================================
@@ -190,15 +211,21 @@ header {
 }
 
 .header-profile-btn .profile-pic {
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition: transform 0.2s ease, border-color 0.2s ease, filter 0.2s ease;
   border: 2px solid transparent;
+  box-shadow: none;
 }
 
-.header-profile-btn:hover .profile-pic,
+.header-profile-btn:not(:disabled):hover .profile-pic,
 .header-profile-btn[aria-expanded="true"] .profile-pic {
   transform: scale(1.05);
   border-color: var(--accent-start);
-  box-shadow: 0 0 0 3px rgba(var(--accent-start-rgb, 255, 128, 8), 0.18);
+  filter: brightness(1.08);
+  box-shadow: none;
+}
+
+body:not(.dark-mode) .header-profile-btn:not(:disabled):hover .profile-pic {
+  filter: brightness(0.95);
 }
 
 .profile-quick-popover {
@@ -292,8 +319,9 @@ body.profile-popover-open > *:not(#profile-quick-popover):not(#share-fittrack-di
   transition: background 0.16s ease, transform 0.16s ease;
 }
 
-.profile-popover-item:hover {
+.profile-popover-item:not(:disabled):hover {
   background: var(--input-bg);
+  box-shadow: none;
 }
 
 .profile-popover-item:active {
@@ -401,8 +429,8 @@ body.profile-popover-open > *:not(#profile-quick-popover):not(#share-fittrack-di
   color: #ef4444;
 }
 
-.profile-popover-item--danger:hover {
-  background: rgba(239, 68, 68, 0.08);
+.profile-popover-item--danger:not(:disabled):hover {
+  background: rgba(239, 68, 68, 0.14);
 }
 
 @media (max-width: 768px) {
@@ -573,11 +601,18 @@ dialog.share-qr-dialog {
   font-size: 1.2rem;
   box-shadow: none;
   flex-shrink: 0;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 
-.share-qr-close-btn:hover {
+.share-qr-close-btn:not(:disabled):hover {
+  background: rgba(255, 255, 255, 0.08);
   color: var(--text);
   border-color: var(--accent-start);
+  box-shadow: none;
+}
+
+body:not(.dark-mode) .share-qr-close-btn:not(:disabled):hover {
+  background: rgba(0, 0, 0, 0.06);
 }
 
 .share-qr-card-frame {
@@ -646,6 +681,14 @@ dialog.share-qr-dialog {
   color: var(--text);
   font-size: 1rem;
   box-shadow: none;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.share-qr-copy-btn:not(:disabled):hover {
+  background: var(--input-bg);
+  border-color: var(--accent-start);
+  color: var(--accent-end);
+  box-shadow: none;
 }
 
 .share-qr-copy-btn .share-check-icon {
@@ -695,11 +738,17 @@ dialog.share-qr-dialog {
   color: #ffffff;
   font-size: 0.95rem;
   font-weight: 700;
-  box-shadow: var(--shadow-btn);
+  box-shadow: none;
+  transition: filter 0.2s ease, transform 0.2s ease;
 }
 
-.share-qr-native-btn:hover {
-  transform: translateY(-1px);
+.share-qr-native-btn:not(:disabled):hover {
+  filter: brightness(1.1);
+  box-shadow: none;
+}
+
+body:not(.dark-mode) .share-qr-native-btn:not(:disabled):hover {
+  filter: brightness(0.92);
 }
 
 @media (prefers-reduced-motion: reduce) {

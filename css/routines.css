@@ -316,10 +316,11 @@
   border-color: rgba(139, 92, 246, 0.2) !important;
 }
 
-.btn-edit-routine:hover {
+.btn-edit-routine:not(:disabled):hover {
   background: rgba(139, 92, 246, 0.25) !important;
   color: #fff !important;
   transform: none !important;
+  box-shadow: none !important;
 }
 
 .btn-delete-routine {
@@ -328,10 +329,11 @@
   border-color: rgba(239, 68, 68, 0.2) !important;
 }
 
-.btn-delete-routine:hover {
+.btn-delete-routine:not(:disabled):hover {
   background: rgba(239, 68, 68, 0.25) !important;
   color: #fff !important;
   transform: none !important;
+  box-shadow: none !important;
 }
 
 #btn-new-routine {
@@ -348,12 +350,12 @@
   justify-content: center;
   gap: 6px;
   cursor: pointer;
-  transition: none !important;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
   transform: none !important;
-  box-shadow: none;
+  box-shadow: none !important;
 }
 
-#btn-new-routine:hover {
+#btn-new-routine:not(:disabled):hover {
   background: rgba(139, 92, 246, 0.08);
   border-color: var(--accent-start, #8b5cf6);
   transform: none !important;
@@ -376,6 +378,12 @@ body:not(.dark-mode) #btn-new-routine {
   background: #f8fafc;
   border-color: #a78bfa;
   color: #475569;
+}
+
+body:not(.dark-mode) #btn-new-routine:not(:disabled):hover {
+  background: rgba(139, 92, 246, 0.08);
+  border-color: var(--accent-start, #8b5cf6);
+  color: #1e293b;
 }
 
 /* ==========================================================================
@@ -486,12 +494,22 @@ body:not(.dark-mode) #btn-new-routine {
   cursor: pointer !important;
   box-shadow: none !important;
   font-size: 1.1rem !important;
-  transition: all 0.2s ease !important;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease !important;
 }
 
-.btn-toggle-program:hover {
+.btn-toggle-program:not(:disabled):hover {
   background: rgba(255, 255, 255, 0.1) !important;
   color: var(--text, #fff) !important;
+}
+
+body:not(.dark-mode) .btn-toggle-program {
+  background: rgba(0, 0, 0, 0.04) !important;
+  color: #64748b !important;
+}
+
+body:not(.dark-mode) .btn-toggle-program:not(:disabled):hover {
+  background: rgba(0, 0, 0, 0.08) !important;
+  color: #0f172a !important;
 }
 
 .routine-program-card.expanded .btn-toggle-program {
@@ -606,13 +624,18 @@ body:not(.dark-mode) #btn-new-routine {
   align-items: center !important;
   justify-content: center !important;
   gap: 4px !important;
-  box-shadow: 0 2px 8px rgba(255, 128, 8, 0.3) !important;
-  transition: all 0.2s ease !important;
+  box-shadow: none !important;
+  transition: filter 0.2s ease !important;
 }
 
-.btn-start-program-day:hover {
-  transform: translateY(-1px) !important;
-  box-shadow: 0 4px 12px rgba(255, 128, 8, 0.45) !important;
+.btn-start-program-day:not(:disabled):hover {
+  filter: brightness(1.1) !important;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+body:not(.dark-mode) .btn-start-program-day:not(:disabled):hover {
+  filter: brightness(0.92) !important;
 }
 
 /* Button Added Feedback States */
@@ -621,7 +644,7 @@ body:not(.dark-mode) #btn-new-routine {
   background: #10b981 !important;
   color: #ffffff !important;
   border-color: #10b981 !important;
-  box-shadow: 0 4px 16px rgba(16, 185, 129, 0.4) !important;
+  box-shadow: none !important;
 }
 
 /* Light mode support for Program Card */
@@ -686,7 +709,96 @@ body:not(.dark-mode) .program-day-chip {
   color: white;
   border: none;
   font-weight: 700;
-  box-shadow: 0 4px 14px color-mix(in srgb, var(--accent-start) 30%, transparent);
+  box-shadow: none !important;
+  transition: background-color 0.2s ease, filter 0.2s ease;
+}
+
+.btn-primary:not(:disabled):not(.btn-select-food):not(.btn-generate-guide):hover {
+  background: color-mix(in srgb, var(--accent-start) 82%, var(--accent-end));
+  filter: brightness(1.08);
+  box-shadow: none !important;
+}
+
+body:not(.dark-mode) .btn-primary:not(:disabled):not(.btn-select-food):not(.btn-generate-guide):hover {
+  background: color-mix(in srgb, var(--accent-start) 82%, var(--accent-end));
+  filter: brightness(0.93);
+}
+
+/* Explicit Home / Active Routine / Injury Modal Buttons */
+#btn-quit-routine {
+  background: transparent;
+  color: var(--text-light);
+  border: 1px solid var(--card-border);
+  box-shadow: none !important;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+#btn-quit-routine:not(:disabled):hover {
+  background: rgba(239, 68, 68, 0.12);
+  color: #f87171;
+  border-color: rgba(239, 68, 68, 0.35);
+}
+
+body:not(.dark-mode) #btn-quit-routine:not(:disabled):hover {
+  background: rgba(239, 68, 68, 0.08);
+  color: #dc2626;
+  border-color: rgba(239, 68, 68, 0.3);
+}
+
+#btn-open-routines {
+  background: var(--input-bg);
+  color: var(--accent-end);
+  border: 1px solid var(--card-border);
+  box-shadow: none !important;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+#btn-open-routines:not(:disabled):hover {
+  background: color-mix(in srgb, var(--accent-start) 14%, transparent);
+  border-color: color-mix(in srgb, var(--accent-start) 40%, transparent);
+}
+
+body:not(.dark-mode) #btn-open-routines:not(:disabled):hover {
+  background: color-mix(in srgb, var(--accent-start) 10%, #ffffff);
+  border-color: color-mix(in srgb, var(--accent-start) 35%, transparent);
+}
+
+#btn-injury-modal-cancel {
+  background: transparent;
+  color: var(--text-light);
+  border: 1px solid var(--card-border);
+  box-shadow: none !important;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+#btn-injury-modal-cancel:not(:disabled):hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+body:not(.dark-mode) #btn-injury-modal-cancel:not(:disabled):hover {
+  background: rgba(0, 0, 0, 0.06);
+  color: #0f172a;
+  border-color: rgba(0, 0, 0, 0.18);
+}
+
+#btn-injury-modal-save {
+  background: #f59e0b;
+  color: #fff;
+  border: none;
+  box-shadow: none !important;
+  transition: background-color 0.2s ease, filter 0.2s ease;
+}
+
+#btn-injury-modal-save:not(:disabled):hover {
+  background: #d97706;
+  filter: brightness(1.06);
+}
+
+body:not(.dark-mode) #btn-injury-modal-save:not(:disabled):hover {
+  background: #d97706;
+  filter: brightness(0.95);
 }
 
 /* Mobile Dropdown Adjustments */
@@ -801,22 +913,35 @@ body:not(.dark-mode) .program-day-chip {
   align-items: center;
   justify-content: center;
   gap: 7px;
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: background-color 0.2s ease, color 0.2s ease, filter 0.2s ease;
   box-shadow: none !important;
   position: relative;
   white-space: nowrap;
 }
 
-.routine-tab-btn:hover {
+.routine-tab-btn:not(.active):not(:disabled):hover {
   color: var(--text, #fff);
-  background: rgba(255, 255, 255, 0.04);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+body:not(.dark-mode) .routine-tab-btn:not(.active):not(:disabled):hover {
+  color: #0f172a;
+  background: rgba(0, 0, 0, 0.05);
 }
 
 .routine-tab-btn.active {
   background: var(--accent-gradient, linear-gradient(135deg, #ff8008, #ffc837)) !important;
   color: #ffffff !important;
   font-weight: 700;
-  box-shadow: 0 4px 14px rgba(255, 128, 8, 0.35) !important;
+  box-shadow: none !important;
+}
+
+.routine-tab-btn.active:not(:disabled):hover {
+  filter: brightness(1.1) !important;
+}
+
+body:not(.dark-mode) .routine-tab-btn.active:not(:disabled):hover {
+  filter: brightness(0.92) !important;
 }
 
 .guide-active-dot {
@@ -934,11 +1059,11 @@ body:not(.dark-mode) .program-day-chip {
   border: 1.5px dashed var(--accent-start, #ff8008);
   box-shadow: none !important;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
   margin-top: auto;
 }
 
-#btn-new-routine:hover {
+#btn-new-routine:not(:disabled):hover {
   background: rgba(255, 128, 8, 0.08);
   border-color: var(--accent-end, #ffc837);
   color: #fff;
@@ -989,10 +1114,11 @@ body:not(.dark-mode) .program-day-chip {
   cursor: pointer !important;
   font-size: 1.15rem !important;
   padding: 0 !important;
-  transition: all 0.2s ease !important;
+  box-shadow: none !important;
+  transition: background-color 0.2s ease, color 0.2s ease !important;
 }
 
-.btn-routine-back:hover {
+.btn-routine-back:not(:disabled):hover {
   background: rgba(255, 255, 255, 0.12) !important;
   color: #fbbf24 !important;
 }
@@ -1210,12 +1336,12 @@ body:not(.dark-mode) .program-day-chip {
   background: linear-gradient(135deg, #10b981, #059669) !important;
   border: 1px solid #10b981 !important;
   color: #ffffff !important;
-  box-shadow: 0 2px 8px rgba(16, 185, 129, 0.35) !important;
+  box-shadow: none !important;
 }
 
-.btn-custom-confirm:hover {
+.btn-custom-confirm:not(:disabled):hover {
   background: linear-gradient(135deg, #059669, #047857) !important;
-  transform: scale(1.05) !important;
+  box-shadow: none !important;
 }
 
 .btn-custom-cancel {
@@ -1224,11 +1350,11 @@ body:not(.dark-mode) .program-day-chip {
   color: var(--text-light, #94a3b8) !important;
 }
 
-.btn-custom-cancel:hover {
+.btn-custom-cancel:not(:disabled):hover {
   background: rgba(239, 68, 68, 0.18) !important;
   border-color: rgba(239, 68, 68, 0.45) !important;
   color: #ef4444 !important;
-  transform: scale(1.05) !important;
+  box-shadow: none !important;
 }
 
 .routine-search-icon {
@@ -1307,6 +1433,22 @@ body:not(.dark-mode) .program-day-chip {
   cursor: pointer !important;
   font-size: 0.75rem !important;
   padding: 0 !important;
+  box-shadow: none !important;
+  transition: background-color 0.15s ease, color 0.15s ease !important;
+}
+
+.btn-clear-search:not(:disabled):hover {
+  background: rgba(255, 255, 255, 0.22) !important;
+}
+
+body:not(.dark-mode) .btn-clear-search {
+  background: rgba(0, 0, 0, 0.08) !important;
+  color: #475569 !important;
+}
+
+body:not(.dark-mode) .btn-clear-search:not(:disabled):hover {
+  background: rgba(0, 0, 0, 0.16) !important;
+  color: #0f172a !important;
 }
 
 .btn-clear-search.hidden {
@@ -1332,10 +1474,10 @@ body:not(.dark-mode) .program-day-chip {
   white-space: nowrap !important;
   margin: 0 !important;
   box-shadow: none !important;
-  transition: all 0.2s ease !important;
+  transition: background-color 0.2s ease, color 0.2s ease !important;
 }
 
-.btn-add-custom-exercise:hover {
+.btn-add-custom-exercise:not(:disabled):hover {
   background: #f59e0b !important;
   color: #000 !important;
 }
@@ -1377,10 +1519,10 @@ body:not(.dark-mode) .program-day-chip {
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  transition: all 0.18s ease !important;
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, filter 0.18s ease !important;
 }
 
-.routine-cat-chip:hover {
+.routine-cat-chip:not(.active):not(:disabled):hover {
   background: rgba(255, 255, 255, 0.08) !important;
   color: var(--text, #fff) !important;
 }
@@ -1389,8 +1531,12 @@ body:not(.dark-mode) .program-day-chip {
   background: linear-gradient(135deg, #f59e0b, #d97706) !important;
   color: #000 !important;
   border-color: #f59e0b !important;
-  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.25) !important;
+  box-shadow: none !important;
   font-weight: 800 !important;
+}
+
+.routine-cat-chip.active:not(:disabled):hover {
+  filter: brightness(1.1) !important;
 }
 
 /* Scrollable Exercise Selection List */
@@ -1587,6 +1733,13 @@ body:not(.dark-mode) .program-day-chip {
   font-size: 0.78rem !important;
   font-weight: 700 !important;
   cursor: pointer !important;
+  box-shadow: none !important;
+  transition: background-color 0.2s ease, color 0.2s ease !important;
+}
+
+.btn-inline-add-custom:not(:disabled):hover {
+  background: #f59e0b !important;
+  color: #000 !important;
 }
 
 /* Create Routine Footer Actions */
@@ -1619,10 +1772,10 @@ body:not(.dark-mode) .program-day-chip {
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  transition: all 0.18s ease !important;
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease !important;
 }
 
-.create-routine-footer .btn-create-cancel:hover {
+.create-routine-footer .btn-create-cancel:not(:disabled):hover {
   background: rgba(255, 255, 255, 0.06) !important;
   color: var(--text, #fff) !important;
 }
@@ -1643,14 +1796,31 @@ body:not(.dark-mode) .program-day-chip {
   align-items: center !important;
   justify-content: center !important;
   gap: 6px !important;
-  box-shadow: 0 2px 10px rgba(245, 158, 11, 0.25) !important;
+  box-shadow: none !important;
   margin: 0 !important;
-  transition: all 0.18s ease !important;
+  transition: filter 0.18s ease !important;
 }
 
-.create-routine-footer .btn-create-save:hover {
-  transform: translateY(-1px) !important;
-  box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35) !important;
+.create-routine-footer .btn-create-save:not(:disabled):hover,
+#btn-save-routine:not(:disabled):hover {
+  filter: brightness(1.1) !important;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+body:not(.dark-mode) .create-routine-footer .btn-create-save:not(:disabled):hover,
+body:not(.dark-mode) #btn-save-routine:not(:disabled):hover {
+  filter: brightness(0.92) !important;
+}
+
+body:not(.dark-mode) .create-routine-footer .btn-create-cancel {
+  border-color: #cbd5e1 !important;
+  color: #475569 !important;
+}
+
+body:not(.dark-mode) .create-routine-footer .btn-create-cancel:not(:disabled):hover {
+  background: rgba(0, 0, 0, 0.05) !important;
+  color: #0f172a !important;
 }
 
 /* Light Mode Overrides for Create Routine */
@@ -1724,10 +1894,21 @@ html:not(.dark-mode):not([data-theme="dark"]) body:not(.dark-mode) .btn-custom-c
   color: #64748b !important;
 }
 
+html:not(.dark-mode):not([data-theme="dark"]) body:not(.dark-mode) .btn-custom-cancel:not(:disabled):hover {
+  background: rgba(239, 68, 68, 0.12) !important;
+  border-color: rgba(239, 68, 68, 0.4) !important;
+  color: #dc2626 !important;
+}
+
 html:not(.dark-mode):not([data-theme="dark"]) body:not(.dark-mode) .btn-routine-back {
   background: #f1f5f9 !important;
   border-color: #e2e8f0 !important;
   color: #1e293b !important;
+}
+
+html:not(.dark-mode):not([data-theme="dark"]) body:not(.dark-mode) .btn-routine-back:not(:disabled):hover {
+  background: #e2e8f0 !important;
+  color: #d97706 !important;
 }
 
 html:not(.dark-mode):not([data-theme="dark"]) body:not(.dark-mode) .routine-cat-chip {
@@ -1736,12 +1917,21 @@ html:not(.dark-mode):not([data-theme="dark"]) body:not(.dark-mode) .routine-cat-
   color: #64748b !important;
 }
 
+html:not(.dark-mode):not([data-theme="dark"]) body:not(.dark-mode) .routine-cat-chip:not(.active):not(:disabled):hover {
+  background: #e2e8f0 !important;
+  color: #0f172a !important;
+}
+
 html:not(.dark-mode):not([data-theme="dark"]) body:not(.dark-mode) .routine-cat-chip.active {
   background: linear-gradient(135deg, #f59e0b, #d97706) !important;
   color: #000 !important;
   border-color: #f59e0b !important;
-  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.28) !important;
+  box-shadow: none !important;
   font-weight: 800 !important;
+}
+
+html:not(.dark-mode):not([data-theme="dark"]) body:not(.dark-mode) .routine-cat-chip.active:not(:disabled):hover {
+  filter: brightness(0.92) !important;
 }
 
 /* Guide Subviews */
@@ -2106,7 +2296,8 @@ body:not(.dark-mode) .scanner-ticker-step {
   border-radius: 14px;
   padding: 12px 10px;
   cursor: pointer;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: none;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -2121,25 +2312,39 @@ body:not(.dark-mode) .scanner-ticker-step {
 .guide-radio-card:hover {
   border-color: rgba(255, 255, 255, 0.2);
   background: rgba(255, 255, 255, 0.05);
-  transform: translateY(-1px);
 }
 
 .guide-radio-card[data-level="beginner"].active {
   border-color: #10b981;
   background: rgba(16, 185, 129, 0.08);
-  box-shadow: 0 0 0 1px #10b981, 0 4px 14px rgba(16, 185, 129, 0.2);
+  box-shadow: none;
+}
+
+.guide-radio-card[data-level="beginner"].active:hover {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: #34d399;
 }
 
 .guide-radio-card[data-level="intermediate"].active {
   border-color: #f59e0b;
   background: rgba(245, 158, 11, 0.08);
-  box-shadow: 0 0 0 1px #f59e0b, 0 4px 14px rgba(245, 158, 11, 0.2);
+  box-shadow: none;
+}
+
+.guide-radio-card[data-level="intermediate"].active:hover {
+  background: rgba(245, 158, 11, 0.14);
+  border-color: #fbbf24;
 }
 
 .guide-radio-card[data-level="advanced"].active {
   border-color: #a855f7;
   background: rgba(168, 85, 247, 0.08);
-  box-shadow: 0 0 0 1px #a855f7, 0 4px 14px rgba(168, 85, 247, 0.2);
+  box-shadow: none;
+}
+
+.guide-radio-card[data-level="advanced"].active:hover {
+  background: rgba(168, 85, 247, 0.14);
+  border-color: #c084fc;
 }
 
 .card-badge {
@@ -2196,7 +2401,8 @@ body:not(.dark-mode) .scanner-ticker-step {
   align-items: center;
   justify-content: flex-start;
   gap: 8px;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: none;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 
 .guide-pill-card input {
@@ -2206,7 +2412,6 @@ body:not(.dark-mode) .scanner-ticker-step {
 .guide-pill-card:hover {
   background: rgba(255, 255, 255, 0.06);
   border-color: rgba(255, 255, 255, 0.15);
-  transform: translateY(-1px);
 }
 
 .guide-pill-card.active {
@@ -2214,7 +2419,12 @@ body:not(.dark-mode) .scanner-ticker-step {
   background: rgba(var(--accent-start-rgb, 255, 128, 8), 0.1);
   color: var(--accent-end, #fb923c);
   font-weight: 700;
-  box-shadow: 0 0 0 1px var(--accent-start, #ff8008), 0 3px 12px rgba(var(--accent-start-rgb, 255, 128, 8), 0.15);
+  box-shadow: none;
+}
+
+.guide-pill-card.active:hover {
+  background: rgba(var(--accent-start-rgb, 255, 128, 8), 0.18);
+  border-color: var(--accent-end, #fb923c);
 }
 
 /* Form Row */
@@ -2253,22 +2463,35 @@ body:not(.dark-mode) .scanner-ticker-step {
   font-size: 0.92rem;
   border: none;
   cursor: pointer;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: background-color 0.2s ease, color 0.2s ease, filter 0.2s ease;
   box-shadow: none !important;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-.guide-day-opt:hover {
+.guide-day-opt:not(.active):not(:disabled):hover {
   color: var(--text, #fff);
-  background: rgba(255, 255, 255, 0.04);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+body:not(.dark-mode) .guide-day-opt:not(.active):not(:disabled):hover {
+  color: #0f172a;
+  background: rgba(0, 0, 0, 0.05);
 }
 
 .guide-day-opt.active {
   background: var(--accent-gradient, linear-gradient(135deg, #ff8008, #ffc837));
   color: #fff;
-  box-shadow: 0 2px 8px rgba(var(--accent-start-rgb, 255, 128, 8), 0.35) !important;
+  box-shadow: none !important;
+}
+
+.guide-day-opt.active:not(:disabled):hover {
+  filter: brightness(1.1);
+}
+
+body:not(.dark-mode) .guide-day-opt.active:not(:disabled):hover {
+  filter: brightness(0.92);
 }
 
 .guide-select,
@@ -2372,13 +2595,18 @@ body:not(.dark-mode) .scanner-ticker-step {
   justify-content: center;
   gap: 8px;
   cursor: pointer;
-  box-shadow: 0 4px 16px rgba(255, 128, 8, 0.35) !important;
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: none !important;
+  transition: filter 0.2s ease, opacity 0.2s ease;
 }
 
-.btn-generate-guide:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 22px rgba(255, 128, 8, 0.5) !important;
+.btn-generate-guide:not(:disabled):hover {
+  filter: brightness(1.1);
+  box-shadow: none !important;
+  transform: none;
+}
+
+body:not(.dark-mode) .btn-generate-guide:not(:disabled):hover {
+  filter: brightness(0.92);
 }
 
 .btn-generate-guide:active {
@@ -2403,13 +2631,24 @@ body:not(.dark-mode) .scanner-ticker-step {
   font-size: 0.88rem;
   font-weight: 600;
   box-shadow: none !important;
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 
-.btn-cancel-setup:hover {
+.btn-cancel-setup:not(:disabled):hover {
   color: var(--text, #fff);
-  background: rgba(255, 255, 255, 0.04);
+  background: rgba(255, 255, 255, 0.06);
   border-color: rgba(255, 255, 255, 0.2);
+}
+
+body:not(.dark-mode) .btn-cancel-setup {
+  color: #475569;
+  border-color: #cbd5e1;
+}
+
+body:not(.dark-mode) .btn-cancel-setup:not(:disabled):hover {
+  color: #0f172a;
+  background: rgba(0, 0, 0, 0.05);
+  border-color: #94a3b8;
 }
 
 /* =========================================
@@ -2533,11 +2772,11 @@ body:not(.dark-mode) .scanner-ticker-step {
   justify-content: center;
   font-size: 1.15rem !important;
   box-shadow: none !important;
-  transition: all 0.2s ease;
+  transition: color 0.2s ease, opacity 0.2s ease;
   line-height: 1;
 }
 
-.btn-guide-desc-toggle:hover {
+.btn-guide-desc-toggle:not(:disabled):hover {
   opacity: 1;
   color: var(--accent-start, #ff8008) !important;
 }
@@ -2570,13 +2809,25 @@ body:not(.dark-mode) .scanner-ticker-step {
   gap: 5px !important;
   white-space: nowrap !important;
   box-shadow: none !important;
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 
-.btn-guide-new-plan:hover {
+.btn-guide-new-plan:not(:disabled):hover {
   color: #fff !important;
   background: rgba(255, 255, 255, 0.1) !important;
   border-color: rgba(255, 255, 255, 0.25) !important;
+}
+
+body:not(.dark-mode) .btn-guide-new-plan {
+  background: rgba(0, 0, 0, 0.04) !important;
+  border-color: #cbd5e1 !important;
+  color: #475569 !important;
+}
+
+body:not(.dark-mode) .btn-guide-new-plan:not(:disabled):hover {
+  color: #0f172a !important;
+  background: rgba(0, 0, 0, 0.08) !important;
+  border-color: #94a3b8 !important;
 }
 
 /* =========================================
@@ -2714,15 +2965,15 @@ body:not(.dark-mode) .scanner-ticker-step {
   white-space: nowrap !important;
   box-shadow: none !important;
   box-sizing: border-box !important;
-  transition: all 0.2s ease !important;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease !important;
 }
 
-.btn-report-injury:hover {
+.btn-report-injury:not(:disabled):hover {
   background: #f59e0b !important;
   color: #000 !important;
   border-color: #f59e0b !important;
-  box-shadow: 0 2px 10px rgba(245, 158, 11, 0.35) !important;
-  transform: translateY(-1px) !important;
+  box-shadow: none !important;
+  transform: none !important;
 }
 
 .injury-banner-actions {
@@ -2764,14 +3015,14 @@ body:not(.dark-mode) .scanner-ticker-step {
   justify-content: center !important;
   gap: 5px !important;
   white-space: nowrap !important;
-  box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3) !important;
-  transition: all 0.2s ease !important;
+  box-shadow: none !important;
+  transition: background-color 0.2s ease !important;
 }
 
-.btn-healed:hover {
+.btn-healed:not(:disabled):hover {
   background: #059669 !important;
-  transform: translateY(-1px) !important;
-  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4) !important;
+  transform: none !important;
+  box-shadow: none !important;
 }
 
 .btn-edit-injury {
@@ -2788,13 +3039,25 @@ body:not(.dark-mode) .scanner-ticker-step {
   justify-content: center !important;
   box-shadow: none !important;
   font-size: 0.85rem !important;
-  transition: all 0.2s ease !important;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease !important;
 }
 
-.btn-edit-injury:hover {
+.btn-edit-injury:not(:disabled):hover {
   border-color: #fbbf24 !important;
   color: #fbbf24 !important;
   background: rgba(255, 255, 255, 0.1) !important;
+}
+
+body:not(.dark-mode) .btn-edit-injury {
+  background: rgba(0, 0, 0, 0.04) !important;
+  border-color: #cbd5e1 !important;
+  color: #334155 !important;
+}
+
+body:not(.dark-mode) .btn-edit-injury:not(:disabled):hover {
+  border-color: #d97706 !important;
+  color: #d97706 !important;
+  background: rgba(245, 158, 11, 0.08) !important;
 }
 
 /* =========================================
@@ -2829,20 +3092,33 @@ body:not(.dark-mode) .scanner-ticker-step {
   font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, filter 0.2s ease;
   box-shadow: none !important;
 }
 
-.guide-day-tab-btn:hover {
-  background: rgba(255, 255, 255, 0.06);
+.guide-day-tab-btn:not(.active):not(:disabled):hover {
+  background: rgba(255, 255, 255, 0.08);
   color: var(--text, #fff);
+}
+
+body:not(.dark-mode) .guide-day-tab-btn:not(.active):not(:disabled):hover {
+  background: rgba(0, 0, 0, 0.06);
+  color: #0f172a;
 }
 
 .guide-day-tab-btn.active {
   background: var(--accent-gradient, linear-gradient(135deg, #ff8008, #ffc837));
   color: #ffffff;
   border-color: transparent;
-  box-shadow: 0 3px 12px rgba(var(--accent-start-rgb, 255, 128, 8), 0.35) !important;
+  box-shadow: none !important;
+}
+
+.guide-day-tab-btn.active:not(:disabled):hover {
+  filter: brightness(1.1);
+}
+
+body:not(.dark-mode) .guide-day-tab-btn.active:not(:disabled):hover {
+  filter: brightness(0.92);
 }
 
 /* =========================================
@@ -3073,13 +3349,18 @@ body:not(.dark-mode) .scanner-ticker-step {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  box-shadow: 0 4px 14px rgba(var(--accent-start-rgb, 255, 128, 8), 0.35) !important;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: none !important;
+  transition: filter 0.2s ease;
 }
 
-.btn-guide-start-day:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 6px 18px rgba(var(--accent-start-rgb, 255, 128, 8), 0.45) !important;
+.btn-guide-start-day:not(:disabled):hover {
+  filter: brightness(1.1);
+  transform: none;
+  box-shadow: none !important;
+}
+
+body:not(.dark-mode) .btn-guide-start-day:not(:disabled):hover {
+  filter: brightness(0.92);
 }
 
 .btn-guide-save-routine {
@@ -3100,13 +3381,25 @@ body:not(.dark-mode) .scanner-ticker-step {
   justify-content: center;
   gap: 5px;
   box-shadow: none !important;
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 
-.btn-guide-save-routine:hover {
+.btn-guide-save-routine:not(:disabled):hover {
   border-color: var(--accent-start);
   color: var(--accent-end);
   background: rgba(255, 255, 255, 0.08);
+}
+
+body:not(.dark-mode) .btn-guide-save-routine {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+  color: #1e293b;
+}
+
+body:not(.dark-mode) .btn-guide-save-routine:not(:disabled):hover {
+  border-color: var(--accent-start);
+  color: var(--accent-start);
+  background: rgba(0, 0, 0, 0.04);
 }
 
 .btn-guide-save-all-routines {
@@ -3126,13 +3419,24 @@ body:not(.dark-mode) .scanner-ticker-step {
   justify-content: center;
   gap: 5px;
   box-shadow: none !important;
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 
-.btn-guide-save-all-routines:hover {
+.btn-guide-save-all-routines:not(:disabled):hover {
   color: var(--text, #fff);
   border-color: var(--accent-start);
-  background: rgba(255, 255, 255, 0.03);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+body:not(.dark-mode) .btn-guide-save-all-routines {
+  border-color: rgba(0, 0, 0, 0.16);
+  color: #475569;
+}
+
+body:not(.dark-mode) .btn-guide-save-all-routines:not(:disabled):hover {
+  color: #0f172a;
+  border-color: var(--accent-start);
+  background: rgba(0, 0, 0, 0.04);
 }
 
 .btn-guide-discard-plan {
@@ -3152,11 +3456,11 @@ body:not(.dark-mode) .scanner-ticker-step {
   justify-content: center;
   gap: 5px;
   box-shadow: none !important;
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
   margin-top: 1px;
 }
 
-.btn-guide-discard-plan:hover {
+.btn-guide-discard-plan:not(:disabled):hover {
   background: rgba(239, 68, 68, 0.1);
   border-color: rgba(239, 68, 68, 0.45);
   color: #f87171;
@@ -3167,7 +3471,7 @@ body:not(.dark-mode) .btn-guide-discard-plan {
   color: #ef4444;
 }
 
-body:not(.dark-mode) .btn-guide-discard-plan:hover {
+body:not(.dark-mode) .btn-guide-discard-plan:not(:disabled):hover {
   background: #fef2f2;
   border-color: #ef4444;
 }
@@ -3199,12 +3503,70 @@ body:not(.dark-mode) .routines-top-toggle {
 body:not(.dark-mode) .guide-radio-card {
   background: #f8fafc;
   border-color: #e2e8f0;
+  box-shadow: none;
+}
+
+body:not(.dark-mode) .guide-radio-card:hover {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+}
+
+body:not(.dark-mode) .guide-radio-card[data-level="beginner"].active {
+  border-color: #10b981;
+  background: rgba(16, 185, 129, 0.1);
+  box-shadow: none;
+}
+
+body:not(.dark-mode) .guide-radio-card[data-level="beginner"].active:hover {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: #059669;
+}
+
+body:not(.dark-mode) .guide-radio-card[data-level="intermediate"].active {
+  border-color: #f59e0b;
+  background: rgba(245, 158, 11, 0.1);
+  box-shadow: none;
+}
+
+body:not(.dark-mode) .guide-radio-card[data-level="intermediate"].active:hover {
+  background: rgba(245, 158, 11, 0.16);
+  border-color: #d97706;
+}
+
+body:not(.dark-mode) .guide-radio-card[data-level="advanced"].active {
+  border-color: #a855f7;
+  background: rgba(168, 85, 247, 0.1);
+  box-shadow: none;
+}
+
+body:not(.dark-mode) .guide-radio-card[data-level="advanced"].active:hover {
+  background: rgba(168, 85, 247, 0.16);
+  border-color: #9333ea;
 }
 
 body:not(.dark-mode) .guide-pill-card {
   background: #f8fafc;
   border-color: #e2e8f0;
   color: #1e293b;
+  box-shadow: none;
+}
+
+body:not(.dark-mode) .guide-pill-card:hover {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+}
+
+body:not(.dark-mode) .guide-pill-card.active {
+  border-color: var(--accent-start, #ff8008);
+  background: rgba(var(--accent-start-rgb, 255, 128, 8), 0.12);
+  color: var(--accent-start, #ea580c);
+  font-weight: 700;
+  box-shadow: none;
+}
+
+body:not(.dark-mode) .guide-pill-card.active:hover {
+  background: rgba(var(--accent-start-rgb, 255, 128, 8), 0.2);
+  border-color: var(--accent-end, #fb923c);
 }
 
 body:not(.dark-mode) .guide-days-selector {

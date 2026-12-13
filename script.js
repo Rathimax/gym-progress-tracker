@@ -4476,7 +4476,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             btnApplyModal.style.background = gradient;
             btnApplyModal.style.color = theme.text || '#ffffff';
-            btnApplyModal.style.boxShadow = `0 8px 24px color-mix(in srgb, ${theme.start} 35%, transparent)`;
+            btnApplyModal.style.boxShadow = 'none';
         };
 
         // Modal Helpers: Open / Close with background scroll lock

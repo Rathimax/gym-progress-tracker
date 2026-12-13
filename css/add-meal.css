@@ -42,19 +42,26 @@
   font-size: 0.88rem;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.25s ease;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, filter 0.2s ease;
   background: transparent;
   color: var(--text-light, #9395b0);
+  box-shadow: none;
 }
 
-.add-meal-toggle-btn:hover {
+.add-meal-toggle-btn:not(.active):not(:disabled):hover {
   color: var(--text, #f8fafc);
+  background: rgba(255, 255, 255, 0.06);
 }
 
 .add-meal-toggle-btn.active {
   background: linear-gradient(135deg, var(--accent-start), var(--accent-end));
   color: white;
-  box-shadow: 0 4px 12px color-mix(in srgb, var(--accent-start) 30%, transparent);
+  box-shadow: none;
+}
+
+.add-meal-toggle-btn.active:not(:disabled):hover {
+  filter: brightness(1.1);
+  color: white;
 }
 
 .add-meal-toggle-btn i {
@@ -272,6 +279,33 @@ body:not(.dark-mode) .add-meal-toggle-btn {
   color: var(--text-secondary, #475569);
 }
 
+body:not(.dark-mode) .add-meal-toggle-btn:not(.active):not(:disabled):hover {
+  background: rgba(0, 0, 0, 0.06);
+  color: var(--text-primary, #1e293b);
+}
+
+body:not(.dark-mode) .add-meal-toggle-btn.active:not(:disabled):hover {
+  filter: brightness(0.92);
+}
+
+#btn-cancel-recipe {
+  background: var(--input-bg);
+  color: var(--text);
+  border: 1px solid var(--card-border);
+  box-shadow: none;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+#btn-cancel-recipe:not(:disabled):hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+body:not(.dark-mode) #btn-cancel-recipe:not(:disabled):hover {
+  background: rgba(0, 0, 0, 0.06);
+  border-color: rgba(0, 0, 0, 0.16);
+}
+
 /* =========================================
    RECIPES SUB-VIEW STYLING
    ========================================= */
@@ -436,6 +470,7 @@ body:not(.dark-mode) .add-meal-toggle-btn {
   align-items: center;
   justify-content: center;
   gap: 4px;
+  box-shadow: none;
 }
 
 .btn-recipe-edit {
@@ -449,15 +484,15 @@ body:not(.dark-mode) .add-meal-toggle-btn {
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: all 0.2s ease;
+  box-shadow: none;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
   flex-shrink: 0;
 }
 
-.btn-recipe-edit:hover {
+.btn-recipe-edit:not(:disabled):hover {
   background: color-mix(in srgb, var(--card-bg) 80%, var(--accent-start) 20%);
   color: var(--accent-start, #38bdf8);
   border-color: var(--accent-start, #38bdf8);
-  transform: translateY(-1px);
 }
 
 .btn-recipe-delete {
@@ -471,15 +506,15 @@ body:not(.dark-mode) .add-meal-toggle-btn {
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: all 0.2s ease;
+  box-shadow: none;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
   flex-shrink: 0;
 }
 
-.btn-recipe-delete:hover {
+.btn-recipe-delete:not(:disabled):hover {
   background: #ef4444;
   color: white;
   border-color: #ef4444;
-  transform: translateY(-1px);
 }
 
 /* Light mode overrides */
@@ -497,7 +532,7 @@ body:not(.dark-mode) .btn-recipe-edit {
   border-color: rgba(0, 0, 0, 0.08);
   color: var(--text-secondary, #64748b);
 }
-body:not(.dark-mode) .btn-recipe-edit:hover {
+body:not(.dark-mode) .btn-recipe-edit:not(:disabled):hover {
   background: var(--accent-start, #0284c7);
   color: #ffffff;
   border-color: var(--accent-start, #0284c7);

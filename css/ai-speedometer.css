@@ -39,21 +39,21 @@
     -webkit-backdrop-filter: blur(16px);
     border: 1px solid color-mix(in srgb, var(--accent-end, #4ca1af) 28%, transparent);
     border-radius: 9999px;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25), 0 0 12px color-mix(in srgb, var(--accent-start, #0f2027) 15%, transparent);
+    box-shadow: none;
     user-select: none;
     cursor: pointer;
     flex-shrink: 0;
-    transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
     transform: none !important;
     box-sizing: border-box;
 }
 
-/* Hover: No animation glow or movement, clean text color change */
+/* Hover: No animation glow or movement, clean text & background color change */
 .ai-quota-badge:hover,
 .speedometer-widget:hover {
     background: color-mix(in srgb, var(--accent-start, #0f2027) 20%, transparent);
     border-color: color-mix(in srgb, var(--accent-end, #4ca1af) 50%, transparent);
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25), 0 0 16px color-mix(in srgb, var(--accent-start, #0f2027) 25%, transparent);
+    box-shadow: none;
     transform: none !important;
 }
 
@@ -243,7 +243,14 @@ body:not(.dark-mode) .ai-quota-badge,
 body:not(.dark-mode) .speedometer-widget {
     background: color-mix(in srgb, var(--accent-start, #0f2027) 10%, rgba(255, 255, 255, 0.9));
     border-color: color-mix(in srgb, var(--accent-end, #4ca1af) 30%, transparent);
-    box-shadow: 0 2px 10px color-mix(in srgb, var(--accent-start, #0f2027) 12%, transparent);
+    box-shadow: none;
+}
+
+body:not(.dark-mode) .ai-quota-badge:hover,
+body:not(.dark-mode) .speedometer-widget:hover {
+    background: color-mix(in srgb, var(--accent-start, #0f2027) 18%, rgba(255, 255, 255, 0.95));
+    border-color: color-mix(in srgb, var(--accent-end, #4ca1af) 55%, transparent);
+    box-shadow: none;
 }
 
 body:not(.dark-mode) .ai-quota-num,

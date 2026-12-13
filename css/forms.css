@@ -1,11 +1,18 @@
 /* Form Elements */
 input,
-select,
-button {
+select {
   font-family: 'Outfit', sans-serif;
   border: none;
   font-size: 1rem;
   transition: all 0.3s ease;
+}
+
+button {
+  font-family: 'Outfit', sans-serif;
+  border: none;
+  font-size: 1rem;
+  box-shadow: none;
+  transition: filter 0.2s ease, background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
 }
 
 input,
@@ -69,16 +76,56 @@ button {
   align-items: center;
   gap: 0.5rem;
   border-radius: 50px;
+  box-shadow: none;
+}
+
+button:hover,
+button:active {
+  box-shadow: none;
 }
 
 button[type="submit"] {
   background: var(--accent-gradient);
   margin-top: 2rem;
-  box-shadow: var(--shadow-btn);
+  box-shadow: none;
+  transition: filter 0.2s ease, background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
 }
 
-button[type="submit"]:hover {
-  transform: translateY(-2px) scale(1.01);
+button[type="submit"]:not(:disabled):hover {
+  filter: brightness(1.1);
+  box-shadow: none;
+}
+
+body:not(.dark-mode) button[type="submit"]:not(:disabled):hover {
+  filter: brightness(0.92);
+}
+
+button[type="submit"]:active {
+  box-shadow: none;
+}
+
+.btn-secondary,
+#btn-skip-quest {
+  background: var(--input-bg);
+  color: var(--text);
+  border: 1px solid var(--card-border);
+  box-shadow: none;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.btn-secondary:not(:disabled):hover,
+#btn-skip-quest:not(:disabled):hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text);
+  border-color: var(--accent-start);
+  box-shadow: none;
+}
+
+body:not(.dark-mode) .btn-secondary:not(:disabled):hover,
+body:not(.dark-mode) #btn-skip-quest:not(:disabled):hover {
+  background: rgba(0, 0, 0, 0.06);
+  color: var(--text);
+  border-color: var(--accent-start);
 }
 
 

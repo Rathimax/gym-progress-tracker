@@ -113,18 +113,28 @@
   padding: 0.6rem 0.4rem;
   border-radius: 16px;
   border: 2px solid transparent;
-  transition: transform 0.2s, background 0.2s, border-color 0.2s;
+  box-shadow: none;
+  transition: background-color 0.2s ease, border-color 0.2s ease, filter 0.2s ease;
 }
 
 .theme-option:hover {
   background: var(--input-bg);
-  transform: translateY(-2px);
+  box-shadow: none;
 }
 
 .theme-option.active {
   background: var(--input-bg);
-  box-shadow: 0 0 0 2px var(--accent-start);
+  box-shadow: none;
   border-color: var(--accent-start);
+}
+
+.theme-option.active:hover {
+  filter: brightness(1.08);
+  box-shadow: none;
+}
+
+body:not(.dark-mode) .theme-option.active:hover {
+  filter: brightness(0.94);
 }
 
 .theme-preview {
@@ -154,7 +164,7 @@
   align-items: center;
   justify-content: center;
   background: linear-gradient(135deg, #6366f1, #ec4899, #f59e0b);
-  box-shadow: 0 4px 12px rgba(236, 72, 153, 0.25);
+  box-shadow: none;
   border: 2px solid #fff;
   transition: none !important;
 }
@@ -189,20 +199,36 @@
   border-radius: 16px;
   background: var(--input-bg);
   border: 2px solid transparent;
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: none;
+  transition: background-color 0.2s ease, border-color 0.2s ease, filter 0.2s ease;
   position: relative;
 }
 
 .modal-theme-option:hover {
   background: var(--card-hover-bg, var(--input-bg));
-  transform: translateY(-2px);
-  border-color: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: none;
+}
+
+body:not(.dark-mode) .modal-theme-option:hover {
+  background: rgba(0, 0, 0, 0.05);
+  border-color: rgba(0, 0, 0, 0.14);
 }
 
 .modal-theme-option.selected {
   background: var(--card-hover-bg, var(--input-bg));
   border-color: var(--accent-start);
-  box-shadow: 0 0 16px color-mix(in srgb, var(--accent-start) 35%, transparent);
+  box-shadow: none;
+}
+
+.modal-theme-option.selected:hover {
+  filter: brightness(1.08);
+  box-shadow: none;
+}
+
+body:not(.dark-mode) .modal-theme-option.selected:hover {
+  background: rgba(0, 0, 0, 0.05);
+  filter: brightness(0.94);
 }
 
 .modal-theme-option .modal-theme-check {
@@ -222,7 +248,7 @@
   opacity: 0;
   transform: scale(0.6);
   transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+  box-shadow: none;
 }
 
 .modal-theme-option.selected .modal-theme-check {
@@ -230,17 +256,53 @@
   transform: scale(1);
 }
 
-#btn-apply-modal-theme {
-  transition: background 0.35s cubic-bezier(0.4, 0, 0.2, 1), color 0.3s ease, box-shadow 0.35s ease, transform 0.15s ease !important;
+#btn-close-theme-modal {
+  background: var(--input-bg);
+  border: 1px solid var(--card-border);
+  color: var(--text-light);
+  font-size: 1.2rem;
+  cursor: pointer;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  box-shadow: none;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 
-#btn-apply-modal-theme:hover {
-  transform: translateY(-2px);
-  filter: brightness(1.05);
+#btn-close-theme-modal:not(:disabled):hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text);
+  border-color: var(--accent-start);
+  box-shadow: none;
+}
+
+body:not(.dark-mode) #btn-close-theme-modal:not(:disabled):hover {
+  background: rgba(0, 0, 0, 0.06);
+  color: var(--text);
+  border-color: var(--accent-start);
+}
+
+#btn-apply-modal-theme {
+  box-shadow: none !important;
+  transition: background 0.35s cubic-bezier(0.4, 0, 0.2, 1), color 0.3s ease, filter 0.2s ease, transform 0.15s ease !important;
+}
+
+#btn-apply-modal-theme:not(:disabled):hover {
+  filter: brightness(1.1);
+  box-shadow: none !important;
+}
+
+body:not(.dark-mode) #btn-apply-modal-theme:not(:disabled):hover {
+  filter: brightness(0.92);
 }
 
 #btn-apply-modal-theme:active {
   transform: translateY(0);
+  box-shadow: none !important;
 }
 
 /* --- ADVANCED CUSTOMIZATION --- */
@@ -341,12 +403,29 @@ body.mode-compact .whc-top {
   color: var(--text-light);
   cursor: pointer;
   box-shadow: none;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.segment-btn:not(.active):not(:disabled):hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text);
+  box-shadow: none;
+}
+
+body:not(.dark-mode) .segment-btn:not(.active):not(:disabled):hover {
+  background: rgba(0, 0, 0, 0.05);
+  color: var(--text);
 }
 
 .segment-btn.active {
   background: #fff;
   color: var(--accent-end);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  box-shadow: none;
+}
+
+.segment-btn.active:not(:disabled):hover {
+  background: #f1f5f9;
+  box-shadow: none;
 }
 
 /* Unit Toggle */

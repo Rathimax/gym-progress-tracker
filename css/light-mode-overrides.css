@@ -7,11 +7,25 @@ body:not(.dark-mode) .dh-segmented-toggle {
   border-color: rgba(0, 0, 0, 0.08);
 }
 
+body:not(.dark-mode) .dh-toggle-track {
+  box-shadow: none;
+}
+
 body:not(.dark-mode) .dh-toggle-btn {
   color: var(--text-secondary);
+  box-shadow: none;
+}
+
+body:not(.dark-mode) .dh-toggle-btn:not(.active):not(:disabled):hover {
+  color: var(--text-primary, #1e293b);
 }
 
 body:not(.dark-mode) .dh-toggle-btn.active {
+  color: #fff;
+}
+
+body:not(.dark-mode) .dh-toggle-btn.active:not(:disabled):hover {
+  background: rgba(0, 0, 0, 0.1);
   color: #fff;
 }
 
@@ -26,12 +40,14 @@ body:not(.dark-mode) .dh-date-arrow {
   background: var(--input-bg);
   border-color: rgba(0, 0, 0, 0.1);
   color: var(--text);
+  box-shadow: none;
 }
 
-body:not(.dark-mode) .dh-date-arrow:hover {
+body:not(.dark-mode) .dh-date-arrow:not(:disabled):hover {
   background: rgba(249, 115, 22, 0.1);
   border-color: rgba(249, 115, 22, 0.4);
   color: #ea580c;
+  box-shadow: none;
 }
 
 body:not(.dark-mode) .dh-date-display {
@@ -231,11 +247,13 @@ body:not(.dark-mode) .dh-btn-delete {
   background: #fff1f2;
   color: #f43f5e;
   border: 1px solid #ffe4e6;
+  box-shadow: none;
 }
-body:not(.dark-mode) .dh-btn-delete:hover {
+body:not(.dark-mode) .dh-btn-delete:not(:disabled):hover {
   background: #f43f5e;
   color: #ffffff;
   border-color: #f43f5e;
+  box-shadow: none;
 }
 
 /* Light Mode Empty State */
@@ -298,12 +316,14 @@ body:not(.dark-mode) .whc-btn-delete {
   background: #fff1f2;
   color: #f43f5e;
   border: 1px solid #ffe4e6;
+  box-shadow: none;
 }
 
-body:not(.dark-mode) .whc-btn-delete:hover {
+body:not(.dark-mode) .whc-btn-delete:not(:disabled):hover {
   background: #f43f5e;
   color: #ffffff;
   border-color: #f43f5e;
+  box-shadow: none;
 }
 
 body:not(.dark-mode) .whc-stats-grid {
@@ -532,11 +552,12 @@ body:not(.dark-mode) .ds-pill {
   background: rgba(241, 245, 249, 0.8);
   border-color: rgba(0, 0, 0, 0.06);
   color: var(--text-secondary, #475569);
+  box-shadow: none;
 }
 
-body:not(.dark-mode) .ds-pill:hover {
-  background: rgba(139, 92, 246, 0.06);
-  border-color: rgba(139, 92, 246, 0.2);
+body:not(.dark-mode) .ds-pill:not(.active):not(:disabled):hover {
+  background: rgba(139, 92, 246, 0.08);
+  border-color: rgba(139, 92, 246, 0.25);
   color: var(--text-primary, #1e293b);
 }
 
@@ -544,6 +565,11 @@ body:not(.dark-mode) .ds-pill.active {
   background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(139, 92, 246, 0.12));
   border-color: rgba(139, 92, 246, 0.3);
   color: #6d28d9;
+  box-shadow: none;
+}
+
+body:not(.dark-mode) .ds-pill.active:not(:disabled):hover {
+  filter: brightness(0.92);
 }
 
 body:not(.dark-mode) .ds-pill.active i {
@@ -567,46 +593,90 @@ body:not(.dark-mode) .ds-action-btn--export {
   background: linear-gradient(135deg, rgba(59, 130, 246, 0.08), rgba(99, 102, 241, 0.08));
   color: #2563eb;
   border-color: rgba(59, 130, 246, 0.15);
+  box-shadow: none;
 }
 
-body:not(.dark-mode) .ds-action-btn--export:hover {
+body:not(.dark-mode) .ds-action-btn--export:not(:disabled):hover {
   background: linear-gradient(135deg, rgba(59, 130, 246, 0.15), rgba(99, 102, 241, 0.15));
   border-color: rgba(59, 130, 246, 0.3);
+  box-shadow: none;
 }
 
 body:not(.dark-mode) .ds-action-btn--logout {
   background: rgba(239, 68, 68, 0.05);
   color: #dc2626;
   border-color: rgba(239, 68, 68, 0.1);
+  box-shadow: none;
 }
 
-body:not(.dark-mode) .ds-action-btn--logout:hover {
-  background: rgba(239, 68, 68, 0.1);
-  border-color: rgba(239, 68, 68, 0.2);
+body:not(.dark-mode) .ds-action-btn--logout:not(:disabled):hover {
+  background: rgba(239, 68, 68, 0.12);
+  border-color: rgba(239, 68, 68, 0.25);
+  box-shadow: none;
 }
 
 body:not(.dark-mode) .data-management-grid #export-btn {
   background: rgba(2, 132, 199, 0.08);
   color: #0284c7;
   border-color: rgba(2, 132, 199, 0.2);
+  box-shadow: none;
+}
+
+body:not(.dark-mode) .data-management-grid #export-btn:not(:disabled):hover {
+  background: rgba(2, 132, 199, 0.16);
+  border-color: rgba(2, 132, 199, 0.35);
 }
 
 body:not(.dark-mode) .data-management-grid #import-btn {
   background: rgba(147, 51, 234, 0.08);
   color: #9333ea;
   border-color: rgba(147, 51, 234, 0.2);
+  box-shadow: none;
+}
+
+body:not(.dark-mode) .data-management-grid #import-btn:not(:disabled):hover {
+  background: rgba(147, 51, 234, 0.16);
+  border-color: rgba(147, 51, 234, 0.35);
 }
 
 body:not(.dark-mode) .data-management-grid #clear-btn {
   background: rgba(239, 68, 68, 0.08);
   color: #dc2626;
   border-color: rgba(239, 68, 68, 0.2);
+  box-shadow: none;
+}
+
+body:not(.dark-mode) .data-management-grid #clear-btn:not(:disabled):hover {
+  background: rgba(239, 68, 68, 0.16);
+  border-color: rgba(239, 68, 68, 0.35);
 }
 
 body:not(.dark-mode) .data-management-grid #logout-btn {
   background: var(--input-bg);
   color: var(--text);
   border-color: var(--card-border);
+  box-shadow: none;
+}
+
+body:not(.dark-mode) .data-management-grid #logout-btn:not(:disabled):hover {
+  background: rgba(0, 0, 0, 0.06);
+  border-color: rgba(0, 0, 0, 0.18);
+}
+
+/* Light Mode Global Button Zero-Shadow & Hover Color Shifts */
+body:not(.dark-mode) button,
+body:not(.dark-mode) button:hover,
+body:not(.dark-mode) button:active {
+  box-shadow: none;
+}
+
+body:not(.dark-mode) button[type="submit"]:not(:disabled):hover {
+  filter: brightness(0.92);
+}
+
+body:not(.dark-mode) .btn-secondary:not(:disabled):hover,
+body:not(.dark-mode) .btn-recipe-delete:not(:disabled):hover {
+  box-shadow: none;
 }
 
 

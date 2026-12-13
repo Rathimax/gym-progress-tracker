@@ -389,14 +389,30 @@ select.pd-input option {
   letter-spacing: 0.3px;
 }
 
-.pd-toggle-pill:hover:not(.active) {
+.pd-toggle-pill:not(.active):not(:disabled):hover {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: none;
+}
+
+body:not(.dark-mode) .pd-toggle-pill:not(.active):not(:disabled):hover {
+  background: rgba(0, 0, 0, 0.06);
   color: var(--text);
 }
 
 .pd-toggle-pill.active {
   background: var(--accent-gradient);
   color: #fff;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+  box-shadow: none;
+}
+
+.pd-toggle-pill.active:not(:disabled):hover {
+  filter: brightness(1.1);
+  box-shadow: none;
+}
+
+body:not(.dark-mode) .pd-toggle-pill.active:not(:disabled):hover {
+  filter: brightness(0.92);
 }
 
 .pd-measurements-section {
@@ -424,7 +440,17 @@ select.pd-input option {
 }
 
 #btn-save-personal-data {
-  transition: opacity 0.25s ease, transform 0.2s ease, box-shadow 0.25s ease, filter 0.25s ease;
+  box-shadow: none !important;
+  transition: opacity 0.25s ease, transform 0.2s ease, filter 0.2s ease, background-color 0.2s ease;
+}
+
+#btn-save-personal-data:not(:disabled):hover {
+  filter: brightness(1.1);
+  box-shadow: none !important;
+}
+
+body:not(.dark-mode) #btn-save-personal-data:not(:disabled):hover {
+  filter: brightness(0.92);
 }
 
 #btn-save-personal-data:disabled {
@@ -549,7 +575,7 @@ select.pd-input option {
   font-weight: 600;
   border-radius: 10px;
   cursor: pointer;
-  transition: color 0.15s ease, opacity 0.15s ease;
+  transition: filter 0.2s ease, background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
   border: none;
   line-height: 1.2;
   box-shadow: none !important;
@@ -562,10 +588,15 @@ select.pd-input option {
   box-shadow: none !important;
 }
 
-.btn-profile-upload:hover {
-  color: #94a3b8 !important;
+.btn-profile-upload:not(:disabled):hover {
+  color: #fff !important;
+  filter: brightness(1.1);
   transform: none !important;
   box-shadow: none !important;
+}
+
+body:not(.dark-mode) .btn-profile-upload:not(:disabled):hover {
+  filter: brightness(0.92);
 }
 
 .btn-profile-emoji {
@@ -575,12 +606,17 @@ select.pd-input option {
   box-shadow: none !important;
 }
 
-.btn-profile-emoji:hover {
-  color: var(--text-light) !important;
-  border-color: var(--card-border) !important;
-  background: var(--input-bg) !important;
+.btn-profile-emoji:not(:disabled):hover {
+  color: var(--text) !important;
+  border-color: var(--accent-start) !important;
+  background: rgba(255, 255, 255, 0.08) !important;
   transform: none !important;
   box-shadow: none !important;
+}
+
+body:not(.dark-mode) .btn-profile-emoji:not(:disabled):hover {
+  background: rgba(0, 0, 0, 0.06) !important;
+  border-color: var(--accent-start) !important;
 }
 
 @media (max-width: 480px) {

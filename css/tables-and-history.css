@@ -223,16 +223,19 @@ html.dark-mode {
   flex-shrink: 0;
   font-size: 0.95rem;
   padding: 0;
+  box-shadow: none;
 }
 
-.whc-btn-delete:hover {
+.whc-btn-delete:not(:disabled):hover {
   background: #f43f5e;
   color: #ffffff;
   border-color: #f43f5e;
+  box-shadow: none;
 }
 
 .whc-btn-delete:active {
   background: #e11d48;
+  box-shadow: none;
 }
 
 /* Stats Grid */
@@ -345,6 +348,14 @@ td:first-child {
   border-radius: 12px;
   width: auto;
   color: var(--text-light);
+  box-shadow: none;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.delete-item-btn:not(:disabled):hover {
+  background: rgba(239, 68, 68, 0.15);
+  color: #ef4444;
+  box-shadow: none;
 }
 
 /* History Controls */
@@ -429,13 +440,15 @@ td:first-child {
   font-size: 0.8rem;
   font-weight: 700;
   cursor: pointer;
-  transition: all 0.2s;
+  box-shadow: none;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 
-.btn-clear-filters:hover {
+.btn-clear-filters:not(:disabled):hover {
   background: var(--card-bg);
   color: var(--accent-end);
   border-color: var(--accent-end);
+  box-shadow: none;
 }
 
 /* Date Scroller */
@@ -528,13 +541,15 @@ td:first-child {
   color: var(--text-light);
   font-size: 1.2rem;
   cursor: pointer;
-  transition: all 0.2s;
+  box-shadow: none;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 
-.btn-open-calendar:hover {
+.btn-open-calendar:not(:disabled):hover {
   color: var(--accent-end);
   border-color: var(--accent-end);
   background: var(--card-bg);
+  box-shadow: none;
 }
 
 #hidden-date-picker {
@@ -815,9 +830,22 @@ td:first-child {
   padding: 0;
   width: 40px;
   height: 40px;
+  border-radius: 50%;
   line-height: 1;
   flex-shrink: 0;
+  box-shadow: none;
+  transition: background-color 0.2s ease, color 0.2s ease;
   -webkit-tap-highlight-color: transparent;
+}
+
+.podium-back-btn:not(:disabled):hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--accent-end);
+  box-shadow: none;
+}
+
+body:not(.dark-mode) .podium-back-btn:not(:disabled):hover {
+  background: rgba(0, 0, 0, 0.06);
 }
 #podium-title {
   font-size: 1.2rem;
@@ -1202,24 +1230,39 @@ body.no-scroll {
   color: var(--text-light) !important;
   border: 1px solid var(--card-border) !important;
   cursor: pointer !important;
-  transition: all 0.25s ease !important;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, filter 0.2s ease !important;
   flex: 0 0 auto !important;
   box-shadow: none !important;
   margin: 0 !important;
 }
 
-.manage-friends-btn:hover {
+.manage-friends-btn:not(.active):not(:disabled):hover {
   background: rgba(255, 255, 255, 0.08) !important;
   color: var(--text) !important;
   border-color: rgba(var(--accent-end-rgb, 247, 121, 125), 0.4) !important;
-  transform: translateY(-1px);
+  box-shadow: none !important;
+}
+
+body:not(.dark-mode) .manage-friends-btn:not(.active):not(:disabled):hover {
+  background: rgba(0, 0, 0, 0.06) !important;
+  color: var(--text) !important;
+  border-color: var(--accent-start) !important;
 }
 
 .manage-friends-btn.active {
   background: var(--accent-gradient) !important;
   color: #fff !important;
   border-color: transparent !important;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2) !important;
+  box-shadow: none !important;
+}
+
+.manage-friends-btn.active:not(:disabled):hover {
+  filter: brightness(1.1);
+  box-shadow: none !important;
+}
+
+body:not(.dark-mode) .manage-friends-btn.active:not(:disabled):hover {
+  filter: brightness(0.92);
 }
 
 .social-btn-remove {
@@ -1234,7 +1277,8 @@ body.no-scroll {
   background: rgba(239, 68, 68, 0.1);
   color: #ef4444;
   border: 1px solid rgba(239, 68, 68, 0.25);
-  transition: all 0.2s ease;
+  box-shadow: none;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
   display: none !important;
   align-items: center;
   gap: 5px;
@@ -1258,10 +1302,10 @@ body.no-scroll {
   }
 }
 
-.social-btn-remove:hover {
+.social-btn-remove:not(:disabled):hover {
   background: #ef4444;
   color: #fff;
-  box-shadow: 0 2px 8px rgba(239, 68, 68, 0.3);
+  box-shadow: none;
 }
 
 .social-btn-accept {
@@ -1275,14 +1319,19 @@ body.no-scroll {
   cursor: pointer;
   background: var(--accent-gradient);
   color: #fff;
-  transition: all 0.2s ease;
+  box-shadow: none;
+  transition: filter 0.2s ease, transform 0.2s ease;
   white-space: nowrap !important;
   margin: 0 !important;
 }
 
-.social-btn-accept:hover {
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
-  transform: translateY(-1px);
+.social-btn-accept:not(:disabled):hover {
+  filter: brightness(1.1);
+  box-shadow: none;
+}
+
+body:not(.dark-mode) .social-btn-accept:not(:disabled):hover {
+  filter: brightness(0.92);
 }
 
 .social-btn-decline {
@@ -1296,15 +1345,21 @@ body.no-scroll {
   background: transparent;
   color: var(--text-light);
   border: 1px solid var(--card-border);
-  transition: all 0.2s ease;
+  box-shadow: none;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
   white-space: nowrap !important;
   margin: 0 !important;
 }
 
-.social-btn-decline:hover {
-  background: rgba(255, 255, 255, 0.05);
+.social-btn-decline:not(:disabled):hover {
+  background: rgba(255, 255, 255, 0.08);
   color: var(--text);
   border-color: var(--text-light);
+  box-shadow: none;
+}
+
+body:not(.dark-mode) .social-btn-decline:not(:disabled):hover {
+  background: rgba(0, 0, 0, 0.06);
 }
 
 .friend-code-display-wrap {
@@ -1339,6 +1394,7 @@ body.no-scroll {
   border-radius: 10px !important;
   font-size: 1.1rem !important;
   flex-shrink: 0;
+  box-shadow: none !important;
 }
 
 .friend-add-input-group {
@@ -1361,6 +1417,7 @@ body.no-scroll {
   padding: 0 0.85rem !important;
   margin: 0 !important;
   box-sizing: border-box !important;
+  box-shadow: none !important;
 }
 
 .friend-add-input-group button#btn-add-friend,
@@ -1380,6 +1437,7 @@ body.no-scroll {
   gap: 6px;
   margin: 0 !important;
   box-sizing: border-box !important;
+  box-shadow: none !important;
 }
 
 /* Leaderboard Header & Dropdown Alignment */

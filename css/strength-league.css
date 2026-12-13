@@ -67,12 +67,47 @@
     padding: 0;
     margin: 0;
     line-height: 1;
-    transition: color 0.2s ease, background 0.2s ease;
+    box-shadow: none;
+    transition: color 0.2s ease, background-color 0.2s ease;
 }
 
-.expandable-search .search-toggle-btn:hover {
+.expandable-search .search-toggle-btn:not(:disabled):hover {
     color: var(--text);
-    background: rgba(255, 255, 255, 0.05);
+    background: rgba(255, 255, 255, 0.08);
+    box-shadow: none;
+}
+
+body:not(.dark-mode) .expandable-search .search-toggle-btn:not(:disabled):hover {
+    color: var(--text);
+    background: rgba(0, 0, 0, 0.06);
+}
+
+#btn-league-info {
+    background: transparent;
+    border: none;
+    color: var(--text-light);
+    font-size: 1.2rem;
+    cursor: pointer;
+    margin-left: 0.5rem;
+    padding: 0.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: auto;
+    border-radius: 50%;
+    box-shadow: none;
+    transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+#btn-league-info:not(:disabled):hover {
+    color: var(--accent-end);
+    background: rgba(255, 255, 255, 0.08);
+    box-shadow: none;
+}
+
+body:not(.dark-mode) #btn-league-info:not(:disabled):hover {
+    color: var(--accent-end);
+    background: rgba(0, 0, 0, 0.06);
 }
 
 .expandable-search.active .search-toggle-btn {
@@ -398,16 +433,20 @@
     border: none;
     cursor: pointer;
     box-shadow: none;
-    transition: transform 0.15s, opacity 0.2s;
+    transition: transform 0.15s ease, filter 0.2s ease;
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
 }
 
-.multi-tier-btn:hover {
-    opacity: 0.95;
+.multi-tier-btn:not(:disabled):hover {
+    filter: brightness(1.1);
     box-shadow: none;
+}
+
+body:not(.dark-mode) .multi-tier-btn:not(:disabled):hover {
+    filter: brightness(0.92);
 }
 
 .multi-tier-btn:active {

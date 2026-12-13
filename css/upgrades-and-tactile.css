@@ -37,7 +37,7 @@ button,
 .timer-btn,
 .custom-select-trigger,
 #toggle-input-btn {
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: filter 0.2s ease, background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 /* When clicked/active, squish down slightly for premium physics */
@@ -52,7 +52,13 @@ button:active,
 }
 
 button {
-  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.3s ease, box-shadow 0.3s ease;
+  box-shadow: none;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.2s ease, background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+button:hover,
+button:active {
+  box-shadow: none;
 }
 
 /* Smooth Focus Ring for Inputs */
@@ -202,10 +208,10 @@ body.dark-mode .ripple-element {
   }
 }
 
-/* Remove red glow from Friend Code buttons and make it a standard UI shadow */
+/* Zero shadow on Friend Code buttons */
 #btn-copy-code,
 #btn-add-friend {
-  box-shadow: var(--shadow-btn);
+  box-shadow: none;
 }
 
 
