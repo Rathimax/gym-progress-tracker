@@ -204,9 +204,10 @@ service cloud.firestore {
         allow update: if false;
       }
 
-      // Outgoing sent friend requests (strictly owner only)
+      // Outgoing sent friend requests (owner can read/create/update/delete; target recipient can delete when accepting/declining)
       match /sentRequests/{targetUid} {
-        allow read, write: if isOwner(userId);
+        allow read, create, update: if isOwner(userId);
+        allow delete: if isOwner(userId) || (isAuthenticated() && request.auth.uid == targetUid);
       }
     }
 

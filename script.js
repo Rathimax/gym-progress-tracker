@@ -8307,6 +8307,32 @@ document.addEventListener('DOMContentLoaded', () => {
         listElem.innerHTML = '';
         listElem.appendChild(fragment);
 
+        // Self-heal stale sentRequests if recipient declined while offline / before rules deploy
+        const unverifiedUids = pendingSent.map(r => r.toUid).filter(uid => uid && !verifiedSentRequestUids.has(uid));
+        if (unverifiedUids.length > 0 && auth.currentUser) {
+            const myUid = auth.currentUser.uid;
+            Promise.all(unverifiedUids.map(async (toUid) => {
+                try {
+                    const reqSnap = await getDoc(doc(db, "users", toUid, "friendRequests", myUid));
+                    if (!reqSnap.exists()) {
+                        await deleteDoc(doc(db, "users", myUid, "sentRequests", toUid)).catch(() => {});
+                        if (Array.isArray(cachedSentRequests)) {
+                            cachedSentRequests = cachedSentRequests.filter(r => r.toUid !== toUid);
+                        }
+                        return true;
+                    }
+                    verifiedSentRequestUids.add(toUid);
+                } catch (_) {
+                    // Ignore permission errors if older rules are still deployed
+                }
+                return false;
+            })).then(removedFlags => {
+                if (removedFlags.some(Boolean) && thisSentToken === sentRequestsRenderToken) {
+                    renderSentRequests(cachedSentRequests);
+                }
+            });
+        }
+
         if (missingProfileUids.length > 0) {
             const results = await Promise.all(missingProfileUids.map(fetchPendingUserProfile));
             if (thisReqToken === friendRequestsRenderToken && results.some(p => p && (p.avatar || p.displayName))) {
@@ -8362,6 +8388,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     let sentRequestsRenderToken = 0;
+    const verifiedSentRequestUids = new Set();
     const renderSentRequests = (providedDocs = null) => {
         const section = document.getElementById('sent-requests-section');
         const listElem = document.getElementById('sent-requests-list');
@@ -8412,6 +8439,32 @@ document.addEventListener('DOMContentLoaded', () => {
 
         listElem.innerHTML = '';
         listElem.appendChild(fragment);
+
+        // Self-heal stale sentRequests if recipient declined while offline / before rules deploy
+        const unverifiedUids = pendingSent.map(r => r.toUid).filter(uid => uid && !verifiedSentRequestUids.has(uid));
+        if (unverifiedUids.length > 0 && auth.currentUser) {
+            const myUid = auth.currentUser.uid;
+            Promise.all(unverifiedUids.map(async (toUid) => {
+                try {
+                    const reqSnap = await getDoc(doc(db, "users", toUid, "friendRequests", myUid));
+                    if (!reqSnap.exists()) {
+                        await deleteDoc(doc(db, "users", myUid, "sentRequests", toUid)).catch(() => {});
+                        if (Array.isArray(cachedSentRequests)) {
+                            cachedSentRequests = cachedSentRequests.filter(r => r.toUid !== toUid);
+                        }
+                        return true;
+                    }
+                    verifiedSentRequestUids.add(toUid);
+                } catch (_) {
+                    // Ignore permission errors if older rules are still deployed
+                }
+                return false;
+            })).then(removedFlags => {
+                if (removedFlags.some(Boolean) && thisSentToken === sentRequestsRenderToken) {
+                    renderSentRequests(cachedSentRequests);
+                }
+            });
+        }
 
         if (missingProfileUids.length > 0) {
             Promise.all(missingProfileUids.map(fetchPendingUserProfile)).then(results => {
@@ -8596,6 +8649,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             batch.delete(doc(db, "users", myUid, "friendRequests", senderUid));
+            batch.delete(doc(db, "users", senderUid, "sentRequests", myUid));
             await batch.commit();
 
             // Optimistically update local cache; real-time listeners will reconcile automatically
@@ -8621,7 +8675,12 @@ document.addEventListener('DOMContentLoaded', () => {
     window.declineFriendRequest = async (senderUid) => {
         if (!currentUserProfile || !auth.currentUser) return;
         try {
-            await deleteDoc(doc(db, "users", currentUserProfile.uid, "friendRequests", senderUid));
+            const myUid = currentUserProfile.uid;
+            const batch = writeBatch(db);
+            batch.delete(doc(db, "users", myUid, "friendRequests", senderUid));
+            batch.delete(doc(db, "users", senderUid, "sentRequests", myUid));
+            await batch.commit();
+
             if (Array.isArray(cachedFriendRequests)) {
                 cachedFriendRequests = cachedFriendRequests.filter(r => r.reqUid !== senderUid);
                 renderFriendRequests(cachedFriendRequests);
