@@ -8229,17 +8229,19 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         const fragment = document.createDocumentFragment();
+        const missingProfileUids = [];
         for (const itemData of requestDocs) {
             const reqUid = itemData.reqUid;
-            const displayName = itemData.displayName || itemData.fromName || 'Athlete';
-            const initial = displayName.charAt(0).toUpperCase();
+            const cachedProfile = pendingUserAvatarCache.get(reqUid);
+            if (cachedProfile === undefined && reqUid) missingProfileUids.push(reqUid);
+            const displayName = cachedProfile?.displayName || itemData.displayName || itemData.fromName || 'Athlete';
             const safeName = escapeHtml(displayName);
             const item = document.createElement('div');
             item.className = 'social-user-item';
             
             item.innerHTML = `
                 <div class="social-user-info">
-                    <div class="social-user-avatar">${escapeHtml(initial)}</div>
+                    ${renderSocialAvatarHtml(displayName, cachedProfile?.avatar, cachedProfile?.avatarType)}
                     <div class="social-user-name">${safeName}</div>
                 </div>
                 <div style="display: flex; gap: 0.4rem;">
@@ -8254,13 +8256,68 @@ document.addEventListener('DOMContentLoaded', () => {
 
         listElem.innerHTML = '';
         listElem.appendChild(fragment);
+
+        if (missingProfileUids.length > 0) {
+            const results = await Promise.all(missingProfileUids.map(fetchPendingUserProfile));
+            if (thisReqToken === friendRequestsRenderToken && results.some(p => p && (p.avatar || p.displayName))) {
+                renderFriendRequests(requestDocs);
+            }
+        }
     };
 
+    const pendingUserAvatarCache = new Map();
+    const pendingAvatarInFlight = new Map();
+
+    const fetchPendingUserProfile = async (uid) => {
+        if (!uid) return null;
+        if (pendingUserAvatarCache.has(uid)) return pendingUserAvatarCache.get(uid);
+        const existingFriend = friendsProfiles.find(f => f.uid === uid);
+        if (existingFriend) {
+            const info = {
+                displayName: existingFriend.displayName || null,
+                avatar: existingFriend.avatar || null,
+                avatarType: existingFriend.avatarType || null
+            };
+            pendingUserAvatarCache.set(uid, info);
+            return info;
+        }
+        if (pendingAvatarInFlight.has(uid)) return pendingAvatarInFlight.get(uid);
+
+        const promise = getDoc(doc(db, "users", uid))
+            .then(snap => {
+                if (snap.exists()) {
+                    const data = snap.data();
+                    const info = {
+                        displayName: data.displayName || null,
+                        avatar: data.avatar || null,
+                        avatarType: data.avatarType || null
+                    };
+                    pendingUserAvatarCache.set(uid, info);
+                    return info;
+                }
+                pendingUserAvatarCache.set(uid, null);
+                return null;
+            })
+            .catch(() => {
+                // Pending doc may no longer exist (e.g. declined); cache null to avoid retrying
+                pendingUserAvatarCache.set(uid, null);
+                return null;
+            })
+            .finally(() => {
+                pendingAvatarInFlight.delete(uid);
+            });
+
+        pendingAvatarInFlight.set(uid, promise);
+        return promise;
+    };
+
+    let sentRequestsRenderToken = 0;
     const renderSentRequests = (providedDocs = null) => {
         const section = document.getElementById('sent-requests-section');
         const listElem = document.getElementById('sent-requests-list');
         if (!section || !listElem || !currentUserProfile) return;
 
+        const thisSentToken = ++sentRequestsRenderToken;
         const allSent = Array.isArray(providedDocs) ? providedDocs : (Array.isArray(cachedSentRequests) ? cachedSentRequests : []);
         const friendSet = new Set(currentUserProfile.friends || []);
         const pendingSent = [];
@@ -8284,14 +8341,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
         section.classList.remove('hidden');
         const fragment = document.createDocumentFragment();
+        const missingProfileUids = [];
         for (const req of pendingSent) {
-            const displayName = req.displayName || 'Athlete';
+            const cachedProfile = pendingUserAvatarCache.get(req.toUid);
+            if (cachedProfile === undefined && req.toUid) missingProfileUids.push(req.toUid);
+            const displayName = cachedProfile?.displayName || req.displayName || 'Athlete';
             const safeName = escapeHtml(displayName);
             const item = document.createElement('div');
             item.className = 'social-user-item';
             item.innerHTML = `
                 <div class="social-user-info">
-                    ${renderSocialAvatarHtml(displayName, null, null)}
+                    ${renderSocialAvatarHtml(displayName, cachedProfile?.avatar, cachedProfile?.avatarType)}
                     <div class="social-user-name">${safeName}</div>
                 </div>
                 <button class="social-btn-cancel" type="button">Cancel</button>
@@ -8302,6 +8362,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
         listElem.innerHTML = '';
         listElem.appendChild(fragment);
+
+        if (missingProfileUids.length > 0) {
+            Promise.all(missingProfileUids.map(fetchPendingUserProfile)).then(results => {
+                if (thisSentToken === sentRequestsRenderToken && results.some(p => p && (p.avatar || p.displayName))) {
+                    renderSentRequests(allSent);
+                }
+            });
+        }
     };
 
     window.cancelSentFriendRequest = async (targetUid) => {
