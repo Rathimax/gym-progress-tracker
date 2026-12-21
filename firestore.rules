@@ -11,6 +11,19 @@ service cloud.firestore {
       return isAuthenticated() && request.auth.uid == userId;
     }
 
+    // Validate friend request payload matches client write shape
+    function isValidFriendRequest(data, senderId) {
+      return data.keys().hasOnly(['fromUid', 'displayName', 'timestamp'])
+        && data.keys().hasAll(['fromUid', 'displayName', 'timestamp'])
+        && data.fromUid is string
+        && data.fromUid == senderId
+        && data.displayName is string
+        && data.displayName.size() > 0
+        && data.displayName.size() <= 200
+        && data.timestamp is number
+        && data.timestamp > 0;
+    }
+
     // -------------------------------------------------------------
     // USERS COLLECTION & SUBCOLLECTIONS
     // -------------------------------------------------------------
@@ -42,14 +55,18 @@ service cloud.firestore {
 
       // Friend requests subcollection (Append-only inbox)
       match /friendRequests/{senderId} {
-        // Anyone authenticated can create a request to this user IF senderId matches request.auth.uid
-        allow create: if isAuthenticated() 
-          && request.auth.uid == senderId 
-          && request.resource.data.fromUid == senderId;
-        
-        // Only the inbox owner can read or delete requests
-        allow read, delete: if isOwner(userId);
-        
+        // Anyone authenticated can send a request to another user IF senderId matches request.auth.uid
+        allow create: if isAuthenticated()
+          && request.auth.uid == senderId
+          && userId != senderId
+          && isValidFriendRequest(request.resource.data, senderId);
+
+        // Inbox owner and the sender can get a specific request doc (supports sender duplicate-check on non-existent docs)
+        allow get: if isOwner(userId) || (isAuthenticated() && request.auth.uid == senderId);
+
+        // Only the inbox owner can list or delete requests
+        allow list, delete: if isOwner(userId);
+
         // No edits to sent requests
         allow update: if false;
       }

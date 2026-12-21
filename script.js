@@ -8291,10 +8291,16 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             // Check if I already sent them a request
-            const existingReqSnap = await getDoc(doc(db, "users", targetFriendUid, "friendRequests", myUid));
-            if (existingReqSnap.exists()) {
-                showNotification('Friend request already sent!', 'info');
-                return;
+            try {
+                const existingReqSnap = await getDoc(doc(db, "users", targetFriendUid, "friendRequests", myUid));
+                if (existingReqSnap.exists()) {
+                    showNotification('Friend request already sent!', 'info');
+                    return;
+                }
+            } catch (checkErr) {
+                // If deployed rules don't allow sender read yet, proceed to create (rules still prevent overwrites)
+                if (checkErr.code !== 'permission-denied') throw checkErr;
+                console.warn("[friends] Could not pre-check outgoing friend request (check deployed Firestore rules):", checkErr);
             }
             
             // Check if they already sent me a request

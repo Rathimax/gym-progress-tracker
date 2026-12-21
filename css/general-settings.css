@@ -110,25 +110,27 @@
 
 .pd-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1.35rem 1.25rem;
 }
 
 .pd-measurements-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1.35rem 1.25rem;
   transition: all 0.3s ease;
 }
 
 .pd-measurements-grid.has-female {
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .pd-field {
   display: flex;
   flex-direction: column;
   gap: 0.55rem;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .pd-field.hidden {
@@ -208,10 +210,14 @@ select.pd-input option {
 .pd-field .custom-select-wrapper {
   position: relative;
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .pd-field .custom-select-trigger {
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
   height: 46px;
   padding: 0.8rem 1rem;
   border-radius: 12px;
@@ -223,20 +229,22 @@ select.pd-input option {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  overflow: hidden;
   cursor: pointer;
   box-sizing: border-box;
   transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
 }
 
 .pd-field .custom-select-trigger .trigger-text {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+  display: block !important;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   min-width: 0;
-  flex: 1;
+  max-width: 100%;
+  flex: 1 1 0%;
+  line-height: 1.3;
+  text-align: left;
 }
 
 .pd-field .custom-select-trigger:hover {
@@ -265,6 +273,8 @@ select.pd-input option {
   transform: none !important;
   font-size: 1rem;
   margin-right: 8px;
+  vertical-align: -2px;
+  display: inline-block;
 }
 
 .pd-field .custom-options {
@@ -272,6 +282,9 @@ select.pd-input option {
   top: calc(100% + 6px);
   left: 0;
   right: 0;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
   background: var(--card-bg, #182234);
   border: 1px solid var(--card-border);
   border-radius: 12px;
@@ -297,6 +310,14 @@ select.pd-input option {
   display: flex;
   align-items: center;
   gap: 8px;
+  white-space: normal;
+  line-height: 1.35;
+  overflow-wrap: break-word;
+}
+
+.pd-field .custom-option i {
+  flex-shrink: 0;
+  margin-right: 0 !important;
 }
 
 .pd-field .custom-option:hover {
@@ -464,12 +485,12 @@ body:not(.dark-mode) #btn-save-personal-data:not(:disabled):hover {
 
 @media (max-width: 640px) {
   .pd-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.9rem;
   }
   .pd-measurements-grid,
   .pd-measurements-grid.has-female {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.9rem;
   }
   .pd-measurements-section {

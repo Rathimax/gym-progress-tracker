@@ -280,7 +280,7 @@ header {
 
 @media (max-width: 850px) {
   .view-section.active-view {
-    grid-template-columns: 1fr !important;
+    grid-template-columns: minmax(0, 1fr) !important;
     gap: 1.25rem !important;
     width: 100% !important;
     max-width: 100% !important;
