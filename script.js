@@ -9189,8 +9189,10 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         friendsProfiles.forEach(f => {
             if (f.prs && f.prs[exercise]) {
+                const { primaryName, subLabel } = getFriendDisplayInfo(f.uid, f.displayName);
                 competitors.push({ 
-                    name: f.displayName || 'Friend', 
+                    name: primaryName,
+                    subLabel: subLabel,
                     weight: f.prs[exercise], 
                     isMe: false,
                     avatar: f.avatar || null,
@@ -9215,55 +9217,64 @@ document.addEventListener('DOMContentLoaded', () => {
         if (groups.length > 1) top3[1] = groups[1].members; // 2nd
         if (groups.length > 2) top3[2] = groups[2].members; // 3rd
         
-        const renderAvatarBubble = (avatar, avatarType, name, isMeClass) => {
-            if (avatar) {
-                if (avatarType === 'emoji') {
-                    return `<div class="podium-avatar ${isMeClass}">${avatar}</div>`;
-                } else {
-                    return `<div class="podium-avatar ${isMeClass}" style="background-image: url('${avatar}'); background-size: cover; background-position: center; color: transparent;">${getInitials(name)}</div>`;
-                }
+        const renderPodiumPortrait = (avatar, avatarType, name, isMeClass) => {
+            const safeInitials = escapeHtml(getInitials(name));
+            const isSafeImageUrl = typeof avatar === 'string' && (
+                avatar.startsWith('data:image/') ||
+                avatar.startsWith('https://') ||
+                avatar.startsWith('http://')
+            );
+            if (avatar && avatarType === 'emoji') {
+                return `<div class="podium-avatar-inner is-emoji ${isMeClass}">${escapeHtml(avatar)}</div>`;
             }
-            return `<div class="podium-avatar ${isMeClass}">${getInitials(name)}</div>`;
+            if (avatar && isSafeImageUrl) {
+                return `<div class="podium-avatar-inner ${isMeClass}"><img src="${escapeHtml(avatar)}" alt="${safeInitials}" data-initials="${safeInitials}" onerror="this.parentElement.textContent=this.dataset.initials;"></div>`;
+            }
+            return `<div class="podium-avatar-inner ${isMeClass}">${safeInitials}</div>`;
         };
 
-        const generateAvatarHTML = (members) => {
-            if (!members || members.length === 0) return '';
+        const generateAvatarHTML = (members, rankNum) => {
+            if (!members || members.length === 0) {
+                return `<div class="podium-avatar-wrap"><div class="podium-ring is-empty"><div class="podium-avatar-inner is-empty">-</div></div></div>`;
+            }
+            const crownSvg = rankNum === '1'
+                ? `<svg class="podium-crown" viewBox="0 0 64 40" aria-hidden="true"><defs><linearGradient id="podium-crown-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6c8"/><stop offset=".5" stop-color="#f1c232"/><stop offset="1" stop-color="#9a6f08"/></linearGradient></defs><path d="M4 34 L8 10 L22 22 L32 4 L42 22 L56 10 L60 34 Z" fill="url(#podium-crown-grad)" stroke="#6b4a05" stroke-width="2" stroke-linejoin="round"/><rect x="4" y="32" width="56" height="6" rx="2" fill="#d4a017" stroke="#6b4a05" stroke-width="2"/><circle cx="32" cy="35" r="2.2" fill="#e0245e"/><circle cx="16" cy="35" r="1.6" fill="#2a9df4"/><circle cx="48" cy="35" r="1.6" fill="#2a9df4"/></svg>`
+                : '';
+
             if (members.length === 1) {
                 const isMeClass = members[0].isMe ? 'is-me' : '';
-                return renderAvatarBubble(members[0].avatar, members[0].avatarType, members[0].name, isMeClass);
-            } else {
-                const hasMe = members.some(m => m.isMe);
-                const isMeClass = hasMe ? 'is-me' : '';
-                return `<div class="podium-avatar ${isMeClass}" style="font-size: 0.8rem;">+${members.length}</div>`;
+                return `<div class="podium-avatar-wrap">${crownSvg}<div class="podium-ring">${renderPodiumPortrait(members[0].avatar, members[0].avatarType, members[0].name, isMeClass)}</div></div>`;
             }
+            const hasMe = members.some(m => m.isMe);
+            const isMeClass = hasMe ? 'is-me' : '';
+            return `<div class="podium-avatar-wrap">${crownSvg}<div class="podium-ring"><div class="podium-avatar-inner is-tied ${isMeClass}">+${members.length}</div></div></div>`;
         };
 
-
-        const generatePillarHTML = (members, rankClass, rankNum, wrapperStyle = '') => {
+        const generatePillarHTML = (members, rankClass, rankNum) => {
             const hasMembers = members && members.length > 0;
-            const avatarHTML = hasMembers 
-                ? generateAvatarHTML(members)
-                : `<div class="podium-avatar empty">-</div>`;
-            
-            let badgeHTML = '';
+            const stepClass = `s${rankNum}`;
+            const placeLabel = rankNum === '1' ? 'FIRST PLACE' : rankNum === '2' ? 'SECOND PLACE' : 'THIRD PLACE';
+            const avatarHTML = generateAvatarHTML(members, rankNum);
+
+            let plaqueHTML = `<div class="podium-plaque is-empty"><b>Open</b><i>—</i></div>`;
             if (hasMembers) {
-                if (rankNum === '1') {
-                    badgeHTML = `<div class="podium-ribbon rank-1"><i class="ri-award-fill"></i><span class="ribbon-text">1st</span></div>`;
-                } else if (rankNum === '2') {
-                    badgeHTML = `<div class="podium-ribbon rank-2"><i class="ri-award-fill"></i><span class="ribbon-text">2nd</span></div>`;
-                } else if (rankNum === '3') {
-                    badgeHTML = `<div class="podium-ribbon rank-3"><i class="ri-award-fill"></i><span class="ribbon-text">3rd</span></div>`;
+                if (members.length === 1) {
+                    plaqueHTML = `<div class="podium-plaque"><b>${escapeHtml(members[0].name)}</b><i>${members[0].weight} kg</i></div>`;
+                } else {
+                    plaqueHTML = `<div class="podium-plaque"><b>${members.length} Tied</b><i>${members[0].weight} kg</i></div>`;
                 }
-            } else {
-                badgeHTML = `<div class="podium-ribbon empty"><span class="ribbon-text">${rankNum}</span></div>`;
             }
 
             return `
-                <div class="podium-pillar-wrapper" style="${wrapperStyle}">
-                    ${avatarHTML}
-                    <div class="podium-pillar ${rankClass} ${hasMembers ? '' : 'empty'}">
-                        ${badgeHTML}
+                <div class="podium-step ${stepClass} ${rankClass} ${hasMembers ? '' : 'is-empty'}" role="listitem">
+                    <div class="podium-face podium-side"></div>
+                    <div class="podium-face podium-top"></div>
+                    <div class="podium-face podium-front">
+                        <span class="podium-lab">${placeLabel}</span>
+                        <span class="podium-num">${rankNum}</span>
+                        ${plaqueHTML}
                     </div>
+                    ${avatarHTML}
                 </div>
             `;
         };
@@ -9285,9 +9296,10 @@ document.addEventListener('DOMContentLoaded', () => {
             ${myRankSubtitle}
             <div class="podium-graphic">
                 ${generatePillarHTML(top3[1], 'rank-2', '2')}
-                ${generatePillarHTML(top3[0], 'rank-1', '1', 'z-index: 5;')}
+                ${generatePillarHTML(top3[0], 'rank-1', '1')}
                 ${generatePillarHTML(top3[2], 'rank-3', '3')}
             </div>
+            <p class="podium-friendly-note"><i class="ri-heart-pulse-line"></i> Take it as a healthy, friendly battle — push each other to new PRs!</p>
             </div>
         `;
 
@@ -9308,11 +9320,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 } else {
                     avatarHTML = `<div class="podium-scorer-avatar" style="background: ${m.isMe ? 'var(--primary-color)' : 'var(--card-border)'};">${getInitials(m.name)}</div>`;
                 }
+                const subHtml = m.subLabel ? ` <span style="font-size: 0.78em; font-weight: 500; color: var(--text-light);">(${escapeHtml(m.subLabel)})</span>` : '';
                 listHTML += `
                     <div class="podium-scorer-item" style="${isMeStyle}">
                         ${avatarHTML}
                         <div class="podium-scorer-info">
-                            <div class="podium-scorer-name">${m.name}</div>
+                            <div class="podium-scorer-name">${escapeHtml(m.name)}${subHtml}</div>
                             <div class="podium-scorer-weight">${m.weight} kg</div>
                         </div>
                         <div class="podium-scorer-rank">${currentRank}</div>
