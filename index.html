@@ -486,6 +486,7 @@
       </li>
       <li class="nav-item" data-target="view-social"><span class="icon"><i class="ri-group-line"></i></span>
         <span class="label">Social</span>
+        <span class="social-requests-badge hidden" aria-hidden="true">0</span>
       </li>
       <li class="nav-item" data-target="view-tools"><span class="icon"><i class="ri-tools-line"></i></span> <span
           class="label">Tools</span></li>
@@ -1405,6 +1406,10 @@
             <span>No pending requests</span>
           </div>
         </div>
+        <div id="sent-requests-section" class="sent-requests-section hidden">
+          <div class="sent-requests-title">Sent Requests</div>
+          <div id="sent-requests-list" class="social-list-container"></div>
+        </div>
       </div>
 
       <!-- Current Friends -->
@@ -1433,13 +1438,19 @@
 
         <div class="friend-code-display-wrap">
           <div id="my-friend-code" class="friend-code-box">------</div>
-          <button id="btn-copy-code" class="btn-primary copy-code-btn" title="Copy Friend Code">
+          <button id="btn-copy-code" class="btn-primary copy-code-btn" title="Copy Friend Code" aria-label="Copy Friend Code">
             <i class="ri-file-copy-line"></i>
+          </button>
+          <button id="btn-share-code" class="friend-code-action-btn" title="Share Invite Link" aria-label="Share Invite Link">
+            <i class="ri-share-forward-line"></i>
+          </button>
+          <button id="btn-regen-code" class="friend-code-action-btn" title="Regenerate Friend Code" aria-label="Regenerate Friend Code">
+            <i class="ri-refresh-line"></i>
           </button>
         </div>
 
         <div class="friend-add-input-group">
-          <input type="text" id="add-friend-input" class="pd-input" placeholder="ENTER FRIEND CODE" maxlength="6">
+          <input type="text" id="add-friend-input" class="pd-input" placeholder="FRIEND CODE" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false">
           <button id="btn-add-friend" class="btn-primary">
             <i class="ri-user-follow-line"></i> Send Request
           </button>
@@ -3258,7 +3269,7 @@
         <span class="label">Awards</span>
       </div>
       <div class="nav-item ripple" data-target="view-social">
-        <span class="icon"><i class="ri-group-line"></i></span>
+        <span class="icon"><i class="ri-group-line"></i><span class="social-requests-badge mobile-badge hidden" aria-hidden="true">0</span></span>
         <span class="label">Social</span>
       </div>
       <div class="nav-item ripple" data-target="view-tools">

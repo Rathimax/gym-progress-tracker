@@ -2,7 +2,39 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Helper functions
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Top-level collections:
+    //   - workouts/{document}: user workout logs (field: userId == auth.uid)
+    //   - bodyweight/{document}: user bodyweight logs (field: userId == auth.uid)
+    //   - userRoutines/{userId}: owner-only workout routines
+    //   - userGamification/{userId}: owner-only gamification state
+    //   - friendCodes/{code}: exact-match 6-char [A-Z0-9] code lookup
+    //       - uid: string (required, == auth.uid, immutable)
+    //       - displayName: string (optional, <= 200 chars)
+    //   - users/{userId}: user profile doc (no list; get by owner, friends,
+    //       or users with pending friendRequests in either direction)
+    //       - friends: list<string> (mutual friend UIDs)
+    //       Subcollections under users/{userId}:
+    //         - private/{docId}: owner-only private/biometric/PII data
+    //         - exerciseTiers/{exerciseId}: owner-only exercise tiers
+    //         - meals/{allPaths=**}: owner-only meal logs (any nesting depth)
+    //         - dietPlans/{docId}: owner-only diet plans
+    //         - macroTargets/{docId}: owner-only macro targets
+    //         - dailyNotes/{date}: owner-only daily notes
+    //         - waterLogs/{date}: owner-only water intake logs
+    //         - recipes/{recipeId}: owner-only custom recipes
+    //         - sentRequests/{targetUid}: owner-only outgoing request tracking
+    //         - friendRequests/{senderId}: append-only incoming request inbox
+    //             - fromUid: string (required, == senderId)
+    //             - displayName: string (required, 1..200 chars)
+    //             - timestamp: number (required, > 0)
+    //
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
     function isAuthenticated() {
       return request.auth != null;
     }
@@ -24,33 +56,131 @@ service cloud.firestore {
         && data.timestamp > 0;
     }
 
+    // Only allow adding caller's own UID to target's friends list if target sent a friend request
+    function isValidFriendAdd(userId) {
+      return exists(/databases/$(database)/documents/users/$(request.auth.uid)/friendRequests/$(userId))
+        && 'friends' in request.resource.data
+        && 'friends' in resource.data
+        && request.resource.data.friends is list
+        && resource.data.friends is list
+        && request.resource.data.friends.size() == resource.data.friends.size() + 1
+        && request.resource.data.friends.hasAll(resource.data.friends)
+        && !(request.auth.uid in resource.data.friends)
+        && request.resource.data.friends.removeAll(resource.data.friends) == [request.auth.uid];
+    }
+
+    // Only allow removing caller's own UID from target's friends list
+    function isValidFriendRemove() {
+      return 'friends' in request.resource.data
+        && 'friends' in resource.data
+        && request.resource.data.friends is list
+        && resource.data.friends is list
+        && request.resource.data.friends.size() == resource.data.friends.size() - 1
+        && request.auth.uid in resource.data.friends
+        && resource.data.friends.removeAll(request.resource.data.friends) == [request.auth.uid];
+    }
+
+    // -------------------------------------------------------------
+    // WORKOUTS COLLECTION
+    // -------------------------------------------------------------
+    match /workouts/{document} {
+      allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid;
+      allow read, update, delete: if isAuthenticated() && resource.data.userId == request.auth.uid;
+    }
+
+    // -------------------------------------------------------------
+    // BODYWEIGHT COLLECTION
+    // -------------------------------------------------------------
+    match /bodyweight/{document} {
+      allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid;
+      allow read, update, delete: if isAuthenticated() && resource.data.userId == request.auth.uid;
+    }
+
+    // -------------------------------------------------------------
+    // USER ROUTINES COLLECTION
+    // -------------------------------------------------------------
+    match /userRoutines/{userId} {
+      allow create, read, update, delete: if isOwner(userId);
+    }
+
+    // -------------------------------------------------------------
+    // USER GAMIFICATION COLLECTION
+    // -------------------------------------------------------------
+    match /userGamification/{userId} {
+      allow create, read, update, delete: if isOwner(userId);
+    }
+
     // -------------------------------------------------------------
     // USERS COLLECTION & SUBCOLLECTIONS
     // -------------------------------------------------------------
     match /users/{userId} {
-      // Authenticated users can view public profiles (displayName, prs, friendCode, avatar)
-      allow read: if isAuthenticated();
+      // No enumeration of users; friend code lookups go through /friendCodes/{code}
+      allow list: if false;
+
+      // Owner can always get (including non-existent docs); other authenticated users can get only if
+      // already friends or if there is a pending friend request in either direction.
+      allow get: if isOwner(userId) || (
+        isAuthenticated() && (
+          (resource != null && 'friends' in resource.data && resource.data.friends is list && request.auth.uid in resource.data.friends) ||
+          exists(/databases/$(database)/documents/users/$(request.auth.uid)/friendRequests/$(userId)) ||
+          exists(/databases/$(database)/documents/users/$(userId)/friendRequests/$(request.auth.uid))
+        )
+      );
 
       // Only the account owner can create or delete their user record
       allow create, delete: if isOwner(userId);
 
       // Updates:
       // 1. Account owner has full write permissions to their profile.
-      // 2. Another authenticated user can ONLY touch 'friends', and can ONLY add or remove THEIR OWN UID.
+      // 2. Another authenticated user can ONLY touch 'friends', and can ONLY:
+      //    - add their own UID when the target user has sent them a friend request, or
+      //    - remove their own UID.
       //    They can NEVER touch PRs, wipe friends, or tamper with another user's profile.
       allow update: if isAuthenticated() && (
         isOwner(userId) || (
           request.resource.data.diff(resource.data).affectedKeys().hasOnly(['friends']) &&
-          (
-            request.resource.data.friends.removeAll(resource.data.friends) == [request.auth.uid] ||
-            resource.data.friends.removeAll(request.resource.data.friends) == [request.auth.uid]
-          )
+          (isValidFriendAdd(userId) || isValidFriendRemove())
         )
       );
 
-      // Private biometric and personal health data (STRICTLY owner only!)
+      // Private biometric and personal health data (STRICTLY owner only)
       match /private/{docId} {
-        allow read, write: if isOwner(userId);
+        allow create, read, update, delete: if isOwner(userId);
+      }
+
+      // Exercise tiers
+      match /exerciseTiers/{exerciseId} {
+        allow create, read, update, delete: if isOwner(userId);
+      }
+
+      // Meals (recursive match covers both /meals/{date} and /meals/{date}/items/{mealId})
+      match /meals/{allPaths=**} {
+        allow create, read, update, delete: if isOwner(userId);
+      }
+
+      // Diet plans
+      match /dietPlans/{docId} {
+        allow create, read, update, delete: if isOwner(userId);
+      }
+
+      // Macro targets
+      match /macroTargets/{docId} {
+        allow create, read, update, delete: if isOwner(userId);
+      }
+
+      // Daily notes
+      match /dailyNotes/{date} {
+        allow create, read, update, delete: if isOwner(userId);
+      }
+
+      // Water logs
+      match /waterLogs/{date} {
+        allow create, read, update, delete: if isOwner(userId);
+      }
+
+      // Recipes
+      match /recipes/{recipeId} {
+        allow create, read, update, delete: if isOwner(userId);
       }
 
       // Friend requests subcollection (Append-only inbox)
@@ -64,51 +194,49 @@ service cloud.firestore {
         // Inbox owner and the sender can get a specific request doc (supports sender duplicate-check on non-existent docs)
         allow get: if isOwner(userId) || (isAuthenticated() && request.auth.uid == senderId);
 
-        // Only the inbox owner can list or delete requests
-        allow list, delete: if isOwner(userId);
+        // Only the inbox owner can list requests
+        allow list: if isOwner(userId);
+
+        // Inbox owner can remove requests; sender can cancel their own pending outgoing request
+        allow delete: if isOwner(userId) || (isAuthenticated() && request.auth.uid == senderId);
 
         // No edits to sent requests
         allow update: if false;
       }
 
-      // User subcollections (Diet, Meals, Recipes, Water, Exercise Tiers)
-      match /dietPlans/{planId} {
-        allow read, write: if isOwner(userId);
-      }
-
-      match /meals/{date}/items/{mealId} {
-        allow read, write: if isOwner(userId);
-      }
-
-      match /waterLogs/{date} {
-        allow read, write: if isOwner(userId);
-      }
-
-      match /recipes/{recipeId} {
-        allow read, write: if isOwner(userId);
-      }
-
-      match /exerciseTiers/{tierId} {
+      // Outgoing sent friend requests (strictly owner only)
+      match /sentRequests/{targetUid} {
         allow read, write: if isOwner(userId);
       }
     }
 
     // -------------------------------------------------------------
-    // WORKOUTS COLLECTION
+    // FRIEND CODES LOOKUP COLLECTION
     // -------------------------------------------------------------
-    match /workouts/{workoutId} {
-      allow read: if isAuthenticated() && resource.data.userId == request.auth.uid;
-      allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid;
-      allow update, delete: if isAuthenticated() && resource.data.userId == request.auth.uid;
+    match /friendCodes/{code} {
+      // Authenticated users can look up a single known friend code, but cannot enumerate all codes
+      allow get: if isAuthenticated();
+      allow list: if false;
+
+      // Owner can claim an unused 6-char uppercase alphanumeric code mapped to their own UID
+      allow create: if isAuthenticated()
+        && code.matches('^[A-Z0-9]{6}$')
+        && request.resource.data.keys().hasOnly(['uid', 'displayName'])
+        && request.resource.data.keys().hasAll(['uid'])
+        && request.resource.data.uid is string
+        && request.resource.data.uid == request.auth.uid
+        && (!('displayName' in request.resource.data) || (request.resource.data.displayName is string && request.resource.data.displayName.size() <= 200));
+
+      // Only the owner can delete their friend code; updates are disallowed
+      allow delete: if isAuthenticated() && resource.data.uid == request.auth.uid;
+      allow update: if false;
     }
 
     // -------------------------------------------------------------
-    // BODYWEIGHT COLLECTION
+    // DEFAULT DENY
     // -------------------------------------------------------------
-    match /bodyweight/{bwId} {
-      allow read: if isAuthenticated() && resource.data.userId == request.auth.uid;
-      allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid;
-      allow update, delete: if isAuthenticated() && resource.data.userId == request.auth.uid;
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }

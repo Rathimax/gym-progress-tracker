@@ -3,7 +3,7 @@
 // ==========================================
 import { initializeApp } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-app.js";
 import { getAuth, signInWithPopup, GoogleAuthProvider, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-auth.js";
-import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, query, orderBy, where, setDoc, getDoc, onSnapshot, enableIndexedDbPersistence, writeBatch, deleteField } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore.js";
+import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, query, orderBy, where, setDoc, getDoc, onSnapshot, enableIndexedDbPersistence, writeBatch, deleteField, arrayUnion, arrayRemove } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore.js";
 import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-storage.js";
 import { initRoutines } from "./routines.js?v=103";
 import { initGamification } from "./gamification.js";
@@ -2982,7 +2982,7 @@ document.addEventListener('DOMContentLoaded', () => {
                                 userPreferences.latestDietPlanId = null;
                                 userPreferences.lastPlanGenerationTime = null;
                                 try {
-                                    await setDoc(doc(db, "users", user.uid), { preferences: userPreferences }, { merge: true });
+                                    await setDoc(doc(db, "users", user.uid, "private", "data"), { preferences: userPreferences }, { merge: true });
                                 } catch (prefErr) {
                                     console.error("Failed to sync preferences after deleting plan:", prefErr);
                                 }
@@ -3229,7 +3229,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                         userPreferences.lastPlanGenerationTime = Date.now();
                         userPreferences.latestDietPlanId = docRef.id;
-                        await setDoc(doc(db, "users", user.uid), { preferences: userPreferences }, { merge: true });
+                        await setDoc(doc(db, "users", user.uid, "private", "data"), { preferences: userPreferences }, { merge: true });
 
                         newPlanObj.id = docRef.id;
                         renderActiveDietPlan(newPlanObj);
@@ -7830,8 +7830,95 @@ document.addEventListener('DOMContentLoaded', () => {
     // SOCIAL / LEADERBOARD LOGIC
     // ==========================================
 
+    const FRIEND_CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
     const generateFriendCode = () => {
-        return Math.random().toString(36).substring(2, 8).toUpperCase();
+        const bytes = new Uint8Array(6);
+        if (window.crypto && typeof window.crypto.getRandomValues === 'function') {
+            window.crypto.getRandomValues(bytes);
+        } else {
+            for (let i = 0; i < 6; i++) bytes[i] = Math.floor(Math.random() * 256);
+        }
+        let code = '';
+        for (let i = 0; i < 6; i++) {
+            code += FRIEND_CODE_ALPHABET[bytes[i] % FRIEND_CODE_ALPHABET.length];
+        }
+        return code;
+    };
+
+    let cachedFriendRequests = null;
+    let cachedSentRequests = null;
+    let inviteLinkHandled = false;
+
+    const renderSocialAvatarHtml = (displayName, avatar, avatarType, baseClass = 'social-user-avatar') => {
+        const initial = (displayName || 'Athlete').trim().charAt(0).toUpperCase() || 'A';
+        const safeInitial = escapeHtml(initial);
+        const isSafeImageUrl = typeof avatar === 'string' && (
+            avatar.startsWith('data:image/') ||
+            avatar.startsWith('https://') ||
+            avatar.startsWith('http://')
+        );
+        if (avatarType === 'image' && isSafeImageUrl) {
+            return `<div class="${baseClass}"><img src="${escapeHtml(avatar)}" alt="${safeInitial}" data-initial="${safeInitial}" onerror="this.parentElement.textContent=this.dataset.initial;"></div>`;
+        }
+        if (avatarType === 'emoji' && typeof avatar === 'string' && avatar.trim()) {
+            return `<div class="${baseClass} is-emoji">${escapeHtml(avatar.trim())}</div>`;
+        }
+        return `<div class="${baseClass}">${safeInitial}</div>`;
+    };
+
+    const updateSocialRequestsBadge = (count) => {
+        const badges = document.querySelectorAll('.social-requests-badge');
+        const safeCount = Math.max(0, Number(count) || 0);
+        const label = safeCount > 9 ? '9+' : String(safeCount);
+        badges.forEach(badge => {
+            badge.textContent = label;
+            badge.classList.toggle('hidden', safeCount === 0);
+        });
+    };
+
+    const getLeaderboardExerciseIconHtml = (displayExercise) => {
+        let iconColor = 'var(--primary-color)';
+        let iconPaths = '';
+        let isFill = false;
+
+        if (displayExercise.includes('Bicep')) {
+            iconColor = '#ff9f43';
+            iconPaths = `<path d="M12.409 13.017A5 5 0 0 1 22 15c0 3.866-4 7-9 7-4.077 0-8.153-.82-10.371-2.462-.426-.316-.631-.832-.62-1.362C2.118 12.723 2.627 2 10 2a3 3 0 0 1 3 3 2 2 0 0 1-2 2c-1.105 0-1.64-.444-2-1" /><path d="M15 14a5 5 0 0 0-7.584 2" /><path d="M9.964 6.825C8.019 7.977 9.5 13 8 15" />`;
+        } else if (displayExercise.includes('Bench') || displayExercise.includes('Chest')) {
+            return `<img src="assets/images/chest-logo.png" class="leaderboard-icon img-chest" alt="Chest Logo">`;
+        } else if (displayExercise.includes('Squat') || displayExercise.includes('Legs')) {
+            return `<img src="assets/images/legs-logo.png" class="leaderboard-icon img-legs" alt="Legs Logo">`;
+        } else if (displayExercise.includes('Deadlift')) {
+            iconColor = '#ff6b6b';
+            iconPaths = `<path d="M17.596 12.768a2 2 0 1 0 2.829-2.829l-1.768-1.767a2 2 0 0 0 2.828-2.829l-2.828-2.828a2 2 0 0 0-2.829 2.828l-1.767-1.768a2 2 0 1 0-2.829 2.829z" /><path d="m2.5 21.5 1.4-1.4" /><path d="m20.1 3.9 1.4-1.4" /><path d="M5.343 21.485a2 2 0 1 0 2.829-2.828l1.767 1.768a2 2 0 1 0 2.829-2.829l-6.364-6.364a2 2 0 1 0-2.829 2.829l1.768 1.767a2 2 0 0 0-2.828 2.829z" /><path d="m9.6 14.4 4.8-4.8" />`;
+        } else if (displayExercise.includes('Lat Pulldown') || displayExercise.includes('Back')) {
+            return `<img src="assets/images/back-logo.png" class="leaderboard-icon img-back" alt="Back Logo">`;
+        } else {
+            isFill = true;
+            iconPaths = `<path d="M12 23a7.5 7.5 0 0 0 7.5-7.5c0-3.3-1.6-5.8-3.6-7.8-1-.9-1.8-1.8-1.8-3 0-1.6 1.4-2.8 2.5-3.8A10.8 10.8 0 0 0 12 1a10.8 10.8 0 0 0-4.6 2.9c1 .8 2.4 2 2.4 3.6 0 1.2-.8 2.1-1.8 3-2 2-3.6 4.5-3.6 7.8A7.5 7.5 0 0 0 12 23Z"/>`;
+        }
+
+        return `<svg xmlns="http://www.w3.org/2000/svg" class="leaderboard-icon" viewBox="0 0 24 24" fill="${isFill ? 'currentColor' : 'none'}" stroke="${isFill ? 'none' : 'currentColor'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: ${iconColor}; filter: drop-shadow(0 0 5px ${iconColor}40);">${iconPaths}</svg>`;
+    };
+
+    const applyInviteLinkFromUrl = () => {
+        if (inviteLinkHandled) return;
+        const params = new URLSearchParams(window.location.search);
+        const rawCode = params.get('addFriend');
+        if (!rawCode) return;
+        inviteLinkHandled = true;
+        const cleaned = rawCode.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+        const codeInput = document.getElementById('add-friend-input');
+        if (cleaned.length === 6 && codeInput) {
+            codeInput.value = cleaned;
+            const socialNav = document.querySelector('.nav-item[data-target="view-social"]');
+            if (socialNav) socialNav.click();
+            showNotification('Friend code pre-filled — tap Send Request!', 'info');
+        }
+        params.delete('addFriend');
+        const nextQuery = params.toString();
+        const nextUrl = `${window.location.pathname}${nextQuery ? `?${nextQuery}` : ''}${window.location.hash}`;
+        window.history.replaceState({}, document.title, nextUrl);
     };
 
     window.initUserProfile = async (user) => {
@@ -7847,7 +7934,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 currentUserProfile.uid = user.uid;
                 needsUpdate = true;
             }
-            if (!currentUserProfile.friendCode) {
+            if (!currentUserProfile.friendCode || !/^[A-Z0-9]{6}$/.test(currentUserProfile.friendCode)) {
                 currentUserProfile.friendCode = generateFriendCode();
                 needsUpdate = true;
             }
@@ -7884,8 +7971,36 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             }
 
+            // Backward compatibility migration:
+            // Move legacy preferences from public root document to private subcollection users/{uid}/private/data
+            if (currentUserProfile.preferences) {
+                try {
+                    await setDoc(privateDataRef, { preferences: currentUserProfile.preferences }, { merge: true });
+                    await setDoc(userRef, { preferences: deleteField() }, { merge: true });
+                    delete currentUserProfile.preferences;
+                } catch (migErr) {
+                    console.warn("[profile] Legacy preferences migration warning:", migErr);
+                }
+            }
+
             if (needsUpdate) {
                 await setDoc(userRef, currentUserProfile, { merge: true });
+            }
+
+            // Ensure /friendCodes/{code} lookup doc exists for this user (enables code lookup without listing /users)
+            if (currentUserProfile.friendCode && /^[A-Z0-9]{6}$/.test(currentUserProfile.friendCode)) {
+                try {
+                    const codeRef = doc(db, "friendCodes", currentUserProfile.friendCode);
+                    const codeSnap = await getDoc(codeRef);
+                    if (!codeSnap.exists()) {
+                        await setDoc(codeRef, {
+                            uid: user.uid,
+                            displayName: (currentUserProfile.displayName || 'Athlete').slice(0, 200)
+                        });
+                    }
+                } catch (codeErr) {
+                    console.warn("[friends] Could not register friendCode lookup:", codeErr);
+                }
             }
 
             // Sync Firestore avatar to local preferences
@@ -7896,24 +8011,53 @@ document.addEventListener('DOMContentLoaded', () => {
                 savePreferences();
             }
 
-            // Load personalData from private subcollection (users/{uid}/private/data)
+            // Load personalData & private preferences from private subcollection (users/{uid}/private/data)
             try {
                 const privateSnap = await getDoc(privateDataRef);
-                if (privateSnap.exists() && privateSnap.data().personalData) {
-                    userPreferences.personalData = privateSnap.data().personalData;
-                    currentUserProfile.personalData = privateSnap.data().personalData;
-                    localStorage.setItem('personalData', JSON.stringify(userPreferences.personalData));
-                    if (typeof populatePersonalDataUI === 'function') populatePersonalDataUI();
-                    if (typeof syncPersonalDataToTools === 'function') syncPersonalDataToTools();
+                if (privateSnap.exists()) {
+                    const privData = privateSnap.data();
+                    if (privData.personalData) {
+                        userPreferences.personalData = privData.personalData;
+                        currentUserProfile.personalData = privData.personalData;
+                        localStorage.setItem('personalData', JSON.stringify(userPreferences.personalData));
+                        if (typeof populatePersonalDataUI === 'function') populatePersonalDataUI();
+                        if (typeof syncPersonalDataToTools === 'function') syncPersonalDataToTools();
+                    }
+                    if (privData.preferences) {
+                        if (privData.preferences.lastPlanGenerationTime !== undefined) {
+                            userPreferences.lastPlanGenerationTime = privData.preferences.lastPlanGenerationTime;
+                        }
+                        if (privData.preferences.latestDietPlanId !== undefined) {
+                            userPreferences.latestDietPlanId = privData.preferences.latestDietPlanId;
+                        }
+                    }
                 }
             } catch (privErr) {
                 console.warn("[profile] Could not read private personalData:", privErr);
             }
         } else {
-            const friendCode = generateFriendCode();
+            let friendCode = generateFriendCode();
             let dName = user.displayName;
             if (!dName || dName === 'undefined') dName = user.email;
             if (!dName || dName === 'undefined') dName = 'Gym Bro';
+
+            // Reserve a unique /friendCodes/{code} doc (up to 5 tries)
+            for (let attempt = 0; attempt < 5; attempt++) {
+                try {
+                    const codeRef = doc(db, "friendCodes", friendCode);
+                    const codeSnap = await getDoc(codeRef);
+                    if (!codeSnap.exists()) {
+                        await setDoc(codeRef, {
+                            uid: user.uid,
+                            displayName: dName.slice(0, 200)
+                        });
+                        break;
+                    }
+                } catch (codeErr) {
+                    console.warn("[friends] Friend code reservation retry:", codeErr);
+                }
+                friendCode = generateFriendCode();
+            }
             
             // Public profile document (strictly public fields only)
             currentUserProfile = {
@@ -7951,8 +8095,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     }
 
                     await loadFriendsProfiles();
-                    await renderFriendRequests();
-                    await renderCurrentFriends();
+                    renderCurrentFriends();
+                    renderSentRequests(cachedSentRequests);
                     if (typeof populateLeaderboardExercises === 'function') populateLeaderboardExercises();
                     if (typeof renderLeaderboard === 'function') renderLeaderboard();
                 }
@@ -7960,8 +8104,9 @@ document.addEventListener('DOMContentLoaded', () => {
         } else {
             // Only manually fetch and render if snapshot listener was already attached
             await loadFriendsProfiles();
-            await renderFriendRequests();
-            await renderCurrentFriends();
+            await renderFriendRequests(cachedFriendRequests);
+            renderCurrentFriends();
+            renderSentRequests(cachedSentRequests);
             if (typeof populateLeaderboardExercises === 'function') populateLeaderboardExercises();
             if (typeof renderLeaderboard === 'function') renderLeaderboard();
         }
@@ -7979,12 +8124,39 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         }
 
-        // Real-time listener for incoming friendRequests subcollection
+        // Real-time listener for incoming friendRequests subcollection (reuses snapshot directly — no extra getDocs)
         if (!window._friendRequestsListener) {
-            window._friendRequestsListener = onSnapshot(collection(db, "users", user.uid, "friendRequests"), () => {
-                renderFriendRequests();
+            window._friendRequestsListener = onSnapshot(collection(db, "users", user.uid, "friendRequests"), (snap) => {
+                const seenReqs = new Set();
+                const requestDocs = [];
+                snap.forEach(d => {
+                    if (!seenReqs.has(d.id)) {
+                        seenReqs.add(d.id);
+                        requestDocs.push({ reqUid: d.id, ...d.data() });
+                    }
+                });
+                cachedFriendRequests = requestDocs;
+                renderFriendRequests(cachedFriendRequests);
+            }, (err) => {
+                console.warn("[friends] Error listening to friendRequests subcollection:", err);
             });
         }
+
+        // Real-time listener for outgoing sentRequests subcollection
+        if (!window._sentRequestsListener) {
+            window._sentRequestsListener = onSnapshot(collection(db, "users", user.uid, "sentRequests"), (snap) => {
+                const sentDocs = [];
+                snap.forEach(d => {
+                    sentDocs.push({ toUid: d.id, ...d.data() });
+                });
+                cachedSentRequests = sentDocs;
+                renderSentRequests(cachedSentRequests);
+            }, (err) => {
+                console.warn("[friends] Error listening to sentRequests subcollection:", err);
+            });
+        }
+
+        applyInviteLinkFromUrl();
     };
 
     const loadFriendsProfiles = async () => {
@@ -8007,7 +8179,7 @@ document.addEventListener('DOMContentLoaded', () => {
             for (const s of snaps) {
                 if (s && s.exists() && !seenUids.has(s.id)) {
                     seenUids.add(s.id);
-                    friendsProfiles.push(s.data());
+                    friendsProfiles.push({ ...s.data(), uid: s.id });
                 }
             }
         } catch (e) {
@@ -8017,29 +8189,35 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     let friendRequestsRenderToken = 0;
-    const renderFriendRequests = async () => {
+    const renderFriendRequests = async (providedDocs = null) => {
         const container = document.getElementById('friend-requests-container');
         const listElem = document.getElementById('friend-requests-list');
         if (!container || !listElem || !currentUserProfile) return;
 
         const thisReqToken = ++friendRequestsRenderToken;
 
-        let requestDocs = [];
-        try {
-            const reqSnap = await getDocs(collection(db, "users", currentUserProfile.uid, "friendRequests"));
-            const seenReqs = new Set();
-            reqSnap.forEach(d => {
-                if (!seenReqs.has(d.id)) {
-                    seenReqs.add(d.id);
-                    requestDocs.push({ reqUid: d.id, ...d.data() });
-                }
-            });
-        } catch (e) {
-            console.warn("[friends] Error reading friendRequests subcollection:", e);
+        let requestDocs = Array.isArray(providedDocs) ? providedDocs : cachedFriendRequests;
+        if (!Array.isArray(requestDocs)) {
+            requestDocs = [];
+            try {
+                const reqSnap = await getDocs(collection(db, "users", currentUserProfile.uid, "friendRequests"));
+                const seenReqs = new Set();
+                reqSnap.forEach(d => {
+                    if (!seenReqs.has(d.id)) {
+                        seenReqs.add(d.id);
+                        requestDocs.push({ reqUid: d.id, ...d.data() });
+                    }
+                });
+                cachedFriendRequests = requestDocs;
+            } catch (e) {
+                console.warn("[friends] Error reading friendRequests subcollection:", e);
+            }
         }
 
         // Discard if another render was triggered while fetching
         if (thisReqToken !== friendRequestsRenderToken) return;
+
+        updateSocialRequestsBadge(requestDocs.length);
 
         if (requestDocs.length === 0) {
             listElem.innerHTML = `
@@ -8078,16 +8256,83 @@ document.addEventListener('DOMContentLoaded', () => {
         listElem.appendChild(fragment);
     };
 
-    let isManagingFriends = false;
-    let currentFriendsRenderToken = 0;
+    const renderSentRequests = (providedDocs = null) => {
+        const section = document.getElementById('sent-requests-section');
+        const listElem = document.getElementById('sent-requests-list');
+        if (!section || !listElem || !currentUserProfile) return;
 
-    const renderCurrentFriends = async () => {
+        const allSent = Array.isArray(providedDocs) ? providedDocs : (Array.isArray(cachedSentRequests) ? cachedSentRequests : []);
+        const friendSet = new Set(currentUserProfile.friends || []);
+        const pendingSent = [];
+
+        for (const req of allSent) {
+            const toUid = req.toUid;
+            if (!toUid) continue;
+            if (friendSet.has(toUid)) {
+                // Self-heal stale sentRequests doc once accepted
+                deleteDoc(doc(db, "users", currentUserProfile.uid, "sentRequests", toUid)).catch(() => {});
+                continue;
+            }
+            pendingSent.push(req);
+        }
+
+        if (pendingSent.length === 0) {
+            section.classList.add('hidden');
+            listElem.innerHTML = '';
+            return;
+        }
+
+        section.classList.remove('hidden');
+        const fragment = document.createDocumentFragment();
+        for (const req of pendingSent) {
+            const displayName = req.displayName || 'Athlete';
+            const safeName = escapeHtml(displayName);
+            const item = document.createElement('div');
+            item.className = 'social-user-item';
+            item.innerHTML = `
+                <div class="social-user-info">
+                    ${renderSocialAvatarHtml(displayName, null, null)}
+                    <div class="social-user-name">${safeName}</div>
+                </div>
+                <button class="social-btn-cancel" type="button">Cancel</button>
+            `;
+            item.querySelector('.social-btn-cancel').addEventListener('click', () => cancelSentFriendRequest(req.toUid));
+            fragment.appendChild(item);
+        }
+
+        listElem.innerHTML = '';
+        listElem.appendChild(fragment);
+    };
+
+    window.cancelSentFriendRequest = async (targetUid) => {
+        if (!currentUserProfile || !auth.currentUser || !targetUid) return;
+        try {
+            const myUid = currentUserProfile.uid;
+            const batch = writeBatch(db);
+            batch.delete(doc(db, "users", targetUid, "friendRequests", myUid));
+            batch.delete(doc(db, "users", myUid, "sentRequests", targetUid));
+            await batch.commit();
+
+            if (Array.isArray(cachedSentRequests)) {
+                cachedSentRequests = cachedSentRequests.filter(r => r.toUid !== targetUid);
+                renderSentRequests(cachedSentRequests);
+            }
+            showNotification('Friend request cancelled.', 'info');
+        } catch (e) {
+            console.error("Error cancelling sent request:", e);
+            showNotification("Failed to cancel friend request.", "error");
+        }
+    };
+
+    let isManagingFriends = false;
+
+    const renderCurrentFriends = () => {
         const container = document.getElementById('current-friends-container');
         const listElem = document.getElementById('current-friends-list');
         const btnManage = document.getElementById('btn-manage-friends');
         if (!container || !listElem || !currentUserProfile) return;
 
-        // Deduplicate friend UIDs before rendering
+        // Reuse cached friendsProfiles loaded by loadFriendsProfiles() (avoids duplicate getDoc reads)
         const friends = Array.from(new Set(currentUserProfile.friends || []));
         if (friends.length === 0) {
             isManagingFriends = false;
@@ -8115,53 +8360,35 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         container.classList.toggle('is-managing', isManagingFriends);
 
-        // Token to discard stale concurrent renders
-        const thisRenderToken = ++currentFriendsRenderToken;
+        const friendSet = new Set(friends);
+        const seenUids = new Set();
+        const fragment = document.createDocumentFragment();
 
-        try {
-            const friendSnaps = await Promise.all(
-                friends.map(friendUid => getDoc(doc(db, "users", friendUid))
-                    .then(snap => ({ friendUid, snap }))
-                    .catch(() => null))
-            );
+        for (const friendData of friendsProfiles) {
+            const friendUid = friendData.uid;
+            if (!friendUid || !friendSet.has(friendUid) || seenUids.has(friendUid)) continue;
+            seenUids.add(friendUid);
 
-            // If a newer render was triggered while fetching, abort this stale render
-            if (thisRenderToken !== currentFriendsRenderToken) return;
+            const displayName = friendData.displayName || 'Athlete';
+            const safeName = escapeHtml(displayName);
+            const item = document.createElement('div');
+            item.className = 'social-user-item';
 
-            const seenUids = new Set();
-            const fragment = document.createDocumentFragment();
-
-            for (const fItem of friendSnaps) {
-                if (fItem && fItem.snap && fItem.snap.exists()) {
-                    if (seenUids.has(fItem.friendUid)) continue;
-                    seenUids.add(fItem.friendUid);
-
-                    const friendData = fItem.snap.data();
-                    const displayName = friendData.displayName || 'Athlete';
-                    const initial = displayName.charAt(0).toUpperCase();
-                    const safeName = escapeHtml(displayName);
-                    const item = document.createElement('div');
-                    item.className = 'social-user-item';
-                    
-                    item.innerHTML = `
-                        <div class="social-user-info">
-                            <div class="social-user-avatar">${escapeHtml(initial)}</div>
-                            <div class="social-user-name">${safeName}</div>
-                        </div>
-                        <button class="social-btn-remove">
-                            <i class="ri-user-unfollow-line"></i> Remove
-                        </button>
-                    `;
-                    item.querySelector('.social-btn-remove').addEventListener('click', () => removeFriend(fItem.friendUid, displayName));
-                    fragment.appendChild(item);
-                }
-            }
-
-            listElem.innerHTML = '';
-            listElem.appendChild(fragment);
-        } catch (e) {
-            console.error("[friends] Error rendering friends list:", e);
+            item.innerHTML = `
+                <div class="social-user-info">
+                    ${renderSocialAvatarHtml(displayName, friendData.avatar, friendData.avatarType)}
+                    <div class="social-user-name">${safeName}</div>
+                </div>
+                <button class="social-btn-remove">
+                    <i class="ri-user-unfollow-line"></i> Remove
+                </button>
+            `;
+            item.querySelector('.social-btn-remove').addEventListener('click', () => removeFriend(friendUid, displayName));
+            fragment.appendChild(item);
         }
+
+        listElem.innerHTML = '';
+        listElem.appendChild(fragment);
     };
 
     document.getElementById('btn-manage-friends')?.addEventListener('click', () => {
@@ -8178,30 +8405,40 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     window.acceptFriendRequest = async (senderUid) => {
-        if (!currentUserProfile) return;
+        if (!currentUserProfile || !auth.currentUser) return;
         try {
-            // 1. Delete request from my inbox subcollection
-            await deleteDoc(doc(db, "users", currentUserProfile.uid, "friendRequests", senderUid));
+            const myUid = currentUserProfile.uid;
+            const senderRef = doc(db, "users", senderUid);
+            const senderSnap = await getDoc(senderRef);
 
-            // 2. Add to MY friends array
-            const myNewFriends = Array.from(new Set([...(currentUserProfile.friends || []), senderUid]));
-            await setDoc(doc(db, "users", currentUserProfile.uid), { friends: myNewFriends }, { merge: true });
-            currentUserProfile.friends = myNewFriends;
+            // Commit atomically using arrayUnion so both sides stay in sync and request doc exists during rule check
+            const batch = writeBatch(db);
+            batch.update(doc(db, "users", myUid), { friends: arrayUnion(senderUid) });
 
-            // 3. Add MYSELF to SENDER'S friends array (allowed by rule because diff only appends auth.currentUser.uid)
-            const senderSnap = await getDoc(doc(db, "users", senderUid));
             if (senderSnap.exists()) {
                 const senderData = senderSnap.data();
-                const theirNewFriends = Array.from(new Set([...(senderData.friends || []), currentUserProfile.uid]));
-                await setDoc(doc(db, "users", senderUid), { friends: theirNewFriends }, { merge: true });
+                const existingTheirFriends = Array.isArray(senderData.friends) ? senderData.friends : [];
+                if (!existingTheirFriends.includes(myUid)) {
+                    batch.update(senderRef, { friends: arrayUnion(myUid) });
+                }
             }
 
-            showNotification('Friend request accepted!');
-            await loadFriendsProfiles();
-            await renderFriendRequests();
-            await renderCurrentFriends();
+            batch.delete(doc(db, "users", myUid, "friendRequests", senderUid));
+            await batch.commit();
+
+            // Optimistically update local cache; real-time listeners will reconcile automatically
+            currentUserProfile.friends = Array.from(new Set([...(currentUserProfile.friends || []), senderUid]));
+            if (Array.isArray(cachedFriendRequests)) {
+                cachedFriendRequests = cachedFriendRequests.filter(r => r.reqUid !== senderUid);
+                renderFriendRequests(cachedFriendRequests);
+            }
+            if (senderSnap.exists() && !friendsProfiles.some(f => f.uid === senderUid)) {
+                friendsProfiles.push({ ...senderSnap.data(), uid: senderUid });
+            }
+            renderCurrentFriends();
             populateLeaderboardExercises();
             renderLeaderboard();
+            showNotification('Friend request accepted!');
         } catch (e) {
             console.error("Error accepting request:", e);
             showNotification("Failed to accept request.", "error");
@@ -8209,11 +8446,14 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     window.declineFriendRequest = async (senderUid) => {
-        if (!currentUserProfile) return;
+        if (!currentUserProfile || !auth.currentUser) return;
         try {
             await deleteDoc(doc(db, "users", currentUserProfile.uid, "friendRequests", senderUid));
+            if (Array.isArray(cachedFriendRequests)) {
+                cachedFriendRequests = cachedFriendRequests.filter(r => r.reqUid !== senderUid);
+                renderFriendRequests(cachedFriendRequests);
+            }
             showNotification('Friend request declined.');
-            await renderFriendRequests();
         } catch (e) {
             console.error("Error declining request:", e);
             showNotification("Failed to decline request.", "error");
@@ -8221,28 +8461,35 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     window.removeFriend = async (friendUid, friendName = "this friend") => {
-        if (!currentUserProfile) return;
+        if (!currentUserProfile || !auth.currentUser) return;
         
         window.showConfirmDialog("Remove Friend", `Are you sure you wanna remove ${friendName} from the friend list?`, async () => {
             try {
-                // 1. Remove from MY friends array
-                const myNewFriends = (currentUserProfile.friends || []).filter(uid => uid !== friendUid);
-                await setDoc(doc(db, "users", currentUserProfile.uid), { friends: myNewFriends }, { merge: true });
-                currentUserProfile.friends = myNewFriends;
+                const myUid = currentUserProfile.uid;
+                const friendRef = doc(db, "users", friendUid);
+                const friendSnap = await getDoc(friendRef);
 
-                // 2. Remove MYSELF from THEIR friends array (allowed by rule because diff only removes auth.currentUser.uid)
-                const friendSnap = await getDoc(doc(db, "users", friendUid));
+                // Commit atomically using arrayRemove so both sides stay in sync without race conditions
+                const batch = writeBatch(db);
+                batch.update(doc(db, "users", myUid), { friends: arrayRemove(friendUid) });
+
                 if (friendSnap.exists()) {
                     const friendData = friendSnap.data();
-                    const theirNewFriends = (friendData.friends || []).filter(uid => uid !== currentUserProfile.uid);
-                    await setDoc(doc(db, "users", friendUid), { friends: theirNewFriends }, { merge: true });
+                    const existingTheirFriends = Array.isArray(friendData.friends) ? friendData.friends : [];
+                    if (existingTheirFriends.includes(myUid)) {
+                        batch.update(friendRef, { friends: arrayRemove(myUid) });
+                    }
                 }
 
-                showNotification('Friend removed.');
-                await loadFriendsProfiles();
-                await renderCurrentFriends();
+                await batch.commit();
+
+                // Optimistically update local cache; real-time listener will reconcile automatically
+                currentUserProfile.friends = (currentUserProfile.friends || []).filter(uid => uid !== friendUid);
+                friendsProfiles = friendsProfiles.filter(f => f.uid !== friendUid);
+                renderCurrentFriends();
                 populateLeaderboardExercises();
                 renderLeaderboard();
+                showNotification('Friend removed.');
             } catch (e) {
                 console.error("Error removing friend:", e);
                 showNotification("Failed to remove friend.", "error");
@@ -8250,18 +8497,133 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     };
 
-    document.getElementById('btn-copy-code')?.addEventListener('click', () => {
-        const code = document.getElementById('my-friend-code').innerText;
-        navigator.clipboard.writeText(code);
-        showNotification('Friend Code copied!');
+    const copyBtn = document.getElementById('btn-copy-code');
+    let copyIconTimer = null;
+    copyBtn?.addEventListener('click', () => {
+        const codeElem = document.getElementById('my-friend-code');
+        const code = (codeElem?.innerText || '').trim();
+        if (!code || !/^[A-Z0-9]{6}$/.test(code)) {
+            showNotification('Friend code is still loading. Please try again.', 'info');
+            return;
+        }
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+            navigator.clipboard.writeText(code)
+                .then(() => {
+                    showNotification('Friend Code copied!');
+                    copyBtn.innerHTML = '<i class="ri-check-line"></i>';
+                    if (copyIconTimer) clearTimeout(copyIconTimer);
+                    copyIconTimer = setTimeout(() => {
+                        copyBtn.innerHTML = '<i class="ri-file-copy-line"></i>';
+                    }, 1800);
+                })
+                .catch(() => showNotification('Could not copy automatically. Copy the code manually.', 'error'));
+        } else {
+            showNotification('Clipboard unavailable. Please copy the code manually.', 'error');
+        }
     });
 
+    document.getElementById('btn-share-code')?.addEventListener('click', async () => {
+        const codeElem = document.getElementById('my-friend-code');
+        const code = (codeElem?.innerText || '').trim();
+        if (!code || !/^[A-Z0-9]{6}$/.test(code)) {
+            showNotification('Friend code is still loading. Please try again.', 'info');
+            return;
+        }
+        const inviteUrl = `${window.location.origin}${window.location.pathname}?addFriend=${encodeURIComponent(code)}`;
+        const shareText = `Add me on FitTrack to compare PRs! Code: ${code}`;
+        if (navigator.share) {
+            try {
+                await navigator.share({ title: 'FitTrack Friend Code', text: shareText, url: inviteUrl });
+                return;
+            } catch (err) {
+                if (err?.name === 'AbortError') return;
+            }
+        }
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+            navigator.clipboard.writeText(inviteUrl)
+                .then(() => showNotification('Invite link copied!'))
+                .catch(() => showNotification('Could not share link. Copy your code instead.', 'error'));
+        } else {
+            showNotification(`Share code: ${code}`, 'info');
+        }
+    });
+
+    document.getElementById('btn-regen-code')?.addEventListener('click', () => {
+        if (!auth.currentUser || !currentUserProfile) {
+            showNotification('Please sign in first.', 'error');
+            return;
+        }
+        const regenBtn = document.getElementById('btn-regen-code');
+        window.showConfirmDialog(
+            'Regenerate Friend Code',
+            'Your old friend code will stop working immediately. Generate a new code?',
+            async () => {
+                if (regenBtn) regenBtn.disabled = true;
+                try {
+                    const myUid = auth.currentUser.uid;
+                    const oldCode = currentUserProfile.friendCode;
+                    const displayName = (currentUserProfile.displayName || 'Athlete').slice(0, 200);
+                    let newCode = null;
+                    for (let attempt = 0; attempt < 5; attempt++) {
+                        const candidate = generateFriendCode();
+                        if (candidate === oldCode) continue;
+                        const snap = await getDoc(doc(db, "friendCodes", candidate));
+                        if (!snap.exists()) {
+                            newCode = candidate;
+                            break;
+                        }
+                    }
+                    if (!newCode) {
+                        showNotification('Could not generate a unique code. Try again.', 'error');
+                        return;
+                    }
+                    const batch = writeBatch(db);
+                    batch.set(doc(db, "friendCodes", newCode), { uid: myUid, displayName });
+                    batch.update(doc(db, "users", myUid), { friendCode: newCode });
+                    if (oldCode && /^[A-Z0-9]{6}$/.test(oldCode)) {
+                        batch.delete(doc(db, "friendCodes", oldCode));
+                    }
+                    await batch.commit();
+                    currentUserProfile.friendCode = newCode;
+                    const codeElem = document.getElementById('my-friend-code');
+                    if (codeElem) codeElem.innerText = newCode;
+                    showNotification('New friend code generated!');
+                } catch (err) {
+                    console.error("Error regenerating friend code:", err);
+                    showNotification('Failed to regenerate friend code.', 'error');
+                } finally {
+                    if (regenBtn) regenBtn.disabled = false;
+                }
+            }
+        );
+    });
+
+    const addFriendInputElem = document.getElementById('add-friend-input');
+    addFriendInputElem?.addEventListener('input', (e) => {
+        const cleaned = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+        if (e.target.value !== cleaned) e.target.value = cleaned;
+    });
+    addFriendInputElem?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            document.getElementById('btn-add-friend')?.click();
+        }
+    });
+
+    let isSendingFriendRequest = false;
     document.getElementById('btn-add-friend')?.addEventListener('click', async () => {
+        if (isSendingFriendRequest) return;
         const codeInput = document.getElementById('add-friend-input');
+        const addBtn = document.getElementById('btn-add-friend');
+        if (!codeInput) return;
         const code = codeInput.value.trim().toUpperCase();
         
         if (!code || code.length !== 6) {
             showNotification('Please enter a valid 6-digit code.', 'error');
+            return;
+        }
+        if (!auth.currentUser || !currentUserProfile) {
+            showNotification('Please sign in first.', 'error');
             return;
         }
         if (code === currentUserProfile.friendCode) {
@@ -8269,21 +8631,31 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        try {
-            // Find user by friendCode
-            const usersRef = collection(db, "users");
-            const q = query(usersRef, where("friendCode", "==", code));
-            const querySnapshot = await getDocs(q);
+        isSendingFriendRequest = true;
+        const originalBtnHtml = addBtn ? addBtn.innerHTML : '';
+        if (addBtn) {
+            addBtn.disabled = true;
+            addBtn.innerHTML = '<i class="ri-loader-4-line"></i> Sending...';
+        }
 
-            if (querySnapshot.empty) {
+        try {
+            // Find user via exact /friendCodes/{code} lookup doc (no global /users list needed)
+            const codeSnap = await getDoc(doc(db, "friendCodes", code));
+
+            if (!codeSnap.exists()) {
                 showNotification('No user found with that code.', 'error');
                 return;
             }
 
-            const friendDoc = querySnapshot.docs[0];
-            const friendData = friendDoc.data();
-            const targetFriendUid = friendDoc.id; // Always defined, document ID is the UID
+            const codeData = codeSnap.data();
+            const targetFriendUid = codeData.uid;
+            const targetDisplayName = codeData.displayName || 'Athlete';
             const myUid = auth.currentUser.uid;
+
+            if (!targetFriendUid || targetFriendUid === myUid) {
+                showNotification('You cannot add yourself.', 'error');
+                return;
+            }
 
             if (currentUserProfile.friends && currentUserProfile.friends.includes(targetFriendUid)) {
                 showNotification('You are already friends!', 'info');
@@ -8310,15 +8682,23 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
 
-            // Send Request directly to their inbox subcollection
+            // Send Request directly to their inbox subcollection and track it in my sentRequests atomically
             try {
-                await setDoc(doc(db, "users", targetFriendUid, "friendRequests", myUid), {
+                const now = Date.now();
+                const batch = writeBatch(db);
+                batch.set(doc(db, "users", targetFriendUid, "friendRequests", myUid), {
                     fromUid: myUid,
                     displayName: currentUserProfile.displayName || auth.currentUser.displayName || 'Athlete',
-                    timestamp: Date.now()
+                    timestamp: now
                 });
+                batch.set(doc(db, "users", myUid, "sentRequests", targetFriendUid), {
+                    toUid: targetFriendUid,
+                    displayName: targetDisplayName,
+                    timestamp: now
+                });
+                await batch.commit();
                 codeInput.value = '';
-                showNotification(`Friend request sent to ${friendData.displayName || 'Athlete'}!`);
+                showNotification(`Friend request sent to ${targetDisplayName}!`);
             } catch (e) {
                 console.error("Could not send friend request:", e);
                 showNotification("Could not send friend request. Check permissions.", "error");
@@ -8326,6 +8706,12 @@ document.addEventListener('DOMContentLoaded', () => {
         } catch (err) {
             console.error("Error adding friend:", err);
             showNotification(`Failed: ${err.message}`, "error");
+        } finally {
+            isSendingFriendRequest = false;
+            if (addBtn) {
+                addBtn.disabled = false;
+                addBtn.innerHTML = originalBtnHtml;
+            }
         }
     });
 
@@ -8404,12 +8790,12 @@ document.addEventListener('DOMContentLoaded', () => {
         exercisesToRender.forEach(exercise => {
             const competitors = [];
             if (currentUserProfile?.prs && currentUserProfile.prs[exercise]) {
-                competitors.push({ name: currentUserProfile.displayName || 'Athlete', weight: currentUserProfile.prs[exercise], isMe: true, exercise: exercise });
+                competitors.push({ name: currentUserProfile.displayName || 'Athlete', weight: currentUserProfile.prs[exercise], isMe: true, exercise: exercise, avatar: currentUserProfile.avatar, avatarType: currentUserProfile.avatarType });
             }
             
             friendsProfiles.forEach(f => {
                 if (f.prs && f.prs[exercise]) {
-                    competitors.push({ name: f.displayName || 'Athlete', weight: f.prs[exercise], isMe: false, exercise: exercise });
+                    competitors.push({ name: f.displayName || 'Athlete', weight: f.prs[exercise], isMe: false, exercise: exercise, avatar: f.avatar, avatarType: f.avatarType });
                 }
             });
 
@@ -8465,39 +8851,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     }
 
                     const displayExercise = group.members[0].exercise.split(' (')[0];
-                    
-                    let iconColor = 'var(--primary-color)';
-                    let iconPaths = '';
-                    let isFill = false;
-                    let isImage = false;
-
-                    if (displayExercise.includes('Bicep')) {
-                        iconColor = '#ff9f43';
-                        iconPaths = `<path d="M12.409 13.017A5 5 0 0 1 22 15c0 3.866-4 7-9 7-4.077 0-8.153-.82-10.371-2.462-.426-.316-.631-.832-.62-1.362C2.118 12.723 2.627 2 10 2a3 3 0 0 1 3 3 2 2 0 0 1-2 2c-1.105 0-1.64-.444-2-1" /><path d="M15 14a5 5 0 0 0-7.584 2" /><path d="M9.964 6.825C8.019 7.977 9.5 13 8 15" />`;
-                    } else if (displayExercise.includes('Bench') || displayExercise.includes('Chest')) {
-                        isImage = true;
-                        iconPaths = `<img src="assets/images/chest-logo.png" class="leaderboard-icon img-chest" alt="Chest Logo">`;
-                    } else if (displayExercise.includes('Squat') || displayExercise.includes('Legs')) {
-                        isImage = true;
-                        iconPaths = `<img src="assets/images/legs-logo.png" class="leaderboard-icon img-legs" alt="Legs Logo">`;
-                    } else if (displayExercise.includes('Deadlift')) {
-                        iconColor = '#ff6b6b';
-                        iconPaths = `<path d="M17.596 12.768a2 2 0 1 0 2.829-2.829l-1.768-1.767a2 2 0 0 0 2.828-2.829l-2.828-2.828a2 2 0 0 0-2.829 2.828l-1.767-1.768a2 2 0 1 0-2.829 2.829z" /><path d="m2.5 21.5 1.4-1.4" /><path d="m20.1 3.9 1.4-1.4" /><path d="M5.343 21.485a2 2 0 1 0 2.829-2.828l1.767 1.768a2 2 0 1 0 2.829-2.829l-6.364-6.364a2 2 0 1 0-2.829 2.829l1.768 1.767a2 2 0 0 0-2.828 2.829z" /><path d="m9.6 14.4 4.8-4.8" />`;
-                    } else if (displayExercise.includes('Lat Pulldown') || displayExercise.includes('Back')) {
-                        isImage = true;
-                        iconPaths = `<img src="assets/images/back-logo.png" class="leaderboard-icon img-back" alt="Back Logo">`;
-                    } else {
-                        isFill = true;
-                        iconColor = 'var(--primary-color)';
-                        iconPaths = `<path d="M12 23a7.5 7.5 0 0 0 7.5-7.5c0-3.3-1.6-5.8-3.6-7.8-1-.9-1.8-1.8-1.8-3 0-1.6 1.4-2.8 2.5-3.8A10.8 10.8 0 0 0 12 1a10.8 10.8 0 0 0-4.6 2.9c1 .8 2.4 2 2.4 3.6 0 1.2-.8 2.1-1.8 3-2 2-3.6 4.5-3.6 7.8A7.5 7.5 0 0 0 12 23Z"/>`;
-                    }
-                    
-                    let iconHtml;
-                    if (isImage) {
-                        iconHtml = iconPaths; // Because it's an img tag now
-                    } else {
-                        iconHtml = `<svg xmlns="http://www.w3.org/2000/svg" class="leaderboard-icon" viewBox="0 0 24 24" fill="${isFill ? 'currentColor' : 'none'}" stroke="${isFill ? 'none' : 'currentColor'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: ${iconColor}; filter: drop-shadow(0 0 5px ${iconColor}40);">${iconPaths}</svg>`;
-                    }
+                    const iconHtml = getLeaderboardExerciseIconHtml(displayExercise);
 
                     const groupRowsHtml = group.members.map((c, mIndex) => {
                         const isFirstInGroup = mIndex === 0;
@@ -8505,14 +8859,14 @@ document.addEventListener('DOMContentLoaded', () => {
                         const rowspanCount = group.members.length;
 
                         const exerciseTdHtml = isFirstOverall 
-                            ? `<td rowspan="${competitors.length}" class="leaderboard-exercise-td" style="vertical-align: middle; color: var(--text-color); border-bottom: 1px solid rgba(255,255,255,0.05);"><div class="leaderboard-exercise-cell" style="display: flex; align-items: center; justify-content: center;">${iconHtml} <span class="leaderboard-exercise-name" style="font-weight: 600;">${displayExercise}</span></div></td>` 
+                            ? `<td rowspan="${competitors.length}" class="leaderboard-exercise-td" style="vertical-align: middle; color: var(--text-color); border-bottom: 1px solid rgba(255,255,255,0.05);"><div class="leaderboard-exercise-cell" style="display: flex; align-items: center; justify-content: center;">${iconHtml} <span class="leaderboard-exercise-name" style="font-weight: 600;">${escapeHtml(displayExercise)}</span></div></td>` 
                             : '';
 
                         const rankTdHtml = isFirstInGroup ? `<td class="leaderboard-rank-td" ${rowspanCount > 1 ? `rowspan="${rowspanCount}" style="vertical-align: middle;"` : ''}>${rankHtml}</td>` : '';
                         const diffTdHtml = isFirstInGroup ? `<td class="leaderboard-diff-td" ${rowspanCount > 1 ? `rowspan="${rowspanCount}" style="vertical-align: middle;"` : ''}>${diffHtml}</td>` : '';
 
                         return `
-                            <tr class="leaderboard-data-row" data-exercise="${exercise}" style="cursor: pointer;">
+                            <tr class="leaderboard-data-row" data-exercise="${escapeHtml(exercise)}" style="cursor: pointer;">
                                 ${rankTdHtml}
                                 ${exerciseTdHtml}
                                 <td class="leaderboard-center-cell leaderboard-name-cell"><span class="athlete-name">${escapeHtml(c.name)}</span></td>
@@ -8528,38 +8882,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 // Build Mobile Matchup Card for this exercise
                 const displayExercise = exercise.split(' (')[0];
-                let mIconColor = 'var(--primary-color)';
-                let mIconPaths = '';
-                let mIsFill = false;
-                let mIsImage = false;
-
-                if (displayExercise.includes('Bicep')) {
-                    mIconColor = '#ff9f43';
-                    mIconPaths = `<path d="M12.409 13.017A5 5 0 0 1 22 15c0 3.866-4 7-9 7-4.077 0-8.153-.82-10.371-2.462-.426-.316-.631-.832-.62-1.362C2.118 12.723 2.627 2 10 2a3 3 0 0 1 3 3 2 2 0 0 1-2 2c-1.105 0-1.64-.444-2-1" /><path d="M15 14a5 5 0 0 0-7.584 2" /><path d="M9.964 6.825C8.019 7.977 9.5 13 8 15" />`;
-                } else if (displayExercise.includes('Bench') || displayExercise.includes('Chest')) {
-                    mIsImage = true;
-                    mIconPaths = `<img src="assets/images/chest-logo.png" class="leaderboard-icon img-chest" alt="Chest Logo">`;
-                } else if (displayExercise.includes('Squat') || displayExercise.includes('Legs')) {
-                    mIsImage = true;
-                    mIconPaths = `<img src="assets/images/legs-logo.png" class="leaderboard-icon img-legs" alt="Legs Logo">`;
-                } else if (displayExercise.includes('Deadlift')) {
-                    mIconColor = '#ff6b6b';
-                    mIconPaths = `<path d="M17.596 12.768a2 2 0 1 0 2.829-2.829l-1.768-1.767a2 2 0 0 0 2.828-2.829l-2.828-2.828a2 2 0 0 0-2.829 2.828l-1.767-1.768a2 2 0 1 0-2.829 2.829z" /><path d="m2.5 21.5 1.4-1.4" /><path d="m20.1 3.9 1.4-1.4" /><path d="M5.343 21.485a2 2 0 1 0 2.829-2.828l1.767 1.768a2 2 0 1 0 2.829-2.829l-6.364-6.364a2 2 0 1 0-2.829 2.829l1.768 1.767a2 2 0 0 0-2.828 2.829z" /><path d="m9.6 14.4 4.8-4.8" />`;
-                } else if (displayExercise.includes('Lat Pulldown') || displayExercise.includes('Back')) {
-                    mIsImage = true;
-                    mIconPaths = `<img src="assets/images/back-logo.png" class="leaderboard-icon img-back" alt="Back Logo">`;
-                } else {
-                    mIsFill = true;
-                    mIconColor = 'var(--primary-color)';
-                    mIconPaths = `<path d="M12 23a7.5 7.5 0 0 0 7.5-7.5c0-3.3-1.6-5.8-3.6-7.8-1-.9-1.8-1.8-1.8-3 0-1.6 1.4-2.8 2.5-3.8A10.8 10.8 0 0 0 12 1a10.8 10.8 0 0 0-4.6 2.9c1 .8 2.4 2 2.4 3.6 0 1.2-.8 2.1-1.8 3-2 2-3.6 4.5-3.6 7.8A7.5 7.5 0 0 0 12 23Z"/>`;
-                }
-
-                let mIconHtml;
-                if (mIsImage) {
-                    mIconHtml = mIconPaths;
-                } else {
-                    mIconHtml = `<svg xmlns="http://www.w3.org/2000/svg" class="leaderboard-icon" viewBox="0 0 24 24" fill="${mIsFill ? 'currentColor' : 'none'}" stroke="${mIsFill ? 'none' : 'currentColor'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: ${mIconColor}; filter: drop-shadow(0 0 5px ${mIconColor}40);">${mIconPaths}</svg>`;
-                }
+                const mIconHtml = getLeaderboardExerciseIconHtml(displayExercise);
 
                 let mRowsHtml = '';
                 let mRenderedCount = 0;
@@ -8574,12 +8897,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
                     for (const c of group.members) {
                         if (mRenderedCount >= 3) break;
-                        const initial = (c.name || 'A').charAt(0).toUpperCase();
                         mRowsHtml += `
-                            <div class="mobile-lb-row" data-exercise="${exercise}">
+                            <div class="mobile-lb-row" data-exercise="${escapeHtml(exercise)}">
                                 <div class="mobile-lb-left">
                                     <span class="mobile-lb-rank">${mRankBadge}</span>
-                                    <div class="mobile-lb-avatar">${escapeHtml(initial)}</div>
+                                    ${renderSocialAvatarHtml(c.name, c.avatar, c.avatarType, 'mobile-lb-avatar')}
                                     <span class="mobile-lb-name">${escapeHtml(c.name)}</span>
                                 </div>
                                 <div class="mobile-lb-right">
@@ -8593,11 +8915,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
 
                 mobileCardsHtml += `
-                    <div class="mobile-lb-card" data-exercise="${exercise}">
+                    <div class="mobile-lb-card" data-exercise="${escapeHtml(exercise)}">
                         <div class="mobile-lb-header">
                             <div class="mobile-lb-title">
                                 ${mIconHtml}
-                                <span>${displayExercise}</span>
+                                <span>${escapeHtml(displayExercise)}</span>
                             </div>
                             <div class="mobile-lb-arrow">
                                 <i class="ri-arrow-right-s-line"></i>
