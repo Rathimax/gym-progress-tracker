@@ -7847,7 +7847,32 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let cachedFriendRequests = null;
     let cachedSentRequests = null;
+    let friendNotes = {};
     let inviteLinkHandled = false;
+
+    const getFriendDisplayInfo = (friendUid, liveDisplayName) => {
+        const liveName = (liveDisplayName || '').trim();
+        const note = (friendUid && friendNotes && friendNotes[friendUid]) ? friendNotes[friendUid] : null;
+        const nickname = note && typeof note.nickname === 'string' ? note.nickname.trim() : '';
+        const initialName = note && typeof note.initialName === 'string' ? note.initialName.trim() : '';
+
+        if (nickname) {
+            return {
+                primaryName: nickname,
+                subLabel: (liveName && liveName !== nickname) ? liveName : null
+            };
+        }
+        if (initialName && liveName && initialName !== liveName) {
+            return {
+                primaryName: liveName,
+                subLabel: `was ${initialName}`
+            };
+        }
+        return {
+            primaryName: liveName || initialName || 'Athlete',
+            subLabel: null
+        };
+    };
 
     const renderSocialAvatarHtml = (displayName, avatar, avatarType, baseClass = 'social-user-avatar') => {
         const initial = (displayName || 'Athlete').trim().charAt(0).toUpperCase() || 'A';
@@ -8031,6 +8056,9 @@ document.addEventListener('DOMContentLoaded', () => {
                             userPreferences.latestDietPlanId = privData.preferences.latestDietPlanId;
                         }
                     }
+                    if (privData.friendNotes && typeof privData.friendNotes === 'object') {
+                        friendNotes = { ...privData.friendNotes };
+                    }
                 }
             } catch (privErr) {
                 console.warn("[profile] Could not read private personalData:", privErr);
@@ -8111,15 +8139,23 @@ document.addEventListener('DOMContentLoaded', () => {
             if (typeof renderLeaderboard === 'function') renderLeaderboard();
         }
 
-        // Real-time listener for private biometric data
+        // Real-time listener for private biometric data & friendNotes
         if (!window._privateDataListener) {
             window._privateDataListener = onSnapshot(privateDataRef, (snap) => {
-                if (snap.exists() && snap.data().personalData) {
-                    userPreferences.personalData = snap.data().personalData;
-                    if (currentUserProfile) currentUserProfile.personalData = snap.data().personalData;
-                    localStorage.setItem('personalData', JSON.stringify(userPreferences.personalData));
-                    if (typeof populatePersonalDataUI === 'function') populatePersonalDataUI();
-                    if (typeof syncPersonalDataToTools === 'function') syncPersonalDataToTools();
+                if (snap.exists()) {
+                    const privData = snap.data();
+                    if (privData.personalData) {
+                        userPreferences.personalData = privData.personalData;
+                        if (currentUserProfile) currentUserProfile.personalData = privData.personalData;
+                        localStorage.setItem('personalData', JSON.stringify(userPreferences.personalData));
+                        if (typeof populatePersonalDataUI === 'function') populatePersonalDataUI();
+                        if (typeof syncPersonalDataToTools === 'function') syncPersonalDataToTools();
+                    }
+                    if (privData.friendNotes && typeof privData.friendNotes === 'object') {
+                        friendNotes = { ...privData.friendNotes };
+                        renderCurrentFriends();
+                        if (typeof renderLeaderboard === 'function') renderLeaderboard();
+                    }
                 }
             });
         }
@@ -8176,11 +8212,25 @@ document.addEventListener('DOMContentLoaded', () => {
             );
             const seenUids = new Set();
             friendsProfiles = [];
+            const missingInitialNotes = {};
             for (const s of snaps) {
                 if (s && s.exists() && !seenUids.has(s.id)) {
                     seenUids.add(s.id);
-                    friendsProfiles.push({ ...s.data(), uid: s.id });
+                    const data = s.data();
+                    friendsProfiles.push({ ...data, uid: s.id });
+
+                    // Backfill initialName once for existing friends so future name changes are always traceable
+                    const liveName = (data.displayName || '').trim();
+                    if (liveName && (!friendNotes[s.id] || !friendNotes[s.id].initialName)) {
+                        const updatedNote = { ...(friendNotes[s.id] || {}), initialName: liveName };
+                        friendNotes[s.id] = updatedNote;
+                        missingInitialNotes[s.id] = updatedNote;
+                    }
                 }
+            }
+            if (Object.keys(missingInitialNotes).length > 0 && auth.currentUser) {
+                setDoc(doc(db, "users", auth.currentUser.uid, "private", "data"), { friendNotes: missingInitialNotes }, { merge: true })
+                    .catch(err => console.warn("[friends] Could not backfill friendNotes:", err));
             }
         } catch (e) {
             console.error("[friends] Error loading friend profiles in batch:", e);
@@ -8437,21 +8487,32 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!friendUid || !friendSet.has(friendUid) || seenUids.has(friendUid)) continue;
             seenUids.add(friendUid);
 
-            const displayName = friendData.displayName || 'Athlete';
-            const safeName = escapeHtml(displayName);
+            const liveName = friendData.displayName || 'Athlete';
+            const { primaryName, subLabel } = getFriendDisplayInfo(friendUid, liveName);
+            const safePrimary = escapeHtml(primaryName);
+            const subHtml = subLabel ? `<div class="social-user-sublabel">${escapeHtml(subLabel)}</div>` : '';
             const item = document.createElement('div');
             item.className = 'social-user-item';
 
             item.innerHTML = `
                 <div class="social-user-info">
-                    ${renderSocialAvatarHtml(displayName, friendData.avatar, friendData.avatarType)}
-                    <div class="social-user-name">${safeName}</div>
+                    ${renderSocialAvatarHtml(primaryName, friendData.avatar, friendData.avatarType)}
+                    <div class="social-user-text">
+                        <div class="social-user-name">${safePrimary}</div>
+                        ${subHtml}
+                    </div>
                 </div>
-                <button class="social-btn-remove">
-                    <i class="ri-user-unfollow-line"></i> Remove
-                </button>
+                <div class="social-manage-actions">
+                    <button class="social-btn-nickname" type="button" title="Set Nickname" aria-label="Set Nickname">
+                        <i class="ri-edit-line"></i>
+                    </button>
+                    <button class="social-btn-remove" type="button">
+                        <i class="ri-user-unfollow-line"></i> Remove
+                    </button>
+                </div>
             `;
-            item.querySelector('.social-btn-remove').addEventListener('click', () => removeFriend(friendUid, displayName));
+            item.querySelector('.social-btn-nickname').addEventListener('click', () => editFriendNickname(friendUid, liveName));
+            item.querySelector('.social-btn-remove').addEventListener('click', () => removeFriend(friendUid, primaryName));
             fragment.appendChild(item);
         }
 
@@ -8472,16 +8533,59 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
+    window.editFriendNickname = async (friendUid, liveName = 'Athlete') => {
+        if (!currentUserProfile || !auth.currentUser || !friendUid) return;
+        const currentNote = friendNotes[friendUid] || {};
+        const currentNick = currentNote.nickname || '';
+        const input = prompt(`Set a personal nickname for ${liveName} (leave blank to clear):`, currentNick);
+        if (input === null) return;
+
+        const trimmed = input.trim().slice(0, 60);
+        const updatedNote = {
+            initialName: currentNote.initialName || liveName || 'Athlete',
+            nickname: trimmed
+        };
+        friendNotes[friendUid] = updatedNote;
+
+        try {
+            await setDoc(
+                doc(db, "users", auth.currentUser.uid, "private", "data"),
+                { friendNotes: { [friendUid]: updatedNote } },
+                { merge: true }
+            );
+            renderCurrentFriends();
+            if (typeof renderLeaderboard === 'function') renderLeaderboard();
+            showNotification(trimmed ? `Nickname saved as "${trimmed}"` : 'Nickname cleared.', 'info');
+        } catch (e) {
+            console.error("Error saving nickname:", e);
+            showNotification('Failed to save nickname.', 'error');
+        }
+    };
+
     window.acceptFriendRequest = async (senderUid) => {
         if (!currentUserProfile || !auth.currentUser) return;
         try {
             const myUid = currentUserProfile.uid;
             const senderRef = doc(db, "users", senderUid);
             const senderSnap = await getDoc(senderRef);
+            const reqDoc = Array.isArray(cachedFriendRequests)
+                ? cachedFriendRequests.find(r => r.reqUid === senderUid)
+                : null;
+            const capturedName = (
+                (senderSnap.exists() ? senderSnap.data().displayName : null) ||
+                reqDoc?.displayName ||
+                'Athlete'
+            ).trim();
+
+            const initialNote = {
+                ...(friendNotes[senderUid] || {}),
+                initialName: friendNotes[senderUid]?.initialName || capturedName
+            };
 
             // Commit atomically using arrayUnion so both sides stay in sync and request doc exists during rule check
             const batch = writeBatch(db);
             batch.update(doc(db, "users", myUid), { friends: arrayUnion(senderUid) });
+            batch.set(doc(db, "users", myUid, "private", "data"), { friendNotes: { [senderUid]: initialNote } }, { merge: true });
 
             if (senderSnap.exists()) {
                 const senderData = senderSnap.data();
@@ -8495,6 +8599,7 @@ document.addEventListener('DOMContentLoaded', () => {
             await batch.commit();
 
             // Optimistically update local cache; real-time listeners will reconcile automatically
+            friendNotes[senderUid] = initialNote;
             currentUserProfile.friends = Array.from(new Set([...(currentUserProfile.friends || []), senderUid]));
             if (Array.isArray(cachedFriendRequests)) {
                 cachedFriendRequests = cachedFriendRequests.filter(r => r.reqUid !== senderUid);
@@ -8540,6 +8645,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 // Commit atomically using arrayRemove so both sides stay in sync without race conditions
                 const batch = writeBatch(db);
                 batch.update(doc(db, "users", myUid), { friends: arrayRemove(friendUid) });
+                batch.set(doc(db, "users", myUid, "private", "data"), { friendNotes: { [friendUid]: deleteField() } }, { merge: true });
 
                 if (friendSnap.exists()) {
                     const friendData = friendSnap.data();
@@ -8552,6 +8658,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 await batch.commit();
 
                 // Optimistically update local cache; real-time listener will reconcile automatically
+                delete friendNotes[friendUid];
                 currentUserProfile.friends = (currentUserProfile.friends || []).filter(uid => uid !== friendUid);
                 friendsProfiles = friendsProfiles.filter(f => f.uid !== friendUid);
                 renderCurrentFriends();
@@ -8863,7 +8970,8 @@ document.addEventListener('DOMContentLoaded', () => {
             
             friendsProfiles.forEach(f => {
                 if (f.prs && f.prs[exercise]) {
-                    competitors.push({ name: f.displayName || 'Athlete', weight: f.prs[exercise], isMe: false, exercise: exercise, avatar: f.avatar, avatarType: f.avatarType });
+                    const { primaryName } = getFriendDisplayInfo(f.uid, f.displayName);
+                    competitors.push({ name: primaryName, weight: f.prs[exercise], isMe: false, exercise: exercise, avatar: f.avatar, avatarType: f.avatarType });
                 }
             });
 
