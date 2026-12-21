@@ -8307,32 +8307,6 @@ document.addEventListener('DOMContentLoaded', () => {
         listElem.innerHTML = '';
         listElem.appendChild(fragment);
 
-        // Self-heal stale sentRequests if recipient declined while offline / before rules deploy
-        const unverifiedUids = pendingSent.map(r => r.toUid).filter(uid => uid && !verifiedSentRequestUids.has(uid));
-        if (unverifiedUids.length > 0 && auth.currentUser) {
-            const myUid = auth.currentUser.uid;
-            Promise.all(unverifiedUids.map(async (toUid) => {
-                try {
-                    const reqSnap = await getDoc(doc(db, "users", toUid, "friendRequests", myUid));
-                    if (!reqSnap.exists()) {
-                        await deleteDoc(doc(db, "users", myUid, "sentRequests", toUid)).catch(() => {});
-                        if (Array.isArray(cachedSentRequests)) {
-                            cachedSentRequests = cachedSentRequests.filter(r => r.toUid !== toUid);
-                        }
-                        return true;
-                    }
-                    verifiedSentRequestUids.add(toUid);
-                } catch (_) {
-                    // Ignore permission errors if older rules are still deployed
-                }
-                return false;
-            })).then(removedFlags => {
-                if (removedFlags.some(Boolean) && thisSentToken === sentRequestsRenderToken) {
-                    renderSentRequests(cachedSentRequests);
-                }
-            });
-        }
-
         if (missingProfileUids.length > 0) {
             const results = await Promise.all(missingProfileUids.map(fetchPendingUserProfile));
             if (thisReqToken === friendRequestsRenderToken && results.some(p => p && (p.avatar || p.displayName))) {
