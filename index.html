@@ -248,6 +248,37 @@
     </div>
   </div>
 
+  <!-- Friend Nickname Modal -->
+  <div id="nickname-modal-overlay" class="confirm-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="nickname-modal-title">
+    <div class="confirm-modal nickname-modal-card">
+      <div class="nickname-modal-header">
+        <h3 id="nickname-modal-title" class="nickname-modal-title">
+          <i class="ri-edit-2-line"></i> Set Nickname
+        </h3>
+        <button id="btn-close-nickname-modal" type="button" class="nickname-modal-close" aria-label="Close">
+          <i class="ri-close-line"></i>
+        </button>
+      </div>
+      <p class="nickname-modal-subtitle">
+        Personal alias for <strong id="nickname-target-name">Friend</strong> (only visible to you).
+      </p>
+      <div class="nickname-input-wrap">
+        <input type="text" id="nickname-modal-input" class="nickname-modal-input" placeholder="Enter a nickname..." maxlength="60" autocomplete="off" />
+        <button id="btn-clear-nickname-input" type="button" class="nickname-clear-btn hidden" title="Clear input" aria-label="Clear input">
+          <i class="ri-close-circle-fill"></i>
+        </button>
+      </div>
+      <div class="nickname-modal-meta">
+        <span>Leave blank to use their live name</span>
+        <span id="nickname-char-count">0 / 60</span>
+      </div>
+      <div class="confirm-actions nickname-modal-actions">
+        <button id="btn-nickname-cancel" type="button" class="btn-secondary">Cancel</button>
+        <button id="btn-nickname-save" type="button" class="btn-primary">Save</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Theme Selection Modal -->
   <div id="theme-modal-overlay" class="confirm-overlay hidden">
     <div class="confirm-modal theme-modal-card"

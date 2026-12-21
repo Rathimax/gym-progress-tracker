@@ -8560,33 +8560,97 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    window.editFriendNickname = async (friendUid, liveName = 'Athlete') => {
+    window.editFriendNickname = (friendUid, liveName = 'Athlete') => {
         if (!currentUserProfile || !auth.currentUser || !friendUid) return;
+        const overlay = document.getElementById('nickname-modal-overlay');
+        const input = document.getElementById('nickname-modal-input');
+        const targetNameElem = document.getElementById('nickname-target-name');
+        const countElem = document.getElementById('nickname-char-count');
+        const clearBtn = document.getElementById('btn-clear-nickname-input');
+        const closeBtn = document.getElementById('btn-close-nickname-modal');
+        const cancelBtn = document.getElementById('btn-nickname-cancel');
+        const saveBtn = document.getElementById('btn-nickname-save');
+        if (!overlay || !input || !saveBtn) return;
+
         const currentNote = friendNotes[friendUid] || {};
         const currentNick = currentNote.nickname || '';
-        const input = prompt(`Set a personal nickname for ${liveName} (leave blank to clear):`, currentNick);
-        if (input === null) return;
 
-        const trimmed = input.trim().slice(0, 60);
-        const updatedNote = {
-            initialName: currentNote.initialName || liveName || 'Athlete',
-            nickname: trimmed
+        if (targetNameElem) targetNameElem.textContent = liveName;
+        input.value = currentNick;
+
+        const syncMeta = () => {
+            const len = input.value.length;
+            if (countElem) countElem.textContent = `${len} / 60`;
+            if (clearBtn) clearBtn.classList.toggle('hidden', len === 0);
         };
-        friendNotes[friendUid] = updatedNote;
+        syncMeta();
 
-        try {
-            await setDoc(
-                doc(db, "users", auth.currentUser.uid, "private", "data"),
-                { friendNotes: { [friendUid]: updatedNote } },
-                { merge: true }
-            );
-            renderCurrentFriends();
-            if (typeof renderLeaderboard === 'function') renderLeaderboard();
-            showNotification(trimmed ? `Nickname saved as "${trimmed}"` : 'Nickname cleared.', 'info');
-        } catch (e) {
-            console.error("Error saving nickname:", e);
-            showNotification('Failed to save nickname.', 'error');
+        const cleanupAndClose = () => {
+            overlay.classList.add('hidden');
+            document.removeEventListener('keydown', onKeyDown);
+        };
+
+        const saveNickname = async () => {
+            const trimmed = input.value.trim().slice(0, 60);
+            const updatedNote = {
+                initialName: currentNote.initialName || liveName || 'Athlete',
+                nickname: trimmed
+            };
+            const originalText = saveBtn.textContent;
+            saveBtn.disabled = true;
+            saveBtn.textContent = 'Saving...';
+
+            try {
+                friendNotes[friendUid] = updatedNote;
+                await setDoc(
+                    doc(db, "users", auth.currentUser.uid, "private", "data"),
+                    { friendNotes: { [friendUid]: updatedNote } },
+                    { merge: true }
+                );
+                cleanupAndClose();
+                renderCurrentFriends();
+                if (typeof renderLeaderboard === 'function') renderLeaderboard();
+                showNotification(trimmed ? `Nickname saved as "${trimmed}"` : 'Nickname cleared.', 'info');
+            } catch (e) {
+                console.error("Error saving nickname:", e);
+                showNotification('Failed to save nickname.', 'error');
+            } finally {
+                saveBtn.disabled = false;
+                saveBtn.textContent = originalText;
+            }
+        };
+
+        const onKeyDown = (e) => {
+            if (e.key === 'Escape') {
+                e.preventDefault();
+                cleanupAndClose();
+            } else if (e.key === 'Enter' && document.activeElement === input) {
+                e.preventDefault();
+                saveNickname();
+            }
+        };
+
+        input.oninput = syncMeta;
+        if (clearBtn) {
+            clearBtn.onclick = () => {
+                input.value = '';
+                syncMeta();
+                input.focus();
+            };
         }
+        if (closeBtn) closeBtn.onclick = cleanupAndClose;
+        if (cancelBtn) cancelBtn.onclick = cleanupAndClose;
+        saveBtn.onclick = saveNickname;
+        overlay.onclick = (e) => {
+            if (e.target === overlay) cleanupAndClose();
+        };
+
+        document.addEventListener('keydown', onKeyDown);
+        overlay.classList.remove('hidden');
+        setTimeout(() => {
+            input.focus();
+            input.select();
+        }, 30);
     };
 
     window.acceptFriendRequest = async (senderUid) => {
@@ -9271,7 +9335,62 @@ document.addEventListener('DOMContentLoaded', () => {
                 return `<div class="podium-avatar-wrap"><div class="podium-ring is-empty"><div class="podium-avatar-inner is-empty">-</div></div></div>`;
             }
             const crownSvg = rankNum === '1'
-                ? `<svg class="podium-crown" viewBox="0 0 64 40" aria-hidden="true"><defs><linearGradient id="podium-crown-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6c8"/><stop offset=".5" stop-color="#f1c232"/><stop offset="1" stop-color="#9a6f08"/></linearGradient></defs><path d="M4 34 L8 10 L22 22 L32 4 L42 22 L56 10 L60 34 Z" fill="url(#podium-crown-grad)" stroke="#6b4a05" stroke-width="2" stroke-linejoin="round"/><rect x="4" y="32" width="56" height="6" rx="2" fill="#d4a017" stroke="#6b4a05" stroke-width="2"/><circle cx="32" cy="35" r="2.2" fill="#e0245e"/><circle cx="16" cy="35" r="1.6" fill="#2a9df4"/><circle cx="48" cy="35" r="1.6" fill="#2a9df4"/></svg>`
+                ? `<svg class="podium-crown" viewBox="0 0 120 76" aria-hidden="true">
+                    <defs>
+                        <linearGradient id="podium-crown-body" x1="0" y1="0" x2="1" y2="0">
+                            <stop offset="0%" stop-color="#8b5e0b"/>
+                            <stop offset="22%" stop-color="#d8a637"/>
+                            <stop offset="48%" stop-color="#fff1ad"/>
+                            <stop offset="72%" stop-color="#e3b13d"/>
+                            <stop offset="100%" stop-color="#7c5208"/>
+                        </linearGradient>
+                        <linearGradient id="podium-crown-back" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#c9962b"/>
+                            <stop offset="100%" stop-color="#5d3d05"/>
+                        </linearGradient>
+                        <linearGradient id="podium-crown-rim" x1="0" y1="0" x2="1" y2="0">
+                            <stop offset="0%" stop-color="#a87918"/>
+                            <stop offset="50%" stop-color="#fff8d4"/>
+                            <stop offset="100%" stop-color="#9e7014"/>
+                        </linearGradient>
+                        <radialGradient id="podium-crown-orb" cx="35%" cy="32%" r="65%">
+                            <stop offset="0%" stop-color="#fffbe0"/>
+                            <stop offset="42%" stop-color="#f2c44d"/>
+                            <stop offset="82%" stop-color="#9f6f10"/>
+                            <stop offset="100%" stop-color="#5f3e04"/>
+                        </radialGradient>
+                        <linearGradient id="podium-crown-shine-grad" x1="0" y1="0" x2="1" y2="0.2">
+                            <stop offset="0%" stop-color="rgba(255,255,255,0)"/>
+                            <stop offset="45%" stop-color="rgba(255,255,255,0.65)"/>
+                            <stop offset="55%" stop-color="rgba(255,255,255,0.65)"/>
+                            <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
+                        </linearGradient>
+                        <clipPath id="podium-crown-clip">
+                            <path d="M16 20 Q28 42 36 41 Q48 39 60 12 Q72 39 84 41 Q92 42 104 20 Q100 44 95 62 Q60 67 25 62 Q20 44 16 20 Z"/>
+                            <rect x="23" y="59" width="74" height="7" rx="3.5"/>
+                        </clipPath>
+                    </defs>
+                    <!-- Inner back peaks + orbs -->
+                    <path d="M24 48 L35 20 L48 45 Z" fill="url(#podium-crown-back)"/>
+                    <path d="M72 45 L85 20 L96 48 Z" fill="url(#podium-crown-back)"/>
+                    <circle cx="35" cy="19" r="5" fill="url(#podium-crown-orb)"/>
+                    <circle cx="85" cy="19" r="5" fill="url(#podium-crown-orb)"/>
+                    <!-- Main smooth curved crown body -->
+                    <path d="M16 20 Q27 45 38 43 Q50 40 60 12 Q70 40 82 43 Q93 45 104 20 Q101 44 95 62 Q60 67 25 62 Q19 44 16 20 Z" fill="url(#podium-crown-body)" stroke="#684505" stroke-width="1.2" stroke-linejoin="round"/>
+                    <!-- Curved metallic arch rim -->
+                    <path d="M16 20 Q27 45 38 43 Q50 40 60 12 Q70 40 82 43 Q93 45 104 20" fill="none" stroke="url(#podium-crown-rim)" stroke-width="2.4" stroke-linecap="round"/>
+                    <!-- Curved bottom rim band -->
+                    <rect x="23" y="59" width="74" height="7" rx="3.5" fill="url(#podium-crown-body)" stroke="#684505" stroke-width="1.1"/>
+                    <line x1="27" y1="61.2" x2="93" y2="61.2" stroke="#fff7ca" stroke-width="1.1" stroke-linecap="round" opacity="0.75"/>
+                    <!-- Front 3 spherical orbs -->
+                    <circle cx="16" cy="20" r="6" fill="url(#podium-crown-orb)"/>
+                    <circle cx="60" cy="12" r="6.8" fill="url(#podium-crown-orb)"/>
+                    <circle cx="104" cy="20" r="6" fill="url(#podium-crown-orb)"/>
+                    <!-- Slow animated gold shine sweep -->
+                    <g clip-path="url(#podium-crown-clip)">
+                        <rect class="podium-crown-shine" x="-50" y="-10" width="46" height="96" fill="url(#podium-crown-shine-grad)"/>
+                    </g>
+                </svg>`
                 : '';
 
             if (members.length === 1) {

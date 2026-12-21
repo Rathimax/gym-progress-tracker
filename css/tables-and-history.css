@@ -1252,13 +1252,27 @@ body:not(.dark-mode) .podium-friendly-note {
 
 .podium-crown {
   position: absolute;
-  top: -2.4em;
-  width: 3.6em;
-  filter: drop-shadow(0 0.2em 0.25em rgba(0, 0, 0, 0.5));
+  top: -2.65em;
+  width: 4.15em;
+  filter: drop-shadow(0 0.22em 0.28em rgba(0, 0, 0, 0.55));
+}
+
+.podium-crown-shine {
+  animation: podiumCrownSweep 5.5s ease-in-out infinite;
+}
+
+@keyframes podiumCrownSweep {
+  0%, 58% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(220px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .podium-ring { animation: none; }
+  .podium-ring,
+  .podium-crown-shine { animation: none; }
   .podium-step,
   .podium-avatar-wrap,
   .podium-front::after,
@@ -1604,6 +1618,152 @@ body.no-scroll {
 .social-btn-nickname:not(:disabled):hover {
   color: var(--accent-end);
   border-color: var(--accent-end);
+}
+
+/* Custom Friend Nickname Modal */
+.nickname-modal-card {
+  text-align: left !important;
+  max-width: 410px !important;
+  width: 92% !important;
+  padding: 1.4rem 1.5rem !important;
+  border-radius: 22px !important;
+  box-sizing: border-box;
+}
+
+.nickname-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.45rem;
+}
+
+.nickname-modal-title {
+  margin: 0 !important;
+  font-size: 1.12rem !important;
+  font-weight: 800;
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.nickname-modal-title i {
+  color: var(--accent-end, #f7797d);
+  font-size: 1.15rem;
+}
+
+.nickname-modal-close {
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 32px !important;
+  padding: 0 !important;
+  border-radius: 10px !important;
+  background: var(--input-bg) !important;
+  border: 1px solid var(--card-border) !important;
+  color: var(--text-light) !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  cursor: pointer;
+  margin: 0 !important;
+  box-shadow: none !important;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.nickname-modal-close:hover {
+  color: var(--text) !important;
+  border-color: var(--accent-end) !important;
+}
+
+.nickname-modal-subtitle {
+  margin: 0 0 1rem !important;
+  font-size: 0.84rem !important;
+  color: var(--text-light);
+  line-height: 1.45;
+}
+
+.nickname-modal-subtitle strong {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.nickname-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.nickname-modal-input {
+  width: 100%;
+  height: 44px;
+  padding: 0 2.3rem 0 0.9rem;
+  border-radius: 12px;
+  border: 1px solid var(--card-border);
+  background: var(--input-bg);
+  color: var(--text);
+  font-size: 0.92rem;
+  font-weight: 600;
+  box-sizing: border-box;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.nickname-modal-input:focus {
+  border-color: var(--accent-end);
+  box-shadow: 0 0 0 3px rgba(247, 121, 125, 0.16);
+}
+
+.nickname-clear-btn {
+  position: absolute;
+  right: 0.55rem;
+  width: 26px !important;
+  height: 26px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: none !important;
+  background: transparent !important;
+  color: var(--text-light) !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.05rem;
+  cursor: pointer;
+  box-shadow: none !important;
+}
+
+.nickname-clear-btn.hidden {
+  display: none !important;
+}
+
+.nickname-clear-btn:hover {
+  color: var(--text) !important;
+}
+
+.nickname-modal-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 0.45rem 0 1.15rem;
+  font-size: 0.74rem;
+  color: var(--text-light);
+  opacity: 0.85;
+}
+
+.nickname-modal-actions {
+  display: flex;
+  gap: 0.65rem;
+  justify-content: flex-end;
+}
+
+.nickname-modal-actions button {
+  min-width: 90px;
+  height: 40px;
+  border-radius: 11px;
+  font-weight: 700;
+  font-size: 0.86rem;
 }
 
 .manage-friends-btn {
