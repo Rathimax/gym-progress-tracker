@@ -2873,28 +2873,21 @@
               <h2 class="dd-water-heading">
                 <span class="dd-heading-left"><span class="icon"><i class="ri-drop-fill"></i></span> Water Intake</span>
                 <span class="dd-water-heading-right">
-                  <button type="button" class="water-val" id="diet-water-val"
-                    title="Tap to switch units (ml / L / glasses)"
-                    aria-label="Daily water goal, tap to switch units">Goal: 2,500 ml</button>
-                  <button type="button" class="dd-water-edit-btn" id="btn-edit-water-goal" title="Edit daily water goal"
-                    aria-label="Edit daily water goal" aria-expanded="false" aria-controls="water-goal-editor">
+                  <button type="button" class="water-val" id="diet-water-val" title="Tap to switch units (ml / L / glasses)" aria-label="Daily water goal, tap to switch units">Goal: 2,500 ml</button>
+                  <button type="button" class="dd-water-edit-btn" id="btn-edit-water-goal" title="Edit daily water goal" aria-label="Edit daily water goal" aria-expanded="false" aria-controls="water-goal-editor">
                     <i class="ri-pencil-line" aria-hidden="true"></i>
                   </button>
                 </span>
               </h2>
-              <div class="dd-water-inline-editor hidden" id="water-goal-editor" role="group"
-                aria-label="Edit daily water goal">
+              <div class="dd-water-inline-editor hidden" id="water-goal-editor" role="group" aria-label="Edit daily water goal">
                 <label class="dd-water-editor-label" for="water-goal-input">Daily goal (ml)</label>
-                <input type="number" id="water-goal-input" class="dd-water-editor-input" min="500" max="8000" step="100"
-                  inputmode="numeric" placeholder="2500">
+                <input type="number" id="water-goal-input" class="dd-water-editor-input" min="500" max="8000" step="100" inputmode="numeric" placeholder="2500">
                 <button type="button" class="dd-water-editor-save" id="btn-save-water-goal">Save</button>
-                <button type="button" class="dd-water-editor-cancel" id="btn-cancel-water-goal"
-                  aria-label="Cancel editing water goal">
+                <button type="button" class="dd-water-editor-cancel" id="btn-cancel-water-goal" aria-label="Cancel editing water goal">
                   <i class="ri-close-line" aria-hidden="true"></i>
                 </button>
               </div>
-              <div class="macro-bar-bg water-bg" role="progressbar" id="diet-water-progressbar"
-                aria-label="Daily water intake progress" aria-valuemin="0" aria-valuemax="2500" aria-valuenow="0">
+              <div class="macro-bar-bg water-bg" role="progressbar" id="diet-water-progressbar" aria-label="Daily water intake progress" aria-valuemin="0" aria-valuemax="2500" aria-valuenow="0">
                 <div class="macro-bar-fill water-fill" id="diet-water-bar" style="width: 0%;"></div>
               </div>
               <div class="dd-water-meta" id="diet-water-meta">
@@ -2902,29 +2895,23 @@
                 <span class="dd-water-meta-right" id="diet-water-remaining">2,500 ml left</span>
               </div>
               <div class="dd-water-actions">
-                <button type="button" class="dd-btn-sub-water" id="btn-sub-water" title="Remove 250 ml"
-                  aria-label="Remove 250 ml water">
+                <button type="button" class="dd-btn-sub-water" id="btn-sub-water" title="Remove 250 ml" aria-label="Remove 250 ml water">
                   <i class="ri-subtract-line" aria-hidden="true"></i><span>250 ml</span>
                 </button>
-                <button type="button" class="dd-btn-add-water" id="btn-add-water" title="Add 250 ml"
-                  aria-label="Add 250 ml water">
+                <button type="button" class="dd-btn-add-water" id="btn-add-water" title="Add 250 ml" aria-label="Add 250 ml water">
                   <i class="ri-add-line" aria-hidden="true"></i><span>250 ml</span>
                 </button>
               </div>
               <div class="dd-water-presets">
-                <button type="button" class="dd-water-preset-btn dd-water-preset-custom" id="btn-toggle-custom-water"
-                  aria-expanded="false" aria-controls="water-custom-row">
+                <button type="button" class="dd-water-preset-btn dd-water-preset-custom" id="btn-toggle-custom-water" aria-expanded="false" aria-controls="water-custom-row">
                   <i class="ri-add-circle-line" aria-hidden="true"></i><span>Add Custom Amount</span>
                 </button>
               </div>
-              <div class="dd-water-inline-editor dd-water-custom-row hidden" id="water-custom-row" role="group"
-                aria-label="Add custom water amount">
+              <div class="dd-water-inline-editor dd-water-custom-row hidden" id="water-custom-row" role="group" aria-label="Add custom water amount">
                 <label class="dd-water-editor-label" for="water-custom-input">Amount (ml)</label>
-                <input type="number" id="water-custom-input" class="dd-water-editor-input" min="50" max="2500" step="50"
-                  inputmode="numeric" placeholder="e.g. 350">
+                <input type="number" id="water-custom-input" class="dd-water-editor-input" min="50" max="2500" step="50" inputmode="numeric" placeholder="e.g. 350">
                 <button type="button" class="dd-water-editor-save" id="btn-add-custom-water">Add</button>
-                <button type="button" class="dd-water-editor-cancel" id="btn-cancel-custom-water"
-                  aria-label="Cancel custom water amount">
+                <button type="button" class="dd-water-editor-cancel" id="btn-cancel-custom-water" aria-label="Cancel custom water amount">
                   <i class="ri-close-line" aria-hidden="true"></i>
                 </button>
               </div>
