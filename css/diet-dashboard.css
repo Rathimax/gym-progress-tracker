@@ -240,16 +240,16 @@
 
 .macro-bar-bg {
   width: 100%;
-  height: 12px;
-  background: rgba(0, 0, 0, 0.2);
-  border-radius: 6px;
+  height: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 999px;
   overflow: hidden;
-  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25);
 }
 
 body:not(.dark-mode) .macro-bar-bg {
-  background: rgba(0, 0, 0, 0.05);
-  box-shadow: none;
+  background: rgba(15, 23, 42, 0.07);
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.05);
 }
 
 .macro-bar-fill {
@@ -307,12 +307,18 @@ body:not(.dark-mode) .macro-bar-bg {
   background: linear-gradient(90deg, #0ea5e9, #38bdf8);
 }
 
+.water-fill.is-goal-met {
+  background: linear-gradient(90deg, #10b981, #34d399);
+}
+
 /* Water */
 .dd-water-heading {
   display: flex !important;
   justify-content: space-between !important;
   align-items: center !important;
   width: 100% !important;
+  gap: 0.75rem;
+  margin-bottom: 1rem !important;
 }
 
 .dd-water-heading .dd-heading-left {
@@ -321,43 +327,398 @@ body:not(.dark-mode) .macro-bar-bg {
   gap: 0.6rem;
 }
 
+.dd-card--water.is-goal-met .dd-heading-left .icon {
+  color: #10b981;
+}
+
+.dd-water-heading-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-shrink: 0;
+}
+
 .water-val {
+  appearance: none;
+  width: auto !important;
+  height: 30px;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(56, 189, 248, 0.2);
+  font-family: inherit;
   font-weight: 700;
-  color: var(--text-light);
-  background: rgba(14, 165, 233, 0.1);
-  padding: 4px 12px;
-  border-radius: 20px;
-  color: #0ea5e9;
-  font-size: 0.85rem;
-  letter-spacing: normal;
+  background: rgba(14, 165, 233, 0.12);
+  padding: 0 11px !important;
+  border-radius: 10px;
+  color: #38bdf8;
+  font-size: 0.82rem;
+  line-height: 1.2;
+  letter-spacing: 0;
   text-transform: none;
+  cursor: pointer;
+  margin: 0 !important;
+  box-shadow: none !important;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  white-space: nowrap;
+}
+
+.water-val:hover {
+  background: rgba(14, 165, 233, 0.2);
+  border-color: rgba(56, 189, 248, 0.35);
+}
+
+.dd-card--water.is-goal-met .water-val {
+  background: rgba(16, 185, 129, 0.14);
+  color: #34d399;
 }
 
 body:not(.dark-mode) .water-val {
   background: #e0f2fe;
+  color: #0369a1;
+}
+
+body:not(.dark-mode) .water-val:hover {
+  background: #bae6fd;
+  border-color: #7dd3fc;
+}
+
+body:not(.dark-mode) .dd-card--water.is-goal-met .water-val {
+  background: #d1fae5;
+  color: #047857;
+}
+
+.dd-water-edit-btn {
+  appearance: none;
+  width: 30px !important;
+  height: 30px;
+  flex: 0 0 30px;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-light, #94a3b8);
+  font-size: 0.88rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: none !important;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.dd-water-edit-btn:hover,
+.dd-water-edit-btn[aria-expanded="true"] {
+  background: rgba(14, 165, 233, 0.16);
+  border-color: rgba(56, 189, 248, 0.35);
+  color: #38bdf8;
+}
+
+body:not(.dark-mode) .dd-water-edit-btn {
+  background: #f1f5f9;
+  border-color: rgba(15, 23, 42, 0.08);
+  color: #475569;
+}
+
+body:not(.dark-mode) .dd-water-edit-btn:hover,
+body:not(.dark-mode) .dd-water-edit-btn[aria-expanded="true"] {
+  background: #e0f2fe;
+  border-color: #7dd3fc;
+  color: #0369a1;
+}
+
+/* Inline Editors (Daily Goal & Custom Amount) */
+.dd-water-inline-editor {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.55rem 0.65rem;
+  margin-bottom: 0.9rem;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  width: 100%;
+  box-sizing: border-box;
+  animation: waterEditorIn 0.18s ease-out;
+}
+
+@keyframes waterEditorIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.dd-water-inline-editor.dd-water-custom-row {
+  margin-top: 0.7rem;
+  margin-bottom: 0;
+}
+
+.dd-water-inline-editor.hidden {
+  display: none !important;
+}
+
+body:not(.dark-mode) .dd-water-inline-editor {
+  background: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.1);
+}
+
+.dd-water-editor-label {
+  display: inline-flex !important;
+  align-items: center;
+  width: auto !important;
+  flex: 0 0 auto;
+  font-size: 0.8rem !important;
+  font-weight: 600;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  line-height: 1.2;
+  color: var(--text-light, #94a3b8);
+  white-space: nowrap;
+  margin: 0 !important;
+}
+
+body:not(.dark-mode) .dd-water-editor-label {
+  color: #475569;
+}
+
+.dd-water-editor-input {
+  flex: 1 1 auto !important;
+  width: auto !important;
+  min-width: 96px !important;
+  height: 36px;
+  padding: 0.4rem 0.75rem !important;
+  border-radius: 10px !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  background: rgba(15, 23, 42, 0.55) !important;
+  color: #f8fafc !important;
+  font-family: inherit;
+  font-size: 0.9rem !important;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  outline: none;
+  margin: 0 !important;
+  box-shadow: none !important;
+}
+
+.dd-water-editor-input::placeholder {
+  color: rgba(148, 163, 184, 0.65);
+  font-weight: 500;
+}
+
+.dd-water-editor-input:focus {
+  border-color: #38bdf8 !important;
+  background: rgba(15, 23, 42, 0.75) !important;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2) !important;
+}
+
+body:not(.dark-mode) .dd-water-editor-input {
+  background: #ffffff !important;
+  border-color: rgba(15, 23, 42, 0.14) !important;
+  color: #0f172a !important;
+}
+
+body:not(.dark-mode) .dd-water-editor-input:focus {
+  background: #ffffff !important;
+  border-color: #0ea5e9 !important;
+  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.16) !important;
+}
+
+.dd-water-editor-save {
+  appearance: none;
+  width: auto !important;
+  flex: 0 0 auto !important;
+  height: 36px;
+  border: none;
+  border-radius: 10px;
+  padding: 0 1.05rem !important;
+  margin: 0 !important;
+  background: linear-gradient(135deg, #0ea5e9, #38bdf8);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(14, 165, 233, 0.25) !important;
+  transition: filter 0.2s ease, transform 0.15s ease;
+  white-space: nowrap;
+}
+
+.dd-water-editor-save:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.dd-water-editor-save:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.dd-water-editor-cancel {
+  appearance: none;
+  width: 36px !important;
+  height: 36px;
+  flex: 0 0 36px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-light, #94a3b8);
+  font-size: 1.05rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: none !important;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.dd-water-editor-cancel:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #f8fafc;
+}
+
+body:not(.dark-mode) .dd-water-editor-cancel {
+  border-color: rgba(15, 23, 42, 0.1);
+  color: #475569;
+}
+
+body:not(.dark-mode) .dd-water-editor-cancel:hover {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+/* Richer Progress Meta Row */
+.dd-water-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-light, #94a3b8);
+}
+
+.dd-water-meta-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.dd-card--water.is-goal-met .dd-water-meta-left {
+  color: #34d399;
+}
+
+body:not(.dark-mode) .dd-water-meta {
+  color: #64748b;
+}
+
+body:not(.dark-mode) .dd-card--water.is-goal-met .dd-water-meta-left {
+  color: #047857;
+}
+
+.dd-water-meta-right {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .dd-water-actions {
   display: flex;
-  gap: 1rem;
-  margin-top: 2rem;
+  gap: 0.85rem;
+  margin-top: 1.25rem;
   width: 100%;
 }
 
 .dd-btn-add-water,
 .dd-btn-sub-water {
   flex: 1;
-  padding: 1rem;
+  padding: 0.88rem 1rem;
   border-radius: 12px;
-  font-size: 1rem;
+  font-size: 0.96rem;
   font-weight: 600;
   cursor: pointer;
   box-shadow: none;
-  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease;
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
+}
+
+.dd-btn-sub-water:disabled,
+.dd-btn-add-water:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+/* Custom Amount Trigger */
+.dd-water-presets {
+  display: flex;
+  margin-top: 0.65rem;
+  width: 100%;
+}
+
+.dd-water-preset-btn {
+  appearance: none;
+  width: 100%;
+  min-width: 0;
+  padding: 0.6rem 0.9rem !important;
+  margin: 0 !important;
+  border-radius: 11px;
+  border: 1px dashed rgba(56, 189, 248, 0.28);
+  background: rgba(14, 165, 233, 0.05);
+  color: #7dd3fc;
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  line-height: 1.2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  box-shadow: none !important;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+}
+
+.dd-water-preset-btn:hover:not(:disabled),
+.dd-water-preset-btn[aria-expanded="true"] {
+  background: rgba(14, 165, 233, 0.14);
+  border-style: solid;
+  border-color: rgba(56, 189, 248, 0.45);
+  color: #e0f2fe;
+}
+
+.dd-water-preset-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+body:not(.dark-mode) .dd-water-preset-btn {
+  background: #f8fafc;
+  border-color: rgba(14, 165, 233, 0.35);
+  color: #0369a1;
+}
+
+body:not(.dark-mode) .dd-water-preset-btn:hover:not(:disabled),
+body:not(.dark-mode) .dd-water-preset-btn[aria-expanded="true"] {
+  background: #e0f2fe;
+  border-style: solid;
+  border-color: #7dd3fc;
+  color: #0c4a6e;
+}
+
+.water-val:focus-visible,
+.dd-water-edit-btn:focus-visible,
+.dd-water-preset-btn:focus-visible,
+.dd-water-editor-save:focus-visible,
+.dd-water-editor-cancel:focus-visible,
+.dd-btn-add-water:focus-visible,
+.dd-btn-sub-water:focus-visible {
+  outline: 2px solid #38bdf8;
+  outline-offset: 2px;
 }
 
 /* Add Button (+250ml) */
@@ -506,16 +867,61 @@ body:not(.dark-mode) .dd-btn-sub-water:not(:disabled):hover {
     margin-bottom: 0.75rem;
   }
   .water-val {
+    height: 26px;
+    font-size: 0.78rem;
+    padding: 0 9px !important;
+    border-radius: 8px;
+  }
+  .dd-water-edit-btn {
+    width: 26px !important;
+    height: 26px;
+    flex: 0 0 26px;
     font-size: 0.8rem;
-    padding: 2px 10px;
+    border-radius: 8px;
+  }
+  .dd-water-meta {
+    font-size: 0.72rem;
+    margin-top: 0.5rem;
   }
   .dd-water-actions {
-    margin-top: 1.2rem;
+    margin-top: 0.9rem;
     gap: 0.5rem;
   }
   .dd-btn-add-water, .dd-btn-sub-water {
-    padding: 0.6rem;
+    padding: 0.62rem;
     font-size: 0.85rem;
     border-radius: 10px;
+  }
+  .dd-water-presets {
+    gap: 0.4rem;
+    margin-top: 0.5rem;
+  }
+  .dd-water-preset-btn {
+    font-size: 0.78rem;
+    padding: 0.5rem 0.75rem !important;
+    border-radius: 9px;
+  }
+  .dd-water-inline-editor {
+    padding: 0.45rem 0.5rem;
+    gap: 0.4rem;
+  }
+  .dd-water-editor-label {
+    font-size: 0.72rem !important;
+  }
+  .dd-water-editor-input {
+    height: 34px;
+    min-width: 72px !important;
+    font-size: 0.84rem !important;
+    padding: 0.35rem 0.55rem !important;
+  }
+  .dd-water-editor-save {
+    height: 34px;
+    padding: 0 0.8rem !important;
+    font-size: 0.78rem;
+  }
+  .dd-water-editor-cancel {
+    width: 34px !important;
+    height: 34px;
+    flex: 0 0 34px !important;
   }
 }

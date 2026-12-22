@@ -10,9 +10,9 @@
 @import url('./css/upgrades-and-tactile.css?v=56');
 /* @import url('./css/routines.css?v=79'); - Loaded directly in index.html */
 @import url('./css/medals-and-themes.css?v=64');
-@import url('./css/muscle-heatmap.css?v=55');
+@import url('./css/muscle-heatmap.css?v=57');
 @import url('./css/bmi-ai-pr.css?v=61');
-@import url('./css/diet-dashboard.css?v=57');
+@import url('./css/diet-dashboard.css?v=61');
 @import url('./css/diet-log-meal.css?v=63');
 @import url('./css/add-meal.css?v=68');
 @import url('./css/food-database.css?v=29');
@@ -153,6 +153,7 @@
   border-radius: 9999px !important;
   flex: 0 1 auto !important;
 }
+
 .nav-pill .nav-item .icon {
   display: inline-flex !important;
   align-items: center !important;
@@ -162,6 +163,7 @@
   font-size: 1.1rem !important;
   line-height: 1 !important;
 }
+
 .nav-pill .nav-item .icon i {
   line-height: 1 !important;
   display: block !important;
@@ -170,9 +172,17 @@
 
 /* Skeleton Loader */
 @keyframes skeletonPulse {
-  0% { opacity: 0.6; }
-  50% { opacity: 0.3; }
-  100% { opacity: 0.6; }
+  0% {
+    opacity: 0.6;
+  }
+
+  50% {
+    opacity: 0.3;
+  }
+
+  100% {
+    opacity: 0.6;
+  }
 }
 
 .skeleton-row td {
@@ -194,6 +204,7 @@
   border-radius: 50%;
   animation: skeletonPulse 1.5s ease-in-out infinite;
 }
+
 /* Cropper.js Circular Mask Overrides */
 .cropper-view-box,
 .cropper-face {

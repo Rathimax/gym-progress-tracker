@@ -103,7 +103,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.addEventListener('click', initHistoryTrap, { once: true, capture: true });
     document.addEventListener('touchstart', initHistoryTrap, { once: true, capture: true });
 
-    window.addEventListener('popstate', function(event) {
+    window.addEventListener('popstate', function (event) {
         if (window.location.hash !== '#app') {
             // Use custom confirm overlay instead of native confirm
             const overlay = document.getElementById('custom-confirm-overlay');
@@ -121,7 +121,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 const handleCancel = () => {
                     overlay.classList.add('hidden');
-                    btnCancel.textContent = "Cancel"; 
+                    btnCancel.textContent = "Cancel";
                     btnOk.textContent = "Confirm";
                     initHistoryTrap();
                     cleanup();
@@ -313,7 +313,7 @@ document.addEventListener('DOMContentLoaded', () => {
         bmiResultsArea: document.getElementById('bmi-results-area'),
         bmiValue: document.getElementById('bmi-value'),
         bmiCategory: document.getElementById('bmi-category'),
-        
+
         // AI Diet Plan Elements
         btnGenerateDietPlan: document.getElementById('btn-generate-diet-plan'),
         btnGenerateDietPlanBf: document.getElementById('btn-generate-diet-plan-bf'),
@@ -335,7 +335,7 @@ document.addEventListener('DOMContentLoaded', () => {
         btnCancelDietPlan: document.getElementById('btn-cancel-diet-plan'),
         btnConfirmDietPlan: document.getElementById('btn-confirm-diet-plan'),
 
-        
+
         aiDietPlanCard: document.getElementById('ai-diet-plan-card'),
         btnCloseDietPlan: document.getElementById('btn-close-diet-plan'),
         aiPlanSummary: document.getElementById('ai-plan-summary'),
@@ -343,7 +343,7 @@ document.addEventListener('DOMContentLoaded', () => {
         aiPlanMacros: document.getElementById('ai-plan-macros'),
         aiPlanMeals: document.getElementById('ai-plan-meals'),
         aiPlanNotes: document.getElementById('ai-plan-notes'),
-        
+
         pastPlansHeader: document.getElementById('past-plans-header'),
         pastPlansToggleIcon: document.getElementById('past-plans-toggle-icon'),
         pastPlansContent: document.getElementById('past-plans-content'),
@@ -729,7 +729,7 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('confirm-message').textContent = message;
         const btnOk = document.getElementById('btn-confirm-ok');
         const btnCancel = document.getElementById('btn-confirm-cancel');
-        
+
         btnCancel.textContent = "Cancel";
         btnOk.textContent = "Confirm";
 
@@ -846,17 +846,17 @@ document.addEventListener('DOMContentLoaded', () => {
     // ==========================================
     // 4. DATABASE FUNCTIONS
     // ==========================================
-    const addWorkoutToServer = async (workout) => { 
-        const user = auth.currentUser; 
-        if (!user) throw new Error("No user"); 
-        const docRef = await addDoc(collection(db, "workouts"), { ...workout, userId: user.uid }); 
-        
+    const addWorkoutToServer = async (workout) => {
+        const user = auth.currentUser;
+        if (!user) throw new Error("No user");
+        const docRef = await addDoc(collection(db, "workouts"), { ...workout, userId: user.uid });
+
         // Update Social PR
         if (window.updateSocialPR) {
             await window.updateSocialPR(workout.exercise, parseFloat(workout.weight));
         }
 
-        return docRef.id; 
+        return docRef.id;
     };
     const addBodyWeightToServer = async (entry) => { const user = auth.currentUser; if (!user) throw new Error("No user"); const docRef = await addDoc(collection(db, "bodyweight"), { ...entry, userId: user.uid }); return docRef.id; };
     const loadDataFromServer = async () => {
@@ -887,15 +887,15 @@ document.addEventListener('DOMContentLoaded', () => {
     // 5. UI & CALCULATIONS
     // ==========================================
     const calculateCalories = (workout) => { const intensity = EXERCISE_INTENSITY_FACTORS[workout.exercise] || EXERCISE_INTENSITY_FACTORS['default']; let duration = (workout.durationMinutes || 0) + ((workout.durationSeconds || 0) / 60); if (duration === 0) duration = (workout.sets || 1) * 1.5; return duration * intensity; };
-    const calculatePRs = () => { 
-        prMap = {}; prDates = {}; 
-        data.forEach(w => { 
-            if (w.weight && (!prMap[w.exercise] || w.weight > prMap[w.exercise])) { 
-                prMap[w.exercise] = w.weight; 
-                prDates[w.exercise] = w.date; 
-            } 
+    const calculatePRs = () => {
+        prMap = {}; prDates = {};
+        data.forEach(w => {
+            if (w.weight && (!prMap[w.exercise] || w.weight > prMap[w.exercise])) {
+                prMap[w.exercise] = w.weight;
+                prDates[w.exercise] = w.date;
+            }
         });
-        
+
         // Ensure social PRs are strictly synchronized with actual history PRs
         if (currentUserProfile) {
             let changed = false;
@@ -1036,7 +1036,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Update dynamic legend caption
         const scaleCaption = document.getElementById('heatmap-scale-caption');
-        if (scaleCaption) scaleCaption.textContent = `Brighter = more sets in the last ${days} days`;
+        if (scaleCaption) scaleCaption.textContent = `Deeper red = more sets in the last ${days} days`;
 
         // Store latest volume & range for interactive tooltip
         window._heatmapMuscleVolume = muscleVolume;
@@ -1272,7 +1272,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <p style="color:#aaa; font-size:1.2rem;">You've reached a new rank in ${exercise}!</p>
         `;
         document.body.appendChild(overlay);
-        
+
         // Use confetti if available
         if (window.confetti) {
             const colors = {
@@ -1305,7 +1305,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const triggerMultiTierCelebration = (upgrades) => {
         celebrationQueue.length = 0;
-        
+
         const existing = document.getElementById('multi-tier-overlay');
         if (existing) {
             existing.remove();
@@ -1439,10 +1439,10 @@ document.addEventListener('DOMContentLoaded', () => {
         const initialCount = 5;
         const needsPagination = sortedPRs.length > initialCount;
         const displayedPRs = showAllPRs ? sortedPRs : sortedPRs.slice(0, initialCount);
-        
+
         let leaguesHtml = '';
         const pendingTierUpgrades = [];
-        
+
         if (userBw) {
             sortedPRs.forEach(([ex, wt]) => {
                 const tierInfo = getLiftTier(ex, wt, userBw, userPreferences.strengthStandard || 'average');
@@ -1506,7 +1506,7 @@ document.addEventListener('DOMContentLoaded', () => {
             } else {
                 dashboardContainer.innerHTML = '<div style="text-align:center; padding: 2rem; color: var(--text-light);">Log more compound lifts to see your strength tiers.</div>';
             }
-            
+
             // Re-apply search filter if active
             const searchInput = document.getElementById('league-search-input');
             if (searchInput && searchInput.value) {
@@ -1563,10 +1563,10 @@ document.addEventListener('DOMContentLoaded', () => {
             const toggleBtn = document.createElement('button');
             toggleBtn.id = 'btn-toggle-prs';
             toggleBtn.className = 'pr-toggle-btn';
-            toggleBtn.innerHTML = showAllPRs ? 
-                `Show Less <i class="ri-arrow-up-s-line"></i>` : 
+            toggleBtn.innerHTML = showAllPRs ?
+                `Show Less <i class="ri-arrow-up-s-line"></i>` :
                 `Show All PRs (${sortedPRs.length}) <i class="ri-arrow-down-s-line"></i>`;
-            
+
             toggleBtn.onclick = () => {
                 if (!showAllPRs && elements.prList && elements.prList.offsetHeight > 0) {
                     prListCollapsedHeight = elements.prList.offsetHeight;
@@ -1574,7 +1574,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 showAllPRs = !showAllPRs;
                 updatePRSection();
             };
-            
+
             if (prSection) {
                 prSection.after(toggleBtn);
             } else {
@@ -1603,7 +1603,7 @@ document.addEventListener('DOMContentLoaded', () => {
             filtered = filtered.filter(d => d.date.split('T')[0] === filterDate);
             isFiltered = true;
             const dateObj = new Date(filterDate);
-            statusMessage = filterEx 
+            statusMessage = filterEx
                 ? `Showing <strong>${filterEx}</strong> on <strong>${dateObj.toLocaleDateString()}</strong>`
                 : `Showing workouts on <strong>${dateObj.toLocaleDateString()}</strong>`;
         }
@@ -1619,8 +1619,8 @@ document.addEventListener('DOMContentLoaded', () => {
         // 2. Generate Dates for Scroller (Last 14 days)
         const dateItems = [];
         const today = new Date();
-        today.setHours(0,0,0,0);
-        
+        today.setHours(0, 0, 0, 0);
+
         for (let i = 0; i < 14; i++) {
             const d = new Date(today);
             d.setDate(today.getDate() - i);
@@ -1670,7 +1670,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // 5. Re-attach listeners
         historySelect.addEventListener('change', updateFilteredHistory);
-        
+
         // Date Scroller Clicks
         document.querySelectorAll('.date-item').forEach(item => {
             item.addEventListener('click', () => {
@@ -1689,7 +1689,7 @@ document.addEventListener('DOMContentLoaded', () => {
             calBtn.addEventListener('click', () => dateInput.showPicker());
         }
         dateInput.addEventListener('change', updateHistory);
-        
+
         // Clear Filters
         const clearBtn = document.getElementById('btn-clear-history-filters');
         if (clearBtn) {
@@ -1926,7 +1926,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const container = document.createElement('div'); container.className = 'custom-select-wrapper';
         const trigger = document.createElement('div'); trigger.className = 'custom-select-trigger';
         const selected = selectElement.options[selectElement.selectedIndex];
-        
+
         const SUMO_SVG = `<svg width="1.25em" height="1.25em" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" style="margin-right:8px; display:inline-block; vertical-align:middle; flex-shrink:0;">
           <circle cx="15" cy="40" r="4" fill="#e0bcae"/>
           <circle cx="49" cy="40" r="4" fill="#e0bcae"/>
@@ -1945,7 +1945,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const color = opt.dataset.iconColor ? `color:${opt.dataset.iconColor};` : '';
             return `<i class="${opt.dataset.icon}" style="margin-right:8px;${color}"></i>`;
         };
-        
+
         trigger.innerHTML = `<span class="trigger-text" style="display:flex;align-items:center;">${getIconHtml(selected)}${selected ? selected.textContent : 'Select...'}</span><i class="ri-arrow-down-s-line"></i>`;
 
         const optionsDiv = document.createElement('div'); optionsDiv.className = 'custom-options';
@@ -1953,8 +1953,8 @@ document.addEventListener('DOMContentLoaded', () => {
         // Search
         if (selectElement.options.length > 5 && !selectElement.classList.contains('no-search') && selectElement.id !== 'recipe-weight-unit') {
             const sBox = document.createElement('div'); sBox.className = 'dropdown-search-container';
-            const sInp = document.createElement('input'); 
-            sInp.className = 'dropdown-search-input'; 
+            const sInp = document.createElement('input');
+            sInp.className = 'dropdown-search-input';
             sInp.placeholder = '🔍 Search...';
             sInp.id = `${selectElement.id || 'select'}-search-input`;
             sInp.name = `${selectElement.id || 'select'}-search`;
@@ -1979,7 +1979,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     div.addEventListener('click', () => {
                         selectElement.value = opt.value; selectElement.dispatchEvent(new Event('change'));
                         const textSpan = trigger.querySelector('.trigger-text');
-                        if (textSpan) textSpan.innerHTML = `${getIconHtml(opt)}${opt.textContent}`; 
+                        if (textSpan) textSpan.innerHTML = `${getIconHtml(opt)}${opt.textContent}`;
                         container.classList.remove('open');
                         optionsDiv.classList.remove('open');
 
@@ -2008,7 +2008,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     optionsDiv.querySelectorAll('.custom-option').forEach(o => o.classList.remove('selected'));
                     div.classList.add('selected');
                     const textSpan = trigger.querySelector('.trigger-text');
-                    if (textSpan) textSpan.innerHTML = `${getIconHtml(child)}${child.textContent}`; 
+                    if (textSpan) textSpan.innerHTML = `${getIconHtml(child)}${child.textContent}`;
                     container.classList.remove('open');
                     optionsDiv.classList.remove('open');
                     if (selectElement.id === 'exercise-select') handleAutoFill(child.value);
@@ -2017,8 +2017,8 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
 
-        trigger.addEventListener('click', e => { 
-            e.stopPropagation(); 
+        trigger.addEventListener('click', e => {
+            e.stopPropagation();
             // Close other open placeholders
             document.querySelectorAll('.custom-select-wrapper.open').forEach(c => {
                 if (c !== container) {
@@ -2026,17 +2026,17 @@ document.addEventListener('DOMContentLoaded', () => {
                     const opts = c.querySelector('.custom-options');
                     if (opts) opts.classList.remove('open');
                 }
-            }); 
-            container.classList.toggle('open'); 
+            });
+            container.classList.toggle('open');
             optionsDiv.classList.toggle('open');
-            if (container.classList.contains('open')) { 
-                const inp = container.querySelector('input'); 
-                if (inp) setTimeout(() => inp.focus(), 100); 
-            } 
+            if (container.classList.contains('open')) {
+                const inp = container.querySelector('input');
+                if (inp) setTimeout(() => inp.focus(), 100);
+            }
         });
-        document.addEventListener('click', e => { 
+        document.addEventListener('click', e => {
             if (!container.contains(e.target)) {
-                container.classList.remove('open'); 
+                container.classList.remove('open');
                 optionsDiv.classList.remove('open');
             }
         });
@@ -2870,7 +2870,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (elements.aiPlanSummary) elements.aiPlanSummary.textContent = p.summary || '';
                 if (elements.aiPlanCalories) elements.aiPlanCalories.textContent = `${p.dailyCalorieTarget || 0} kcal`;
                 if (elements.aiPlanMacros) elements.aiPlanMacros.textContent = `${p.macros?.protein_g || 0}g P | ${p.macros?.carbs_g || 0}g C | ${p.macros?.fats_g || 0}g F`;
-                
+
                 if (elements.aiPlanMeals) {
                     const totalTargetCals = Number(p.dailyCalorieTarget) || (p.meals || []).reduce((acc, cur) => acc + (Number(cur.approxCalories) || 0), 0) || 2000;
                     const totalProtein = Number(p.macros?.protein_g) || 0;
@@ -2880,7 +2880,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     elements.aiPlanMeals.innerHTML = (p.meals || []).map(m => {
                         const mealCals = Number(m.approxCalories) || 0;
                         const ratio = totalTargetCals > 0 ? (mealCals / totalTargetCals) : (1 / Math.max(1, (p.meals || []).length));
-                        
+
                         // Use meal-specific macros if provided, otherwise compute proportional macros from daily targets
                         const pG = (m.macros && typeof m.macros.protein_g === 'number' && m.macros.protein_g > 0)
                             ? m.macros.protein_g
@@ -2975,7 +2975,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                         const metaParts = [dateStr, cleanGoal];
                         if (cleanType && cleanType.toLowerCase() !== 'any') metaParts.push(cleanType);
-                        
+
                         html += `
                         <div class="past-plan-item ${isActive ? 'is-active' : ''}" data-plan-id="${docSnap.id}" onclick='window.renderPastPlan(${JSON.stringify(d).replace(/'/g, "&#39;")})'>
                             <div class="past-plan-info">
@@ -3128,7 +3128,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     await executeDeletion();
                 }
             };
-            
+
             window.renderPastPlan = (d) => {
                 renderActiveDietPlan(d);
                 document.querySelectorAll('.past-plan-item').forEach(el => {
@@ -3169,7 +3169,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                         hiddenInput.value = val;
                         triggerText.textContent = text;
-                        
+
                         options.forEach(opt => opt.classList.remove('selected'));
                         option.classList.add('selected');
 
@@ -3193,7 +3193,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     const w = parseFloat(pd.weight || userPreferences.weight || 0);
                     const age = parseInt(pd.age || userPreferences.age || 25, 10);
                     const gender = pd.gender || userPreferences.gender || 'Unknown';
-                    
+
                     if (h > 0 && w > 0) {
                         const bmi = (w / ((h / 100) * (h / 100))).toFixed(1);
                         let cat = 'Normal weight';
@@ -3214,7 +3214,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         return showNotification("Please enter your height and weight in Settings or Tools first.", "info");
                     }
                 }
-                
+
                 const lastGen = userPreferences.lastPlanGenerationTime;
                 if (lastGen) {
                     const now = Date.now();
@@ -3424,7 +3424,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     }
                 });
             }
-            
+
             if (elements.pastPlansHeader) {
                 elements.pastPlansHeader.addEventListener('click', () => {
                     elements.pastPlansContent.classList.toggle('hidden');
@@ -3518,29 +3518,29 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
             }
         });
-        elements.bwForm.addEventListener('submit', async (e) => { 
-            e.preventDefault(); 
-            const w = parseFloat(elements.bwInput.value); 
-            if (w) { 
+        elements.bwForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const w = parseFloat(elements.bwInput.value);
+            if (w) {
                 const btn = elements.bwForm.querySelector('button[type="submit"]');
                 const origTxt = btn.innerHTML;
                 btn.innerHTML = '<i class="ri-scales-3-fill" style="display:inline-block; animation: icon-weigh 0.6s ease-in-out;"></i> Logged!';
                 btn.disabled = true;
                 if (navigator.vibrate) navigator.vibrate(50);
-                
-                const id = await addBodyWeightToServer({ weight: w, date: elements.bwDate.value }); 
-                bwData.push({ id, weight: w, date: elements.bwDate.value }); 
-                bwData.sort((a, b) => new Date(a.date) - new Date(b.date)); 
-                updateAllUI(); 
-                showNotification("Logged."); 
-                
+
+                const id = await addBodyWeightToServer({ weight: w, date: elements.bwDate.value });
+                bwData.push({ id, weight: w, date: elements.bwDate.value });
+                bwData.sort((a, b) => new Date(a.date) - new Date(b.date));
+                updateAllUI();
+                showNotification("Logged.");
+
                 if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
-                
+
                 setTimeout(() => {
                     btn.innerHTML = origTxt;
                     btn.disabled = false;
                 }, 1200);
-            } 
+            }
         });
 
         // Exercise data export (workouts)
@@ -4320,72 +4320,300 @@ document.addEventListener('DOMContentLoaded', () => {
             if (elements.dietFatBar) elements.dietFatBar.style.width = Math.min(100, (totalFat / fGoal) * 100) + '%';
         };
 
-        const renderDietWater = (totalMl) => {
-            currentWaterMl = Math.max(0, totalMl); // Keep state in sync with Firestore
-            const waterGoal = 2500;
-            if (elements.dietWaterVal) elements.dietWaterVal.textContent = `${currentWaterMl} / ${waterGoal} ml`;
-            const pct = Math.min(100, (currentWaterMl / waterGoal) * 100);
-            if (elements.dietWaterBar) elements.dietWaterBar.style.width = `${pct}%`;
+        const WATER_UNIT_KEY = 'dietWaterUnit';
+        const WATER_UNITS = ['ml', 'L', 'glasses'];
+        const GLASS_ML = 250;
+        let waterDisplayUnit = (() => {
+            try {
+                const saved = localStorage.getItem(WATER_UNIT_KEY);
+                return WATER_UNITS.includes(saved) ? saved : 'ml';
+            } catch {
+                return 'ml';
+            }
+        })();
+        let isWaterRequestBusy = false;
+
+        const getWaterGoal = () => {
+            const raw = Number(userPreferences.waterTarget) || 2500;
+            return Math.max(500, Math.min(8000, Math.round(raw)));
         };
 
-        if (elements.btnAddWater) {
-            elements.btnAddWater.addEventListener('click', async () => {
-                const user = auth.currentUser;
-                if (!user) return showNotification("Please log in.", "error");
+        const formatWaterAmount = (ml, unit = waterDisplayUnit) => {
+            const safeMl = Math.max(0, Math.round(Number(ml) || 0));
+            if (unit === 'L') {
+                const liters = (safeMl / 1000).toFixed(2).replace(/\.?0+$/, '');
+                return `${liters} L`;
+            }
+            if (unit === 'glasses') {
+                const count = Math.round((safeMl / GLASS_ML) * 10) / 10;
+                return `${count} ${count === 1 ? 'glass' : 'glasses'}`;
+            }
+            return `${safeMl.toLocaleString()} ml`;
+        };
 
-                elements.btnAddWater.disabled = true;
-                elements.btnAddWater.innerHTML = '<i class="ri-drop-fill animate-droplet-fall"></i>';
+        const renderDietWater = (totalMl) => {
+            currentWaterMl = Math.max(0, Math.round(Number(totalMl) || 0)); // Keep state in sync with Firestore
+            const waterGoal = getWaterGoal();
+            const rawPct = waterGoal > 0 ? (currentWaterMl / waterGoal) * 100 : 0;
+            const barPct = Math.min(100, rawPct);
+            const pctRounded = Math.round(rawPct);
+            const goalMet = currentWaterMl >= waterGoal;
 
-                const today = getLocalDateString();
-                const result = await dietService.addWater(db, user.uid, today, 250);
+            const waterCard = document.getElementById('dd-water-card');
+            const progressBarEl = document.getElementById('diet-water-progressbar');
+            const pctEl = document.getElementById('diet-water-pct');
+            const remainingEl = document.getElementById('diet-water-remaining');
 
-                if (result.success) {
-                    const newTotal = currentWaterMl + 250;
-                    if (newTotal >= 4000) {
-                        // Water intoxication warning — 4L+ in a single day is dangerous
-                        showNotification(`⚠️ Water intoxication risk! You've logged ${newTotal}ml today. Drinking too much water too fast can be dangerous.`, 'error');
-                    } else if (newTotal >= 3000) {
-                        showNotification(`💧 Added 250ml — you're at ${newTotal}ml today. Stay mindful of your limits!`, 'info');
+            if (elements.dietWaterVal) {
+                if (waterDisplayUnit === 'L') {
+                    const goalL = (waterGoal / 1000).toFixed(2).replace(/\.?0+$/, '');
+                    elements.dietWaterVal.textContent = `Goal: ${goalL} L`;
+                } else if (waterDisplayUnit === 'glasses') {
+                    const goalG = Math.round((waterGoal / GLASS_ML) * 10) / 10;
+                    elements.dietWaterVal.textContent = `Goal: ${goalG} glasses`;
+                } else {
+                    elements.dietWaterVal.textContent = `Goal: ${waterGoal.toLocaleString()} ml`;
+                }
+            }
+
+            if (elements.dietWaterBar) {
+                elements.dietWaterBar.style.width = `${barPct}%`;
+                elements.dietWaterBar.classList.toggle('is-goal-met', goalMet);
+            }
+            if (waterCard) waterCard.classList.toggle('is-goal-met', goalMet);
+
+            if (progressBarEl) {
+                progressBarEl.setAttribute('aria-valuemax', String(waterGoal));
+                progressBarEl.setAttribute('aria-valuenow', String(currentWaterMl));
+            }
+
+            const curGlasses = Math.round((currentWaterMl / GLASS_ML) * 10) / 10;
+            const goalGlasses = Math.round((waterGoal / GLASS_ML) * 10) / 10;
+
+            if (pctEl) {
+                if (goalMet) {
+                    pctEl.innerHTML = `<i class="ri-checkbox-circle-fill" aria-hidden="true"></i> Goal reached! • ${curGlasses} / ${goalGlasses} glasses`;
+                } else {
+                    pctEl.textContent = `${pctRounded}% • ${curGlasses} / ${goalGlasses} glasses`;
+                }
+            }
+
+            if (remainingEl) {
+                if (goalMet) {
+                    const extra = currentWaterMl - waterGoal;
+                    remainingEl.textContent = extra > 0 ? `+${formatWaterAmount(extra)} over` : 'Target met';
+                } else {
+                    remainingEl.textContent = `${formatWaterAmount(waterGoal - currentWaterMl)} left`;
+                }
+            }
+
+            if (elements.btnSubWater) {
+                elements.btnSubWater.disabled = isWaterRequestBusy || currentWaterMl <= 0;
+            }
+        };
+
+        const setWaterControlsBusy = (busy) => {
+            isWaterRequestBusy = busy;
+            if (elements.btnAddWater) elements.btnAddWater.disabled = busy;
+            if (elements.btnSubWater) elements.btnSubWater.disabled = busy || currentWaterMl <= 0;
+            document.querySelectorAll('.dd-water-preset-btn').forEach(btn => {
+                btn.disabled = busy;
+            });
+            const addCustomBtn = document.getElementById('btn-add-custom-water');
+            if (addCustomBtn) addCustomBtn.disabled = busy;
+        };
+
+        const logWaterDelta = async (deltaMl, triggerEl = null, restoreHtml = null) => {
+            const user = auth.currentUser;
+            if (!user) return showNotification("Please log in.", "error");
+            if (isWaterRequestBusy) return;
+
+            const safeDelta = deltaMl < 0
+                ? -Math.min(Math.abs(deltaMl), currentWaterMl)
+                : Math.round(deltaMl);
+
+            if (safeDelta === 0) {
+                showNotification("Water intake is already at 0 ml.", "info");
+                return false;
+            }
+
+            const prevTotal = currentWaterMl;
+            const waterGoal = getWaterGoal();
+
+            setWaterControlsBusy(true);
+            if (triggerEl && restoreHtml) {
+                triggerEl.innerHTML = safeDelta > 0
+                    ? '<i class="ri-drop-fill animate-droplet-fall" aria-hidden="true"></i>'
+                    : '<i class="ri-drop-fill animate-droplet-rise" aria-hidden="true"></i>';
+            }
+
+            const today = getLocalDateString();
+            const result = await dietService.addWater(db, user.uid, today, safeDelta);
+
+            if (result.success) {
+                const newTotal = (result.data && typeof result.data.totalMl === 'number')
+                    ? Math.max(0, Math.round(result.data.totalMl))
+                    : Math.max(0, prevTotal + safeDelta);
+                renderDietWater(newTotal);
+
+                if (safeDelta > 0) {
+                    const warnHigh = Math.max(4000, waterGoal + 1000);
+                    const warnSoft = Math.max(3000, waterGoal + 500);
+                    if (newTotal >= warnHigh) {
+                        showNotification(`⚠️ Water intoxication risk! You've logged ${newTotal.toLocaleString()} ml today. Drinking too much water too fast can be dangerous.`, 'error');
+                    } else if (prevTotal < waterGoal && newTotal >= waterGoal) {
+                        showNotification(`🎉 Daily water goal reached (${newTotal.toLocaleString()} ml)!`);
+                    } else if (newTotal >= warnSoft) {
+                        showNotification(`💧 Added ${safeDelta} ml — you're at ${newTotal.toLocaleString()} ml today. Stay mindful of your limits!`, 'info');
                     } else {
-                        showNotification("Added 250ml water! 💧");
+                        showNotification(`Added ${safeDelta} ml water! 💧`);
                     }
-                    if (window.updateDietHistory) window.updateDietHistory(today);
                     checkDietGamificationAsync();
                 } else {
-                    showNotification("Failed to add water.", "error");
+                    showNotification(`Removed ${Math.abs(safeDelta)} ml water.`);
                 }
-                elements.btnAddWater.innerHTML = '<i class="ri-add-line"></i> +250 ml';
-                elements.btnAddWater.disabled = false;
+                if (window.updateDietHistory) window.updateDietHistory(today);
+            } else {
+                showNotification(safeDelta > 0 ? "Failed to add water." : "Failed to remove water.", "error");
+            }
+
+            if (triggerEl && restoreHtml) {
+                triggerEl.innerHTML = restoreHtml;
+            }
+            setWaterControlsBusy(false);
+            return result.success;
+        };
+
+        // Click the display pill to cycle units (ml / L / glasses)
+        if (elements.dietWaterVal) {
+            elements.dietWaterVal.addEventListener('click', () => {
+                const nextIdx = (WATER_UNITS.indexOf(waterDisplayUnit) + 1) % WATER_UNITS.length;
+                waterDisplayUnit = WATER_UNITS[nextIdx];
+                try {
+                    localStorage.setItem(WATER_UNIT_KEY, waterDisplayUnit);
+                } catch { }
+                renderDietWater(currentWaterMl);
+            });
+        }
+
+        // Primary Add / Subtract buttons (clean single icon + amount)
+        if (elements.btnAddWater) {
+            elements.btnAddWater.addEventListener('click', () => {
+                logWaterDelta(GLASS_ML, elements.btnAddWater, '<i class="ri-add-line" aria-hidden="true"></i><span>250 ml</span>');
             });
         }
 
         if (elements.btnSubWater) {
-            elements.btnSubWater.addEventListener('click', async () => {
-                const user = auth.currentUser;
-                if (!user) return showNotification("Please log in.", "error");
-
-                // Prevent going below zero
-                if (currentWaterMl <= 0) {
-                    showNotification("Water intake is already at 0 ml.", "info");
-                    return;
-                }
-
-                elements.btnSubWater.disabled = true;
-                elements.btnSubWater.innerHTML = '<i class="ri-drop-fill animate-droplet-rise"></i>';
-
-                const today = getLocalDateString();
-                const result = await dietService.addWater(db, user.uid, today, -250);
-
-                if (result.success) {
-                    showNotification("Removed 250ml water.");
-                    if (window.updateDietHistory) window.updateDietHistory(today);
-                } else {
-                    showNotification("Failed to remove water.", "error");
-                }
-                elements.btnSubWater.innerHTML = '<i class="ri-subtract-line"></i> -250 ml';
-                elements.btnSubWater.disabled = false;
+            elements.btnSubWater.addEventListener('click', () => {
+                logWaterDelta(-GLASS_ML, elements.btnSubWater, '<i class="ri-subtract-line" aria-hidden="true"></i><span>250 ml</span>');
             });
         }
+
+        // Inline Daily Water Goal Editor
+        const editGoalBtn = document.getElementById('btn-edit-water-goal');
+        const goalEditor = document.getElementById('water-goal-editor');
+        const goalInput = document.getElementById('water-goal-input');
+        const saveGoalBtn = document.getElementById('btn-save-water-goal');
+        const cancelGoalBtn = document.getElementById('btn-cancel-water-goal');
+
+        const toggleGoalEditor = (open) => {
+            if (!goalEditor || !editGoalBtn) return;
+            goalEditor.classList.toggle('hidden', !open);
+            editGoalBtn.setAttribute('aria-expanded', String(open));
+            if (open && goalInput) {
+                goalInput.value = getWaterGoal();
+                goalInput.focus();
+                goalInput.select();
+            }
+        };
+
+        const commitWaterGoal = () => {
+            if (!goalInput) return;
+            const parsed = parseInt(goalInput.value, 10);
+            if (!Number.isFinite(parsed) || parsed < 500 || parsed > 8000) {
+                showNotification("Enter a daily water goal between 500 and 8,000 ml.", "error");
+                goalInput.focus();
+                return;
+            }
+            userPreferences.waterTarget = parsed;
+            const settingsWaterInput = document.getElementById('setting-water-target');
+            if (settingsWaterInput) settingsWaterInput.value = parsed;
+            if (typeof savePreferences === 'function') savePreferences();
+            toggleGoalEditor(false);
+            renderDietWater(currentWaterMl);
+            showNotification(`Daily water goal updated to ${parsed.toLocaleString()} ml.`);
+        };
+
+        if (editGoalBtn) {
+            editGoalBtn.addEventListener('click', () => {
+                const isOpen = goalEditor && !goalEditor.classList.contains('hidden');
+                toggleGoalEditor(!isOpen);
+            });
+        }
+        if (saveGoalBtn) saveGoalBtn.addEventListener('click', commitWaterGoal);
+        if (cancelGoalBtn) cancelGoalBtn.addEventListener('click', () => toggleGoalEditor(false));
+        if (goalInput) {
+            goalInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    commitWaterGoal();
+                } else if (e.key === 'Escape') {
+                    toggleGoalEditor(false);
+                }
+            });
+        }
+
+        // Inline Custom Water Amount Editor
+        const toggleCustomBtn = document.getElementById('btn-toggle-custom-water');
+        const customRow = document.getElementById('water-custom-row');
+        const customInput = document.getElementById('water-custom-input');
+        const addCustomBtn = document.getElementById('btn-add-custom-water');
+        const cancelCustomBtn = document.getElementById('btn-cancel-custom-water');
+
+        const toggleCustomRow = (open) => {
+            if (!customRow || !toggleCustomBtn) return;
+            customRow.classList.toggle('hidden', !open);
+            toggleCustomBtn.setAttribute('aria-expanded', String(open));
+            if (open && customInput) {
+                customInput.value = '';
+                customInput.focus();
+            }
+        };
+
+        const commitCustomWater = async () => {
+            if (!customInput) return;
+            const parsed = parseInt(customInput.value, 10);
+            if (!Number.isFinite(parsed) || parsed < 50 || parsed > 2500) {
+                showNotification("Enter a custom amount between 50 and 2,500 ml.", "error");
+                customInput.focus();
+                return;
+            }
+            const ok = await logWaterDelta(parsed, addCustomBtn, 'Add');
+            if (ok) toggleCustomRow(false);
+        };
+
+        if (toggleCustomBtn) {
+            toggleCustomBtn.addEventListener('click', () => {
+                const isOpen = customRow && !customRow.classList.contains('hidden');
+                toggleCustomRow(!isOpen);
+            });
+        }
+        if (addCustomBtn) addCustomBtn.addEventListener('click', commitCustomWater);
+        if (cancelCustomBtn) cancelCustomBtn.addEventListener('click', () => toggleCustomRow(false));
+        if (customInput) {
+            customInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    commitCustomWater();
+                } else if (e.key === 'Escape') {
+                    toggleCustomRow(false);
+                }
+            });
+        }
+
+        // Initial render so button disabled state and meta row match on first paint
+        window.refreshDietWater = () => renderDietWater(currentWaterMl);
+        renderDietWater(currentWaterMl);
 
         // MAIN SUBMIT
         elements.form.addEventListener('submit', async (e) => {
@@ -4474,7 +4702,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     const triggerText = customContainer ? customContainer.querySelector('.trigger-text') : null;
                     if (triggerText) triggerText.textContent = 'Select an exercise';
                 }
-                
+
                 setTimeout(() => {
                     submitBtn.innerHTML = origTxt;
                     submitBtn.disabled = false;
@@ -4880,7 +5108,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const fileInput = document.getElementById('avatar-upload');
         const uploadBtn = document.getElementById('btn-upload-avatar');
         const emojiBtn = document.getElementById('btn-emoji-avatar');
-        
+
         // Cropper elements
         const modalCropAvatar = document.getElementById('modal-crop-avatar');
         const cropTarget = document.getElementById('crop-target');
@@ -4889,12 +5117,12 @@ document.addEventListener('DOMContentLoaded', () => {
         const btnRotateLeft = document.getElementById('btn-crop-rotate-left');
         const btnRotateRight = document.getElementById('btn-crop-rotate-right');
         const cropErrorMsg = document.getElementById('crop-error-msg');
-        
+
         let cropperInstance = null;
 
         if (uploadBtn && fileInput && modalCropAvatar) {
             uploadBtn.addEventListener('click', () => fileInput.click());
-            
+
             fileInput.addEventListener('change', (e) => {
                 const file = e.target.files[0];
                 if (file) {
@@ -4904,11 +5132,11 @@ document.addEventListener('DOMContentLoaded', () => {
                         modalCropAvatar.classList.remove('hidden');
                         cropErrorMsg.style.display = 'none';
                         cropTarget.src = ev.target.result;
-                        
+
                         if (cropperInstance) {
                             cropperInstance.destroy();
                         }
-                        
+
                         // Initialize cropper
                         cropperInstance = new Cropper(cropTarget, {
                             aspectRatio: 1,
@@ -4920,7 +5148,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     reader.readAsDataURL(file);
                 }
             });
-            
+
             btnCropCancel.addEventListener('click', () => {
                 if (cropperInstance) {
                     cropperInstance.destroy();
@@ -4929,24 +5157,24 @@ document.addEventListener('DOMContentLoaded', () => {
                 modalCropAvatar.classList.add('hidden');
                 fileInput.value = ''; // allow re-selecting same file
             });
-            
+
             btnRotateLeft.addEventListener('click', () => {
                 if (cropperInstance) cropperInstance.rotate(-90);
             });
-            
+
             btnRotateRight.addEventListener('click', () => {
                 if (cropperInstance) cropperInstance.rotate(90);
             });
-            
+
             btnCropUse.addEventListener('click', () => {
                 if (!cropperInstance) return;
-                
+
                 // Set loading state
                 const originalText = btnCropUse.innerHTML;
                 btnCropUse.innerHTML = '<i class="ri-loader-4-line ri-spin"></i> Processing...';
                 btnCropUse.disabled = true;
                 cropErrorMsg.style.display = 'none';
-                
+
                 const canvas = cropperInstance.getCroppedCanvas({ width: 512, height: 512 });
                 if (!canvas) {
                     cropErrorMsg.textContent = 'Failed to crop image.';
@@ -4955,17 +5183,17 @@ document.addEventListener('DOMContentLoaded', () => {
                     btnCropUse.disabled = false;
                     return;
                 }
-                
+
                 // Attempt to compress
                 let quality = 0.8;
-                
+
                 const processBlob = (blob) => {
                     const reader = new FileReader();
                     reader.onload = (ev) => {
                         const base64Data = ev.target.result;
                         // Approximate size in bytes (Base64 is ~4/3 of binary size)
                         const sizeKB = (base64Data.length * 0.75) / 1024;
-                        
+
                         if (sizeKB > 400 && quality > 0.4) {
                             // Retry with lower quality
                             quality -= 0.2;
@@ -4979,7 +5207,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             btnCropUse.disabled = false;
                             return;
                         }
-                        
+
                         // Proceed to save
                         userPreferences.avatar = base64Data;
                         userPreferences.avatarType = 'image';
@@ -4990,7 +5218,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         if (currentUserProfile && auth.currentUser) {
                             currentUserProfile.avatar = userPreferences.avatar;
                             currentUserProfile.avatarType = 'image';
-                            
+
                             setDoc(doc(db, "users", auth.currentUser.uid), {
                                 avatar: userPreferences.avatar,
                                 avatarType: 'image'
@@ -5027,7 +5255,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     };
                     reader.readAsDataURL(blob);
                 };
-                
+
                 canvas.toBlob(processBlob, 'image/jpeg', quality);
             });
         }
@@ -5142,7 +5370,7 @@ document.addEventListener('DOMContentLoaded', () => {
             try {
                 userPreferences.personalData = JSON.parse(local);
                 return userPreferences.personalData;
-            } catch (e) {}
+            } catch (e) { }
         }
         return {
             gender: 'male',
@@ -6278,7 +6506,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             filteredMeals.forEach(m => {
                 tCals += (m.calories || 0); tPro += (m.protein || 0); tCarb += (m.carbs || 0); tFat += (m.fat || 0);
-                
+
                 const mealType = m.mealType || 'Snack';
                 const mealTypeLower = mealType.toLowerCase();
 
@@ -6385,7 +6613,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // 1. Generate Dates for Scroller (Last 14 days)
         const dateItems = [];
         const today = new Date();
-        
+
         for (let i = 0; i < 14; i++) {
             const d = new Date(today);
             d.setDate(today.getDate() - i);
@@ -6446,7 +6674,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     }
                 });
             }
-            
+
             document.querySelectorAll('#diet-history-date-scroller .date-item').forEach(item => {
                 item.addEventListener('click', () => {
                     currentDietHistoryDate = item.getAttribute('data-date');
@@ -6463,7 +6691,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     renderDietDailyHistory();
                 });
             }
-            
+
             const clearBtn = document.getElementById('btn-clear-diet-history-filters');
             if (clearBtn) {
                 clearBtn.addEventListener('click', () => {
@@ -6527,7 +6755,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const renderDietWeeklyHistory = async () => {
         const user = auth.currentUser;
         if (!user) return;
-        
+
         // Use cache if it's less than 5 minutes old
         const now = Date.now();
         if (weeklyDietCache && (now - weeklyDietCacheTime < 300000)) {
@@ -6546,7 +6774,7 @@ document.addEventListener('DOMContentLoaded', () => {
             weeklyDietCache = res.data;
             weeklyDietCacheTime = now;
             renderWeeklyData(res.data);
-            
+
         } catch (error) {
             console.error("Render weekly history error:", error);
             insightsBanner.innerHTML = `<i class="ri-error-warning-line" style="color: #f43f5e; margin-right:0.5rem;"></i> <span>Failed to load weekly analytics.</span>`;
@@ -6554,108 +6782,108 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const renderWeeklyData = (dataArr) => {
-            const insightsBanner = document.getElementById('diet-weekly-insights');
-            let sumCals = 0, sumPro = 0;
-            let highestPro = -1, highestProDay = "-";
-            let lowestCal = 99999, lowestCalDay = "-";
+        const insightsBanner = document.getElementById('diet-weekly-insights');
+        let sumCals = 0, sumPro = 0;
+        let highestPro = -1, highestProDay = "-";
+        let lowestCal = 99999, lowestCalDay = "-";
 
-            const labels = [];
-            const calsData = [];
-            const proData = [];
+        const labels = [];
+        const calsData = [];
+        const proData = [];
 
-            dataArr.forEach(d => {
-                const dayStr = d.date.substring(5); // MM-DD
-                labels.push(dayStr);
-                calsData.push(d.calories);
-                proData.push(d.protein);
+        dataArr.forEach(d => {
+            const dayStr = d.date.substring(5); // MM-DD
+            labels.push(dayStr);
+            calsData.push(d.calories);
+            proData.push(d.protein);
 
-                sumCals += d.calories;
-                sumPro += d.protein;
+            sumCals += d.calories;
+            sumPro += d.protein;
 
-                if (d.protein > highestPro) { highestPro = d.protein; highestProDay = dayStr; }
-                if (d.calories > 0 && d.calories < lowestCal) { lowestCal = d.calories; lowestCalDay = dayStr; }
-            });
+            if (d.protein > highestPro) { highestPro = d.protein; highestProDay = dayStr; }
+            if (d.calories > 0 && d.calories < lowestCal) { lowestCal = d.calories; lowestCalDay = dayStr; }
+        });
 
-            if (lowestCal === 99999) lowestCalDay = "N/A"; // No data
+        if (lowestCal === 99999) lowestCalDay = "N/A"; // No data
 
-            const avgCals = Math.round(sumCals / 7);
-            const avgPro = Math.round(sumPro / 7);
+        const avgCals = Math.round(sumCals / 7);
+        const avgPro = Math.round(sumPro / 7);
 
-            document.getElementById('history-weekly-avg-cals').textContent = avgCals;
-            document.getElementById('history-weekly-avg-protein').textContent = avgPro + 'g';
-            document.getElementById('history-weekly-best-protein').textContent = highestProDay !== "-" ? `${highestPro}g (${highestProDay})` : '-';
-            document.getElementById('history-weekly-lowest-cals').textContent = lowestCalDay !== "N/A" ? `${lowestCal} (${lowestCalDay})` : '-';
+        document.getElementById('history-weekly-avg-cals').textContent = avgCals;
+        document.getElementById('history-weekly-avg-protein').textContent = avgPro + 'g';
+        document.getElementById('history-weekly-best-protein').textContent = highestProDay !== "-" ? `${highestPro}g (${highestProDay})` : '-';
+        document.getElementById('history-weekly-lowest-cals').textContent = lowestCalDay !== "N/A" ? `${lowestCal} (${lowestCalDay})` : '-';
 
-            const calsCtx = document.getElementById('chart-weekly-calories').getContext('2d');
-            const proCtx = document.getElementById('chart-weekly-protein').getContext('2d');
+        const calsCtx = document.getElementById('chart-weekly-calories').getContext('2d');
+        const proCtx = document.getElementById('chart-weekly-protein').getContext('2d');
 
-            if (historyWeeklyCalsChart) historyWeeklyCalsChart.destroy();
-            historyWeeklyCalsChart = new Chart(calsCtx, {
-                type: 'bar',
-                data: {
-                    labels: labels,
-                    datasets: [{
-                        label: 'Calories',
-                        data: calsData,
-                        backgroundColor: 'rgba(99, 102, 241, 0.8)',
-                        borderRadius: 4
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: { legend: { display: false } },
-                    scales: { y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' } }, x: { grid: { display: false } } }
-                }
-            });
-
-            if (historyWeeklyProteinChart) historyWeeklyProteinChart.destroy();
-            historyWeeklyProteinChart = new Chart(proCtx, {
-                type: 'line',
-                data: {
-                    labels: labels,
-                    datasets: [{
-                        label: 'Protein (g)',
-                        data: proData,
-                        borderColor: '#f43f5e',
-                        backgroundColor: 'rgba(244, 63, 94, 0.1)',
-                        borderWidth: 2,
-                        tension: 0.3,
-                        fill: true,
-                        pointBackgroundColor: '#f43f5e'
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: { legend: { display: false } },
-                    scales: { y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' } }, x: { grid: { display: false } } }
-                }
-            });
-
-            // Generate Insights
-            let insightText = "You logged data consistently this week.";
-            const todayCals = calsData[6];
-            const todayPro = proData[6];
-
-            if (avgCals === 0) {
-                insightText = "Start logging your meals to see weekly insights here!";
-                insightsBanner.style.background = "rgba(255,255,255,0.1)";
-                insightsBanner.style.borderColor = "rgba(255,255,255,0.2)";
-            } else if (todayCals > 0 && todayCals > avgCals * 1.2) {
-                insightText = `You consumed ${(todayCals - avgCals)} more calories today than your weekly average.`;
-                insightsBanner.style.background = "rgba(244, 63, 94, 0.1)"; // Red tint
-                insightsBanner.style.borderColor = "rgba(244, 63, 94, 0.2)";
-            } else if (todayPro > avgPro && avgPro > 0) {
-                insightText = `Great job! Your protein intake today is higher than your weekly average.`;
-                insightsBanner.style.background = "rgba(16, 185, 129, 0.1)"; // Green tint
-                insightsBanner.style.borderColor = "rgba(16, 185, 129, 0.2)";
-            } else {
-                insightsBanner.style.background = "rgba(99, 102, 241, 0.1)"; // Default tint
-                insightsBanner.style.borderColor = "rgba(99, 102, 241, 0.2)";
+        if (historyWeeklyCalsChart) historyWeeklyCalsChart.destroy();
+        historyWeeklyCalsChart = new Chart(calsCtx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Calories',
+                    data: calsData,
+                    backgroundColor: 'rgba(99, 102, 241, 0.8)',
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' } }, x: { grid: { display: false } } }
             }
+        });
 
-            insightsBanner.innerHTML = `<i class="ri-lightbulb-flash-line" style="margin-right:0.5rem;"></i> <span>${insightText}</span>`;
+        if (historyWeeklyProteinChart) historyWeeklyProteinChart.destroy();
+        historyWeeklyProteinChart = new Chart(proCtx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Protein (g)',
+                    data: proData,
+                    borderColor: '#f43f5e',
+                    backgroundColor: 'rgba(244, 63, 94, 0.1)',
+                    borderWidth: 2,
+                    tension: 0.3,
+                    fill: true,
+                    pointBackgroundColor: '#f43f5e'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' } }, x: { grid: { display: false } } }
+            }
+        });
+
+        // Generate Insights
+        let insightText = "You logged data consistently this week.";
+        const todayCals = calsData[6];
+        const todayPro = proData[6];
+
+        if (avgCals === 0) {
+            insightText = "Start logging your meals to see weekly insights here!";
+            insightsBanner.style.background = "rgba(255,255,255,0.1)";
+            insightsBanner.style.borderColor = "rgba(255,255,255,0.2)";
+        } else if (todayCals > 0 && todayCals > avgCals * 1.2) {
+            insightText = `You consumed ${(todayCals - avgCals)} more calories today than your weekly average.`;
+            insightsBanner.style.background = "rgba(244, 63, 94, 0.1)"; // Red tint
+            insightsBanner.style.borderColor = "rgba(244, 63, 94, 0.2)";
+        } else if (todayPro > avgPro && avgPro > 0) {
+            insightText = `Great job! Your protein intake today is higher than your weekly average.`;
+            insightsBanner.style.background = "rgba(16, 185, 129, 0.1)"; // Green tint
+            insightsBanner.style.borderColor = "rgba(16, 185, 129, 0.2)";
+        } else {
+            insightsBanner.style.background = "rgba(99, 102, 241, 0.1)"; // Default tint
+            insightsBanner.style.borderColor = "rgba(99, 102, 241, 0.2)";
+        }
+
+        insightsBanner.innerHTML = `<i class="ri-lightbulb-flash-line" style="margin-right:0.5rem;"></i> <span>${insightText}</span>`;
     }; // End of renderWeeklyData
 
     const initDietHistory = () => {
@@ -6933,10 +7161,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 // User is signed in
                 updateProfilePopoverUser(user);
                 hideLogin();
-                
+
                 // Show persistent syncing toast
                 showNotification("Syncing data...", "info", true);
-                
+
                 updateDataStatus();
 
                 // Track all initial fetches
@@ -6971,12 +7199,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 // Hide syncing toast
                 hideNotification();
-                
+
                 // Show welcome back after sync completes
                 showNotification(`Welcome back, ${user.displayName || user.email}!`);
 
                 updateAllUI();
-                
+
                 // Trigger an initial render of Diet History and arm realtime listeners
                 if (typeof window.updateDietHistory === 'function') {
                     window.updateDietHistory();
@@ -7470,8 +7698,12 @@ document.addEventListener('DOMContentLoaded', () => {
         if (waterInput) {
             waterInput.value = userPreferences.waterTarget || 2500;
             waterInput.addEventListener('change', () => {
-                userPreferences.waterTarget = parseInt(waterInput.value) || 2500;
+                const parsed = parseInt(waterInput.value, 10) || 2500;
+                const clamped = Math.max(500, Math.min(8000, parsed));
+                waterInput.value = clamped;
+                userPreferences.waterTarget = clamped;
                 savePreferences();
+                if (typeof window.refreshDietWater === 'function') window.refreshDietWater();
             });
         }
 
@@ -7595,7 +7827,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                     hiddenInput.value = val;
                     triggerText.textContent = text;
-                    
+
                     options.forEach(opt => opt.classList.remove('selected'));
                     option.classList.add('selected');
 
@@ -7724,7 +7956,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const proteinCalories = proteinG * 4;
             const fatCalories = fatG * 9;
             const remainingCalories = targetCalories - (proteinCalories + fatCalories);
-            
+
             carbG = Math.round(remainingCalories / 4);
 
             return { targetCalories, proteinG, carbG, fatG };
@@ -7780,7 +8012,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (calInput) calInput.value = macros.targetCalories;
                 if (protInput) protInput.value = macros.proteinG;
                 if (dietGoalText) dietGoalText.textContent = macros.targetCalories;
-                
+
                 // Update persistent Goal Type UI if it exists in settings view
                 const settingGoalType = document.getElementById('setting-goal-type');
                 if (settingGoalType) settingGoalType.value = goalType;
@@ -8071,11 +8303,11 @@ document.addEventListener('DOMContentLoaded', () => {
         const userRef = doc(db, "users", user.uid);
         const privateDataRef = doc(db, "users", user.uid, "private", "data");
         const docSnap = await getDoc(userRef);
-        
+
         if (docSnap.exists()) {
             currentUserProfile = docSnap.data();
             let needsUpdate = false;
-            
+
             if (!currentUserProfile.uid) {
                 currentUserProfile.uid = user.uid;
                 needsUpdate = true;
@@ -8104,7 +8336,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (currentUserProfile.displayName === 'undefined') currentUserProfile.displayName = 'Gym Bro';
                 needsUpdate = true;
             }
-            
+
             // Backward compatibility migration:
             // Move legacy personalData from public root document to private subcollection users/{uid}/private/data
             if (currentUserProfile.personalData) {
@@ -8207,7 +8439,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
                 friendCode = generateFriendCode();
             }
-            
+
             // Public profile document (strictly public fields only)
             currentUserProfile = {
                 uid: user.uid,
@@ -8220,21 +8452,21 @@ document.addEventListener('DOMContentLoaded', () => {
             // Save biometric data strictly into private subcollection (owner only)
             await setDoc(privateDataRef, { personalData: getPersonalData() });
         }
-        
+
         const codeElem = document.getElementById('my-friend-code');
         if (codeElem) codeElem.innerText = currentUserProfile.friendCode;
-        
+
         if (!window._userProfileListener) {
             window._userProfileListener = onSnapshot(userRef, async (snap) => {
                 if (snap.exists()) {
                     const rawData = snap.data();
-                    const cleanFriends = Array.isArray(rawData.friends) 
-                        ? Array.from(new Set(rawData.friends)) 
+                    const cleanFriends = Array.isArray(rawData.friends)
+                        ? Array.from(new Set(rawData.friends))
                         : [];
                     currentUserProfile = { ...currentUserProfile, ...rawData, friends: cleanFriends };
                     const liveCodeElem = document.getElementById('my-friend-code');
                     if (liveCodeElem && currentUserProfile.friendCode) liveCodeElem.innerText = currentUserProfile.friendCode;
-                    
+
                     // Sync Firestore avatar to local preferences
                     if (currentUserProfile.avatar) {
                         userPreferences.avatar = currentUserProfile.avatar;
@@ -8321,7 +8553,7 @@ document.addEventListener('DOMContentLoaded', () => {
             friendsProfiles = [];
             return;
         }
-        
+
         // Deduplicate friend UIDs before fetching
         const uniqueFriendUids = Array.from(new Set(currentUserProfile.friends));
         try {
@@ -8409,7 +8641,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const safeName = escapeHtml(displayName);
             const item = document.createElement('div');
             item.className = 'social-user-item';
-            
+
             item.innerHTML = `
                 <div class="social-user-info">
                     ${renderSocialAvatarHtml(displayName, cachedProfile?.avatar, cachedProfile?.avatarType)}
@@ -8499,7 +8731,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!toUid) continue;
             if (friendSet.has(toUid)) {
                 // Self-heal stale sentRequests doc once accepted
-                deleteDoc(doc(db, "users", currentUserProfile.uid, "sentRequests", toUid)).catch(() => {});
+                deleteDoc(doc(db, "users", currentUserProfile.uid, "sentRequests", toUid)).catch(() => { });
                 continue;
             }
             pendingSent.push(req);
@@ -8543,7 +8775,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 try {
                     const reqSnap = await getDoc(doc(db, "users", toUid, "friendRequests", myUid));
                     if (!reqSnap.exists()) {
-                        await deleteDoc(doc(db, "users", myUid, "sentRequests", toUid)).catch(() => {});
+                        await deleteDoc(doc(db, "users", myUid, "sentRequests", toUid)).catch(() => { });
                         if (Array.isArray(cachedSentRequests)) {
                             cachedSentRequests = cachedSentRequests.filter(r => r.toUid !== toUid);
                         }
@@ -8853,7 +9085,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     window.removeFriend = async (friendUid, friendName = "this friend") => {
         if (!currentUserProfile || !auth.currentUser) return;
-        
+
         window.showConfirmDialog("Remove Friend", `Are you sure you wanna remove ${friendName} from the friend list?`, async () => {
             try {
                 const myUid = currentUserProfile.uid;
@@ -9010,7 +9242,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const addBtn = document.getElementById('btn-add-friend');
         if (!codeInput) return;
         const code = codeInput.value.trim().toUpperCase();
-        
+
         if (!code || code.length !== 6) {
             showNotification('Please enter a valid 6-digit code.', 'error');
             return;
@@ -9067,7 +9299,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (checkErr.code !== 'permission-denied') throw checkErr;
                 console.warn("[friends] Could not pre-check outgoing friend request (check deployed Firestore rules):", checkErr);
             }
-            
+
             // Check if they already sent me a request
             const incomingReqSnap = await getDoc(doc(db, "users", myUid, "friendRequests", targetFriendUid));
             if (incomingReqSnap.exists()) {
@@ -9111,12 +9343,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const populateLeaderboardExercises = () => {
         const select = document.getElementById('leaderboard-exercise-select');
         if (!select) return;
-        
+
         const currentSelection = select.value;
         select.innerHTML = '<option value="">Select Exercise</option>';
-        
+
         const allExercises = new Set();
-        
+
         // Add all predefined exercises from the main workout logger
         const mainExerciseSelect = document.getElementById('exercise-select');
         if (mainExerciseSelect) {
@@ -9168,10 +9400,10 @@ document.addEventListener('DOMContentLoaded', () => {
             exercisesToRender = [select.value];
         } else {
             exercisesToRender = [
-                'Deadlift (Conventional)', 
-                'Bench Press (Barbell)', 
-                'Squat (Barbell Back)', 
-                'Bicep Curl (Dumbbell)', 
+                'Deadlift (Conventional)',
+                'Bench Press (Barbell)',
+                'Squat (Barbell Back)',
+                'Bicep Curl (Dumbbell)',
                 'Lat Pulldown (Wide Grip)'
             ];
         }
@@ -9185,7 +9417,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (currentUserProfile?.prs && currentUserProfile.prs[exercise]) {
                 competitors.push({ name: currentUserProfile.displayName || 'Athlete', weight: currentUserProfile.prs[exercise], isMe: true, exercise: exercise, avatar: currentUserProfile.avatar, avatarType: currentUserProfile.avatarType });
             }
-            
+
             friendsProfiles.forEach(f => {
                 if (f.prs && f.prs[exercise]) {
                     const { primaryName } = getFriendDisplayInfo(f.uid, f.displayName);
@@ -9219,7 +9451,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 allRowsHtml += groups.map((group) => {
                     const groupRankIndex = overallIndex;
-                    
+
                     let rankHtml = `#${groupRankIndex + 1}`;
                     if (groupRankIndex === 0) rankHtml = '🥇 1st';
                     else if (groupRankIndex === 1) rankHtml = '🥈 2nd';
@@ -9252,8 +9484,8 @@ document.addEventListener('DOMContentLoaded', () => {
                         const isFirstOverall = overallIndex === 0 && isFirstInGroup;
                         const rowspanCount = group.members.length;
 
-                        const exerciseTdHtml = isFirstOverall 
-                            ? `<td rowspan="${competitors.length}" class="leaderboard-exercise-td" style="vertical-align: middle; color: var(--text-color); border-bottom: 1px solid rgba(255,255,255,0.05);"><div class="leaderboard-exercise-cell" style="display: flex; align-items: center; justify-content: center;">${iconHtml} <span class="leaderboard-exercise-name" style="font-weight: 600;">${escapeHtml(displayExercise)}</span></div></td>` 
+                        const exerciseTdHtml = isFirstOverall
+                            ? `<td rowspan="${competitors.length}" class="leaderboard-exercise-td" style="vertical-align: middle; color: var(--text-color); border-bottom: 1px solid rgba(255,255,255,0.05);"><div class="leaderboard-exercise-cell" style="display: flex; align-items: center; justify-content: center;">${iconHtml} <span class="leaderboard-exercise-name" style="font-weight: 600;">${escapeHtml(displayExercise)}</span></div></td>`
                             : '';
 
                         const rankTdHtml = isFirstInGroup ? `<td class="leaderboard-rank-td" ${rowspanCount > 1 ? `rowspan="${rowspanCount}" style="vertical-align: middle;"` : ''}>${rankHtml}</td>` : '';
@@ -9338,7 +9570,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     window.updateSocialPR = async (exercise, weight) => {
         if (!currentUserProfile) return;
-        
+
         const currentPr = currentUserProfile.prs?.[exercise] || 0;
         if (weight > currentPr) {
             if (!currentUserProfile.prs) currentUserProfile.prs = {};
@@ -9351,7 +9583,7 @@ document.addEventListener('DOMContentLoaded', () => {
             } catch (e) {
                 console.error("Failed to update Social PR:", e);
             }
-            
+
             if (typeof populateLeaderboardExercises === 'function') populateLeaderboardExercises();
             const select = document.getElementById('leaderboard-exercise-select');
             if (select && select.value === exercise) {
@@ -9388,18 +9620,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
     window.openPodium = (exercise) => {
         if (!viewPodium) return;
-        
+
         let displayExercise = exercise;
         if (exercise.includes('(')) {
             displayExercise = exercise.split('(')[0].trim();
         }
         podiumTitle.textContent = displayExercise;
-        
+
         const competitors = [];
         if (currentUserProfile?.prs && currentUserProfile.prs[exercise]) {
-            competitors.push({ 
-                name: currentUserProfile.displayName || 'You', 
-                weight: currentUserProfile.prs[exercise], 
+            competitors.push({
+                name: currentUserProfile.displayName || 'You',
+                weight: currentUserProfile.prs[exercise],
                 isMe: true,
                 avatar: currentUserProfile.avatar || null,
                 avatarType: currentUserProfile.avatarType || null
@@ -9408,19 +9640,19 @@ document.addEventListener('DOMContentLoaded', () => {
         friendsProfiles.forEach(f => {
             if (f.prs && f.prs[exercise]) {
                 const { primaryName, subLabel } = getFriendDisplayInfo(f.uid, f.displayName);
-                competitors.push({ 
+                competitors.push({
                     name: primaryName,
                     subLabel: subLabel,
-                    weight: f.prs[exercise], 
+                    weight: f.prs[exercise],
                     isMe: false,
                     avatar: f.avatar || null,
                     avatarType: f.avatarType || null
                 });
             }
         });
-        
+
         competitors.sort((a, b) => b.weight - a.weight);
-        
+
         const groups = [];
         competitors.forEach(c => {
             if (groups.length === 0 || groups[groups.length - 1].weight !== c.weight) {
@@ -9429,12 +9661,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 groups[groups.length - 1].members.push(c);
             }
         });
-        
+
         const top3 = [null, null, null];
         if (groups.length > 0) top3[0] = groups[0].members; // 1st
         if (groups.length > 1) top3[1] = groups[1].members; // 2nd
         if (groups.length > 2) top3[2] = groups[2].members; // 3rd
-        
+
         const renderPodiumPortrait = (avatar, avatarType, name, isMeClass) => {
             const safeInitials = escapeHtml(getInitials(name));
             const isSafeImageUrl = typeof avatar === 'string' && (
@@ -9577,7 +9809,7 @@ document.addEventListener('DOMContentLoaded', () => {
         `;
 
         podiumGraphicContainer.innerHTML = graphicHTML;
-        
+
         let listHTML = '';
         let currentRank = 1;
         groups.forEach(group => {
@@ -9607,7 +9839,7 @@ document.addEventListener('DOMContentLoaded', () => {
             });
             currentRank += group.members.length;
         });
-        
+
         podiumScorersList.innerHTML = listHTML;
 
         // Dynamic gym & kindness quotes
@@ -9857,7 +10089,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (navigator.vibrate) {
                         try {
                             navigator.vibrate(8);
-                        } catch (err) {}
+                        } catch (err) { }
                     }
                     if (this.numEl) {
                         this.numEl.classList.remove('tick-bump');
@@ -9911,7 +10143,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (this.trackEl) this.trackEl.style.transition = 'none';
                 try {
                     wrap.setPointerCapture(e.pointerId);
-                } catch (err) {}
+                } catch (err) { }
             });
 
             wrap.addEventListener('pointermove', (e) => {
@@ -9953,7 +10185,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 this.isDragging = false;
                 try {
                     wrap.releasePointerCapture(e.pointerId);
-                } catch (err) {}
+                } catch (err) { }
 
                 let targetX = this.currentX;
                 if (Math.abs(this.velocity) > 0.3) {
@@ -9990,7 +10222,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    window.applyWorkoutInputStyle = function(style) {
+    window.applyWorkoutInputStyle = function (style) {
         userPreferences.workoutInputStyle = style;
         const standardContainer = document.getElementById('workout-inputs-standard');
         const wheelContainer = document.getElementById('workout-inputs-wheel');
@@ -10051,7 +10283,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
-    window.updateWheelUnitDisplay = function(unit) {
+    window.updateWheelUnitDisplay = function (unit) {
         const isLbs = unit === 'lbs';
         const weightUnitEl = document.getElementById('wheel-weight-unit');
         if (weightUnitEl) weightUnitEl.textContent = unit;
@@ -10168,7 +10400,7 @@ document.addEventListener('DOMContentLoaded', () => {
         window.syncWheelsFromFormInputs();
     }
 
-    window.syncWheelsFromFormInputs = function() {
+    window.syncWheelsFromFormInputs = function () {
         if (!wheelControllers) return;
         const weightInput = document.getElementById('weight');
         const repsInput = document.getElementById('reps');
