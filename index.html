@@ -1650,75 +1650,687 @@
       </div>
 
       <!-- Muscle Heatmap Card -->
-      <div class="card card-wide">
-        <h2><span class="icon"><i class="ri-body-scan-line"></i></span> Muscle Heatmap (Last 7 Days)</h2>
-        <div class="heatmap-container">
-          <div class="heatmap-body front">
-            <div class="muscle-label-top">FRONT</div>
-            <!-- Head/Neck -->
-            <div class="body-part head"></div>
-            <div class="body-part neck"></div>
-
-            <!-- Torso -->
-            <div class="body-part trap-left" data-muscle="Traps"></div>
-            <div class="body-part trap-right" data-muscle="Traps"></div>
-            <div class="body-part chest-left" data-muscle="Chest"></div>
-            <div class="body-part chest-right" data-muscle="Chest"></div>
-            <div class="body-part abs" data-muscle="Abs"></div>
-            <div class="body-part oblique-left" data-muscle="Obliques"></div>
-            <div class="body-part oblique-right" data-muscle="Obliques"></div>
-
-            <!-- Arms -->
-            <div class="body-part delt-front-left" data-muscle="Shoulder"></div>
-            <div class="body-part delt-front-right" data-muscle="Shoulder"></div>
-            <div class="body-part bicep-left" data-muscle="Bicep"></div>
-            <div class="body-part bicep-right" data-muscle="Bicep"></div>
-            <div class="body-part forearm-front-left" data-muscle="Forearms"></div>
-            <div class="body-part forearm-front-right" data-muscle="Forearms"></div>
-
-            <!-- Legs -->
-            <div class="body-part quad-left" data-muscle="Quads"></div>
-            <div class="body-part quad-right" data-muscle="Quads"></div>
-            <div class="body-part calf-front-left" data-muscle="Calves"></div>
-            <div class="body-part calf-front-right" data-muscle="Calves"></div>
-          </div>
-
-          <div class="heatmap-body back">
-            <div class="muscle-label-top">BACK</div>
-            <!-- Head/Neck -->
-            <div class="body-part head"></div>
-            <div class="body-part neck"></div>
-
-            <!-- Torso -->
-            <div class="body-part trap-back-left" data-muscle="Traps"></div>
-            <div class="body-part trap-back-right" data-muscle="Traps"></div>
-            <div class="body-part lats-left" data-muscle="Lats"></div>
-            <div class="body-part lats-right" data-muscle="Lats"></div>
-            <div class="body-part lower-back" data-muscle="LowerBack"></div>
-
-            <!-- Arms -->
-            <div class="body-part delt-rear-left" data-muscle="Shoulder"></div>
-            <div class="body-part delt-rear-right" data-muscle="Shoulder"></div>
-            <div class="body-part tricep-left" data-muscle="Tricep"></div>
-            <div class="body-part tricep-right" data-muscle="Tricep"></div>
-            <div class="body-part forearm-back-left" data-muscle="Forearms"></div>
-            <div class="body-part forearm-back-right" data-muscle="Forearms"></div>
-
-            <!-- Legs -->
-            <div class="body-part glute-left" data-muscle="Glutes"></div>
-            <div class="body-part glute-right" data-muscle="Glutes"></div>
-            <div class="body-part hamstring-left" data-muscle="Hamstrings"></div>
-            <div class="body-part hamstring-right" data-muscle="Hamstrings"></div>
-            <div class="body-part calf-back-left" data-muscle="Calves"></div>
-            <div class="body-part calf-back-right" data-muscle="Calves"></div>
+      <div class="card card-wide" id="muscle-heatmap-card">
+        <div class="heatmap-card-header">
+          <h2><span class="icon"><i class="ri-body-scan-line"></i></span> Muscle Heatmap</h2>
+          <div class="heatmap-header-controls">
+            <div class="heatmap-range-toggle" role="group" aria-label="Heatmap date range">
+              <button type="button" class="heatmap-range-btn active" data-days="7">7D</button>
+              <button type="button" class="heatmap-range-btn" data-days="15">15D</button>
+              <button type="button" class="heatmap-range-btn" data-days="30">30D</button>
+            </div>
+            <span id="heatmap-summary-pill" class="heatmap-summary-pill">0 / 14 Trained</span>
           </div>
         </div>
-        <div class="heatmap-legend">
-          <div class="legend-item"><span class="dot" style="background:var(--input-bg)"></span> Idle</div>
-          <div class="legend-item"><span class="dot" style="background:var(--accent-start); opacity:0.5;"></span> Active
+        <div class="heatmap-container" id="heatmap-container">
+          <!-- FRONT ANATOMICAL SVG -->
+          <div class="heatmap-figure front">
+            <div class="muscle-label-top">FRONT</div>
+            <svg class="heatmap-svg" viewBox="0 0 240 510" role="img" aria-label="Front muscle heatmap">
+              <defs>
+                <clipPath id="hmf-clip">
+                  <path d="M 120 14
+            C 106 14 98 25 99 42
+            C 97 44 96 49 98 54
+            C 99 56 100 57 101 56
+            C 102 65 106 72 108 75
+            L 106 87
+            C 98 94 84 99 71 103
+            C 59 106 50 112 46 123
+            C 43 132 42 142 44 150
+            C 40 162 37 176 37 188
+            C 33 198 28 214 27 230
+            C 26 240 24 250 23 257
+            C 20 262 17 268 17 274
+            C 16 280 18 287 21 290
+            C 23 292 26 291 27 288
+            C 28 291 31 291 32 287
+            C 33 284 33 279 34 273
+            C 36 276 39 278 41 275
+            C 42 272 40 266 37 261
+            C 36 259 35 256 36 252
+            C 41 241 47 228 52 214
+            C 56 204 58 195 57 188
+            C 62 176 66 164 68 153
+            C 71 151 73 148 75 145
+            C 75 158 76 172 79 186
+            C 82 197 84 205 83 213
+            C 80 223 78 234 78 247
+            C 75 262 74 282 77 306
+            C 79 326 83 343 85 356
+            C 82 370 79 386 81 404
+            C 83 422 88 442 90 462
+            C 88 470 83 479 80 486
+            C 79 491 83 495 90 495
+            L 101 495
+            C 105 495 107 492 107 487
+            C 107 479 105 470 104 462
+            C 107 444 111 424 112 406
+            C 113 388 110 370 106 356
+            C 109 340 113 318 115 296
+            C 117 280 118 268 120 264
+            C 122 268 123 280 125 296
+            C 127 318 131 340 134 356
+            C 130 370 127 388 128 406
+            C 129 424 133 444 136 462
+            C 135 470 133 479 133 487
+            C 133 492 135 495 139 495
+            L 150 495
+            C 157 495 161 491 160 486
+            C 157 479 152 470 150 462
+            C 152 442 157 422 159 404
+            C 161 386 158 370 155 356
+            C 157 343 161 326 163 306
+            C 166 282 165 262 162 247
+            C 162 234 160 223 157 213
+            C 156 205 158 197 161 186
+            C 164 172 165 158 165 145
+            C 167 148 169 151 172 153
+            C 174 164 178 176 183 188
+            C 182 195 184 204 188 214
+            C 193 228 199 241 204 252
+            C 205 256 204 259 203 261
+            C 200 266 198 272 199 275
+            C 201 278 204 276 206 273
+            C 207 279 207 284 208 287
+            C 209 291 212 291 213 288
+            C 214 291 217 292 219 290
+            C 222 287 224 280 223 274
+            C 223 268 220 262 217 257
+            C 216 250 214 240 213 230
+            C 212 214 207 198 203 188
+            C 203 176 200 162 196 150
+            C 198 142 197 132 194 123
+            C 190 112 181 106 169 103
+            C 156 99 142 94 134 87
+            L 132 75
+            C 134 72 138 65 139 56
+            C 140 57 141 56 142 54
+            C 144 49 143 44 141 42
+            C 142 25 134 14 120 14 Z"/>
+                </clipPath>
+                <linearGradient id="hmf-skin" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="var(--hm-body-top, #171e2d)"/>
+                  <stop offset="55%" stop-color="var(--hm-body-mid, #0f1522)"/>
+                  <stop offset="100%" stop-color="var(--hm-body-bot, #0b101b)"/>
+                </linearGradient>
+                <linearGradient id="hmf-muscle-idle" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="var(--hm-idle-hi, #38465e)"/>
+                  <stop offset="100%" stop-color="var(--hm-idle-lo, #222c3f)"/>
+                </linearGradient>
+                <linearGradient id="hmf-heat-low" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="var(--accent-start, #8b5cf6)" stop-opacity="0.72"/>
+                  <stop offset="100%" stop-color="var(--accent-start, #8b5cf6)" stop-opacity="0.45"/>
+                </linearGradient>
+                <linearGradient id="hmf-heat-med" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="var(--accent-end, #f7797d)" stop-opacity="0.88"/>
+                  <stop offset="100%" stop-color="var(--accent-start, #8b5cf6)" stop-opacity="0.78"/>
+                </linearGradient>
+                <linearGradient id="hmf-heat-high" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#ff8a7a"/>
+                  <stop offset="55%" stop-color="var(--accent-end, #f43f5e)"/>
+                  <stop offset="100%" stop-color="#b91c48"/>
+                </linearGradient>
+                <pattern id="hmf-fibers" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-18)">
+                  <line x1="0" y1="0" x2="0" y2="6" stroke="rgba(255,255,255,0.032)" stroke-width="1"/>
+                </pattern>
+              </defs>
+
+              <!-- Silhouette Fill -->
+              <path class="body-silhouette-fill" fill="url(#hmf-skin)" d="M 120 14
+            C 106 14 98 25 99 42
+            C 97 44 96 49 98 54
+            C 99 56 100 57 101 56
+            C 102 65 106 72 108 75
+            L 106 87
+            C 98 94 84 99 71 103
+            C 59 106 50 112 46 123
+            C 43 132 42 142 44 150
+            C 40 162 37 176 37 188
+            C 33 198 28 214 27 230
+            C 26 240 24 250 23 257
+            C 20 262 17 268 17 274
+            C 16 280 18 287 21 290
+            C 23 292 26 291 27 288
+            C 28 291 31 291 32 287
+            C 33 284 33 279 34 273
+            C 36 276 39 278 41 275
+            C 42 272 40 266 37 261
+            C 36 259 35 256 36 252
+            C 41 241 47 228 52 214
+            C 56 204 58 195 57 188
+            C 62 176 66 164 68 153
+            C 71 151 73 148 75 145
+            C 75 158 76 172 79 186
+            C 82 197 84 205 83 213
+            C 80 223 78 234 78 247
+            C 75 262 74 282 77 306
+            C 79 326 83 343 85 356
+            C 82 370 79 386 81 404
+            C 83 422 88 442 90 462
+            C 88 470 83 479 80 486
+            C 79 491 83 495 90 495
+            L 101 495
+            C 105 495 107 492 107 487
+            C 107 479 105 470 104 462
+            C 107 444 111 424 112 406
+            C 113 388 110 370 106 356
+            C 109 340 113 318 115 296
+            C 117 280 118 268 120 264
+            C 122 268 123 280 125 296
+            C 127 318 131 340 134 356
+            C 130 370 127 388 128 406
+            C 129 424 133 444 136 462
+            C 135 470 133 479 133 487
+            C 133 492 135 495 139 495
+            L 150 495
+            C 157 495 161 491 160 486
+            C 157 479 152 470 150 462
+            C 152 442 157 422 159 404
+            C 161 386 158 370 155 356
+            C 157 343 161 326 163 306
+            C 166 282 165 262 162 247
+            C 162 234 160 223 157 213
+            C 156 205 158 197 161 186
+            C 164 172 165 158 165 145
+            C 167 148 169 151 172 153
+            C 174 164 178 176 183 188
+            C 182 195 184 204 188 214
+            C 193 228 199 241 204 252
+            C 205 256 204 259 203 261
+            C 200 266 198 272 199 275
+            C 201 278 204 276 206 273
+            C 207 279 207 284 208 287
+            C 209 291 212 291 213 288
+            C 214 291 217 292 219 290
+            C 222 287 224 280 223 274
+            C 223 268 220 262 217 257
+            C 216 250 214 240 213 230
+            C 212 214 207 198 203 188
+            C 203 176 200 162 196 150
+            C 198 142 197 132 194 123
+            C 190 112 181 106 169 103
+            C 156 99 142 94 134 87
+            L 132 75
+            C 134 72 138 65 139 56
+            C 140 57 141 56 142 54
+            C 144 49 143 44 141 42
+            C 142 25 134 14 120 14 Z"/>
+
+              <!-- Clipped Muscle Anatomy -->
+              <g clip-path="url(#hmf-clip)">
+              <path class="body-base-shade" d="M 109 73 Q 112 88 106 96 L 118 99 L 119 79 Z"/>
+            <path class="body-base-shade" d="M 131 73 Q 128 88 134 96 L 122 99 L 121 79 Z"/>
+              <path class="body-base-shade" d="M 104 234 Q 120 245 136 234 L 128 263 Q 120 268 112 263 Z"/>
+              <path class="body-base-shade" d="M 86 350 Q 95 344 104 350 Q 106 361 96 366 Q 86 362 86 350 Z"/>
+            <path class="body-base-shade" d="M 154 350 Q 145 344 136 350 Q 134 361 144 366 Q 154 362 154 350 Z"/>
+              <path class="body-base-shade" d="M 42 183 Q 49 181 55 186 Q 53 196 46 196 Q 40 192 42 183 Z"/>
+            <path class="body-base-shade" d="M 198 183 Q 191 181 185 186 Q 187 196 194 196 Q 200 192 198 183 Z"/>
+              <path class="body-part" data-muscle="Traps" d="M 108 79 Q 99 93 74 103 Q 89 109 108 106 L 118 98 Q 112 89 108 79 Z"/>
+            <path class="body-part" data-muscle="Traps" d="M 132 79 Q 141 93 166 103 Q 151 109 132 106 L 122 98 Q 128 89 132 79 Z"/>
+              <path class="body-part" data-muscle="Shoulder" d="M 74 104 C 57 106 46 116 44 133 C 43 142 47 150 53 151 C 61 146 69 136 74 123 C 77 115 77 108 74 104 Z"/>
+            <path class="body-part" data-muscle="Shoulder" d="M 166 104 C 183 106 194 116 196 133 C 197 142 193 150 187 151 C 179 146 171 136 166 123 C 163 115 163 108 166 104 Z"/>
+              <path class="body-part" data-muscle="Chest" d="M 118 108 C 102 105 83 107 73 116 C 69 124 71 138 77 146 C 86 153 103 153 118 147 L 118 108 Z"/>
+            <path class="body-part" data-muscle="Chest" d="M 122 108 C 138 105 157 107 167 116 C 171 124 169 138 163 146 C 154 153 137 153 122 147 L 122 108 Z"/>
+              <path class="body-part" data-muscle="Bicep" d="M 46 150 C 40 162 37 175 39 185 C 44 188 52 186 58 180 C 65 169 68 156 66 146 C 60 144 52 146 46 150 Z"/>
+            <path class="body-part" data-muscle="Bicep" d="M 194 150 C 200 162 203 175 201 185 C 196 188 188 186 182 180 C 175 169 172 156 174 146 C 180 144 188 146 194 150 Z"/>
+              <path class="body-part" data-muscle="Forearms" d="M 38 190 C 31 204 27 220 26 238 C 25 247 24 252 24 255 L 35 255 C 40 242 47 226 52 212 C 56 202 56 194 53 189 C 47 187 42 188 38 190 Z"/>
+            <path class="body-part" data-muscle="Forearms" d="M 202 190 C 209 204 213 220 214 238 C 215 247 216 252 216 255 L 205 255 C 200 242 193 226 188 212 C 184 202 184 194 187 189 C 193 187 198 188 202 190 Z"/>
+              <path class="body-part" data-muscle="Abs" d="M 103 153 L 118 152 L 118 168 L 102 167 C 101 162 101 157 103 153 Z"/>
+            <path class="body-part" data-muscle="Abs" d="M 137 153 L 122 152 L 122 168 L 138 167 C 139 162 139 157 137 153 Z"/>
+              <path class="body-part" data-muscle="Abs" d="M 102 171 L 118 172 L 118 189 L 102 189 C 101 182 101 176 102 171 Z"/>
+            <path class="body-part" data-muscle="Abs" d="M 138 171 L 122 172 L 122 189 L 138 189 C 139 182 139 176 138 171 Z"/>
+              <path class="body-part" data-muscle="Abs" d="M 103 193 L 118 193 L 118 212 L 104 210 C 102 204 102 198 103 193 Z"/>
+            <path class="body-part" data-muscle="Abs" d="M 137 193 L 122 193 L 122 212 L 136 210 C 138 204 138 198 137 193 Z"/>
+              <path class="body-part" data-muscle="Abs" d="M 105 214 L 118 216 L 118 241 C 111 237 106 227 105 214 Z"/>
+            <path class="body-part" data-muscle="Abs" d="M 135 214 L 122 216 L 122 241 C 129 237 134 227 135 214 Z"/>
+              <path class="body-part" data-muscle="Obliques" d="M 76 148 C 84 152 94 154 99 154 C 98 168 98 184 99 200 C 92 198 85 192 81 183 C 77 171 75 158 76 148 Z"/>
+            <path class="body-part" data-muscle="Obliques" d="M 164 148 C 156 152 146 154 141 154 C 142 168 142 184 141 200 C 148 198 155 192 159 183 C 163 171 165 158 164 148 Z"/>
+              <path class="body-part" data-muscle="Obliques" d="M 83 195 C 89 200 95 203 100 204 C 101 217 104 229 111 239 C 98 236 85 229 79 218 C 81 209 82 202 83 195 Z"/>
+            <path class="body-part" data-muscle="Obliques" d="M 157 195 C 151 200 145 203 140 204 C 139 217 136 229 129 239 C 142 236 155 229 161 218 C 159 209 158 202 157 195 Z"/>
+              <path class="body-part" data-muscle="Quads" d="M 79 236 C 73 262 74 296 81 329 C 84 340 87 346 90 347 C 92 325 91 290 87 256 C 85 246 82 239 79 236 Z"/>
+            <path class="body-part" data-muscle="Quads" d="M 161 236 C 167 262 166 296 159 329 C 156 340 153 346 150 347 C 148 325 149 290 153 256 C 155 246 158 239 161 236 Z"/>
+              <path class="body-part" data-muscle="Quads" d="M 85 239 C 93 236 102 243 105 262 C 107 291 104 321 98 344 C 95 346 92 343 91 334 C 89 304 87 268 85 239 Z"/>
+            <path class="body-part" data-muscle="Quads" d="M 155 239 C 147 236 138 243 135 262 C 133 291 136 321 142 344 C 145 346 148 343 149 334 C 151 304 153 268 155 239 Z"/>
+              <path class="body-part" data-muscle="Quads" d="M 107 260 C 114 271 114 307 106 340 C 103 346 99 346 98 342 C 103 317 106 287 107 260 Z"/>
+            <path class="body-part" data-muscle="Quads" d="M 133 260 C 126 271 126 307 134 340 C 137 346 141 346 142 342 C 137 317 134 287 133 260 Z"/>
+              <path class="body-part" data-muscle="Calves" d="M 84 368 C 79 384 80 404 86 426 C 89 434 91 440 93 442 C 94 422 93 392 89 374 C 87 370 86 368 84 368 Z"/>
+            <path class="body-part" data-muscle="Calves" d="M 156 368 C 161 384 160 404 154 426 C 151 434 149 440 147 442 C 146 422 147 392 151 374 C 153 370 154 368 156 368 Z"/>
+              <path class="body-part" data-muscle="Calves" d="M 105 368 C 111 382 111 404 106 424 C 104 432 102 438 101 440 C 100 418 101 392 103 374 Z"/>
+            <path class="body-part" data-muscle="Calves" d="M 135 368 C 129 382 129 404 134 424 C 136 432 138 438 139 440 C 140 418 139 392 137 374 Z"/>
+              <!-- Subtle muscle fiber striation overlay (torso/upper arms/legs — excludes hands & head) -->
+              <rect x="44" y="78" width="152" height="174" fill="url(#hmf-fibers)" pointer-events="none"/>
+              <rect x="68" y="252" width="104" height="214" fill="url(#hmf-fibers)" pointer-events="none"/>
+              <path class="body-crease" d="M 116 102 Q 98 100 82 108"/>
+            <path class="body-crease" d="M 124 102 Q 142 100 158 108"/>
+              <path class="body-crease" d="M 104 54 Q 112 69 120 71 Q 128 69 136 54"/>
+              <path class="body-crease" d="M 111 72 Q 114 86 119 96"/>
+            <path class="body-crease" d="M 129 72 Q 126 86 121 96"/>
+              <path class="body-fiber" d="M 115 119 Q 97 120 82 128"/>
+            <path class="body-fiber" d="M 125 119 Q 143 120 158 128"/>
+              <ellipse class="body-crease-dot" cx="120" cy="208" rx="1.6" ry="2.2"/>
+              <path class="body-crease" d="M 90 353 Q 95 349 101 353"/>
+            <path class="body-crease" d="M 150 353 Q 145 349 139 353"/>
+              <path class="body-crease" d="M 90 462 Q 97 466 104 462"/>
+            <path class="body-crease" d="M 150 462 Q 143 466 136 462"/>
+              </g>
+
+              <!-- Crisp Outer Silhouette Stroke -->
+              <path class="body-outline" d="M 120 14
+            C 106 14 98 25 99 42
+            C 97 44 96 49 98 54
+            C 99 56 100 57 101 56
+            C 102 65 106 72 108 75
+            L 106 87
+            C 98 94 84 99 71 103
+            C 59 106 50 112 46 123
+            C 43 132 42 142 44 150
+            C 40 162 37 176 37 188
+            C 33 198 28 214 27 230
+            C 26 240 24 250 23 257
+            C 20 262 17 268 17 274
+            C 16 280 18 287 21 290
+            C 23 292 26 291 27 288
+            C 28 291 31 291 32 287
+            C 33 284 33 279 34 273
+            C 36 276 39 278 41 275
+            C 42 272 40 266 37 261
+            C 36 259 35 256 36 252
+            C 41 241 47 228 52 214
+            C 56 204 58 195 57 188
+            C 62 176 66 164 68 153
+            C 71 151 73 148 75 145
+            C 75 158 76 172 79 186
+            C 82 197 84 205 83 213
+            C 80 223 78 234 78 247
+            C 75 262 74 282 77 306
+            C 79 326 83 343 85 356
+            C 82 370 79 386 81 404
+            C 83 422 88 442 90 462
+            C 88 470 83 479 80 486
+            C 79 491 83 495 90 495
+            L 101 495
+            C 105 495 107 492 107 487
+            C 107 479 105 470 104 462
+            C 107 444 111 424 112 406
+            C 113 388 110 370 106 356
+            C 109 340 113 318 115 296
+            C 117 280 118 268 120 264
+            C 122 268 123 280 125 296
+            C 127 318 131 340 134 356
+            C 130 370 127 388 128 406
+            C 129 424 133 444 136 462
+            C 135 470 133 479 133 487
+            C 133 492 135 495 139 495
+            L 150 495
+            C 157 495 161 491 160 486
+            C 157 479 152 470 150 462
+            C 152 442 157 422 159 404
+            C 161 386 158 370 155 356
+            C 157 343 161 326 163 306
+            C 166 282 165 262 162 247
+            C 162 234 160 223 157 213
+            C 156 205 158 197 161 186
+            C 164 172 165 158 165 145
+            C 167 148 169 151 172 153
+            C 174 164 178 176 183 188
+            C 182 195 184 204 188 214
+            C 193 228 199 241 204 252
+            C 205 256 204 259 203 261
+            C 200 266 198 272 199 275
+            C 201 278 204 276 206 273
+            C 207 279 207 284 208 287
+            C 209 291 212 291 213 288
+            C 214 291 217 292 219 290
+            C 222 287 224 280 223 274
+            C 223 268 220 262 217 257
+            C 216 250 214 240 213 230
+            C 212 214 207 198 203 188
+            C 203 176 200 162 196 150
+            C 198 142 197 132 194 123
+            C 190 112 181 106 169 103
+            C 156 99 142 94 134 87
+            L 132 75
+            C 134 72 138 65 139 56
+            C 140 57 141 56 142 54
+            C 144 49 143 44 141 42
+            C 142 25 134 14 120 14 Z"/>
+            </svg>
           </div>
-          <div class="legend-item"><span class="dot"
-              style="background:var(--accent-end); box-shadow:0 0 10px var(--accent-end);"></span> Intense</div>
+
+          <!-- BACK ANATOMICAL SVG -->
+          <div class="heatmap-figure back">
+            <div class="muscle-label-top">BACK</div>
+            <svg class="heatmap-svg" viewBox="0 0 240 510" role="img" aria-label="Back muscle heatmap">
+              <defs>
+                <clipPath id="hmb-clip">
+                  <path d="M 120 14
+            C 106 14 98 25 99 42
+            C 97 44 96 49 98 54
+            C 99 56 100 57 101 56
+            C 102 65 106 72 108 75
+            L 106 87
+            C 98 94 84 99 71 103
+            C 59 106 50 112 46 123
+            C 43 132 42 142 44 150
+            C 40 162 37 176 37 188
+            C 33 198 28 214 27 230
+            C 26 240 24 250 23 257
+            C 20 262 17 268 17 274
+            C 16 280 18 287 21 290
+            C 23 292 26 291 27 288
+            C 28 291 31 291 32 287
+            C 33 284 33 279 34 273
+            C 36 276 39 278 41 275
+            C 42 272 40 266 37 261
+            C 36 259 35 256 36 252
+            C 41 241 47 228 52 214
+            C 56 204 58 195 57 188
+            C 62 176 66 164 68 153
+            C 71 151 73 148 75 145
+            C 75 158 76 172 79 186
+            C 82 197 84 205 83 213
+            C 80 223 78 234 78 247
+            C 75 262 74 282 77 306
+            C 79 326 83 343 85 356
+            C 82 370 79 386 81 404
+            C 83 422 88 442 90 462
+            C 88 470 83 479 80 486
+            C 79 491 83 495 90 495
+            L 101 495
+            C 105 495 107 492 107 487
+            C 107 479 105 470 104 462
+            C 107 444 111 424 112 406
+            C 113 388 110 370 106 356
+            C 109 340 113 318 115 296
+            C 117 280 118 268 120 264
+            C 122 268 123 280 125 296
+            C 127 318 131 340 134 356
+            C 130 370 127 388 128 406
+            C 129 424 133 444 136 462
+            C 135 470 133 479 133 487
+            C 133 492 135 495 139 495
+            L 150 495
+            C 157 495 161 491 160 486
+            C 157 479 152 470 150 462
+            C 152 442 157 422 159 404
+            C 161 386 158 370 155 356
+            C 157 343 161 326 163 306
+            C 166 282 165 262 162 247
+            C 162 234 160 223 157 213
+            C 156 205 158 197 161 186
+            C 164 172 165 158 165 145
+            C 167 148 169 151 172 153
+            C 174 164 178 176 183 188
+            C 182 195 184 204 188 214
+            C 193 228 199 241 204 252
+            C 205 256 204 259 203 261
+            C 200 266 198 272 199 275
+            C 201 278 204 276 206 273
+            C 207 279 207 284 208 287
+            C 209 291 212 291 213 288
+            C 214 291 217 292 219 290
+            C 222 287 224 280 223 274
+            C 223 268 220 262 217 257
+            C 216 250 214 240 213 230
+            C 212 214 207 198 203 188
+            C 203 176 200 162 196 150
+            C 198 142 197 132 194 123
+            C 190 112 181 106 169 103
+            C 156 99 142 94 134 87
+            L 132 75
+            C 134 72 138 65 139 56
+            C 140 57 141 56 142 54
+            C 144 49 143 44 141 42
+            C 142 25 134 14 120 14 Z"/>
+                </clipPath>
+                <linearGradient id="hmb-skin" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="var(--hm-body-top, #171e2d)"/>
+                  <stop offset="55%" stop-color="var(--hm-body-mid, #0f1522)"/>
+                  <stop offset="100%" stop-color="var(--hm-body-bot, #0b101b)"/>
+                </linearGradient>
+                <linearGradient id="hmb-muscle-idle" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="var(--hm-idle-hi, #38465e)"/>
+                  <stop offset="100%" stop-color="var(--hm-idle-lo, #222c3f)"/>
+                </linearGradient>
+                <linearGradient id="hmb-heat-low" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="var(--accent-start, #8b5cf6)" stop-opacity="0.72"/>
+                  <stop offset="100%" stop-color="var(--accent-start, #8b5cf6)" stop-opacity="0.45"/>
+                </linearGradient>
+                <linearGradient id="hmb-heat-med" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="var(--accent-end, #f7797d)" stop-opacity="0.88"/>
+                  <stop offset="100%" stop-color="var(--accent-start, #8b5cf6)" stop-opacity="0.78"/>
+                </linearGradient>
+                <linearGradient id="hmb-heat-high" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#ff8a7a"/>
+                  <stop offset="55%" stop-color="var(--accent-end, #f43f5e)"/>
+                  <stop offset="100%" stop-color="#b91c48"/>
+                </linearGradient>
+                <pattern id="hmb-fibers" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-18)">
+                  <line x1="0" y1="0" x2="0" y2="6" stroke="rgba(255,255,255,0.032)" stroke-width="1"/>
+                </pattern>
+              </defs>
+
+              <!-- Silhouette Fill -->
+              <path class="body-silhouette-fill" fill="url(#hmb-skin)" d="M 120 14
+            C 106 14 98 25 99 42
+            C 97 44 96 49 98 54
+            C 99 56 100 57 101 56
+            C 102 65 106 72 108 75
+            L 106 87
+            C 98 94 84 99 71 103
+            C 59 106 50 112 46 123
+            C 43 132 42 142 44 150
+            C 40 162 37 176 37 188
+            C 33 198 28 214 27 230
+            C 26 240 24 250 23 257
+            C 20 262 17 268 17 274
+            C 16 280 18 287 21 290
+            C 23 292 26 291 27 288
+            C 28 291 31 291 32 287
+            C 33 284 33 279 34 273
+            C 36 276 39 278 41 275
+            C 42 272 40 266 37 261
+            C 36 259 35 256 36 252
+            C 41 241 47 228 52 214
+            C 56 204 58 195 57 188
+            C 62 176 66 164 68 153
+            C 71 151 73 148 75 145
+            C 75 158 76 172 79 186
+            C 82 197 84 205 83 213
+            C 80 223 78 234 78 247
+            C 75 262 74 282 77 306
+            C 79 326 83 343 85 356
+            C 82 370 79 386 81 404
+            C 83 422 88 442 90 462
+            C 88 470 83 479 80 486
+            C 79 491 83 495 90 495
+            L 101 495
+            C 105 495 107 492 107 487
+            C 107 479 105 470 104 462
+            C 107 444 111 424 112 406
+            C 113 388 110 370 106 356
+            C 109 340 113 318 115 296
+            C 117 280 118 268 120 264
+            C 122 268 123 280 125 296
+            C 127 318 131 340 134 356
+            C 130 370 127 388 128 406
+            C 129 424 133 444 136 462
+            C 135 470 133 479 133 487
+            C 133 492 135 495 139 495
+            L 150 495
+            C 157 495 161 491 160 486
+            C 157 479 152 470 150 462
+            C 152 442 157 422 159 404
+            C 161 386 158 370 155 356
+            C 157 343 161 326 163 306
+            C 166 282 165 262 162 247
+            C 162 234 160 223 157 213
+            C 156 205 158 197 161 186
+            C 164 172 165 158 165 145
+            C 167 148 169 151 172 153
+            C 174 164 178 176 183 188
+            C 182 195 184 204 188 214
+            C 193 228 199 241 204 252
+            C 205 256 204 259 203 261
+            C 200 266 198 272 199 275
+            C 201 278 204 276 206 273
+            C 207 279 207 284 208 287
+            C 209 291 212 291 213 288
+            C 214 291 217 292 219 290
+            C 222 287 224 280 223 274
+            C 223 268 220 262 217 257
+            C 216 250 214 240 213 230
+            C 212 214 207 198 203 188
+            C 203 176 200 162 196 150
+            C 198 142 197 132 194 123
+            C 190 112 181 106 169 103
+            C 156 99 142 94 134 87
+            L 132 75
+            C 134 72 138 65 139 56
+            C 140 57 141 56 142 54
+            C 144 49 143 44 141 42
+            C 142 25 134 14 120 14 Z"/>
+
+              <!-- Clipped Muscle Anatomy -->
+              <g clip-path="url(#hmb-clip)">
+              <path class="body-base-shade" d="M 109 73 Q 112 88 106 96 L 118 99 L 119 79 Z"/>
+            <path class="body-base-shade" d="M 131 73 Q 128 88 134 96 L 122 99 L 121 79 Z"/>
+              <path class="body-base-shade" d="M 86 350 Q 95 345 104 350 Q 104 360 95 362 Q 86 360 86 350 Z"/>
+            <path class="body-base-shade" d="M 154 350 Q 145 345 136 350 Q 136 360 145 362 Q 154 360 154 350 Z"/>
+              <path class="body-base-shade" d="M 42 183 Q 49 180 55 186 Q 53 195 46 196 Q 41 191 42 183 Z"/>
+            <path class="body-base-shade" d="M 198 183 Q 191 180 185 186 Q 187 195 194 196 Q 199 191 198 183 Z"/>
+              <path class="body-part" data-muscle="Traps" d="M 108 78 Q 98 94 75 103 C 88 112 101 116 118 116 L 118 82 Z"/>
+            <path class="body-part" data-muscle="Traps" d="M 132 78 Q 142 94 165 103 C 152 112 139 116 122 116 L 122 82 Z"/>
+              <path class="body-part" data-muscle="Traps" d="M 118 119 C 106 119 95 123 91 129 C 99 141 109 154 118 166 Z"/>
+            <path class="body-part" data-muscle="Traps" d="M 122 119 C 134 119 145 123 149 129 C 141 141 131 154 122 166 Z"/>
+              <path class="body-part" data-muscle="Shoulder" d="M 74 104 C 57 106 46 116 44 132 C 43 140 46 146 53 148 C 65 141 78 131 87 120 C 81 112 77 107 74 104 Z"/>
+            <path class="body-part" data-muscle="Shoulder" d="M 166 104 C 183 106 194 116 196 132 C 197 140 194 146 187 148 C 175 141 162 131 153 120 C 159 112 163 107 166 104 Z"/>
+              <path class="body-part" data-muscle="Lats" d="M 89 122 C 80 130 74 139 73 147 C 75 161 81 178 86 195 C 95 189 103 180 108 169 L 114 157 C 105 143 97 132 89 122 Z"/>
+            <path class="body-part" data-muscle="Lats" d="M 151 122 C 160 130 166 139 167 147 C 165 161 159 178 154 195 C 145 189 137 180 132 169 L 126 157 C 135 143 143 132 151 122 Z"/>
+              <path class="body-part" data-muscle="LowerBack" d="M 118 168 L 107 174 C 100 184 91 193 86 198 C 86 208 88 216 93 222 C 102 219 111 217 118 220 Z"/>
+            <path class="body-part" data-muscle="LowerBack" d="M 122 168 L 133 174 C 140 184 149 193 154 198 C 154 208 152 216 147 222 C 138 219 129 217 122 220 Z"/>
+              <path class="body-part" data-muscle="Tricep" d="M 48 148 C 42 160 39 175 40 185 C 45 187 51 186 56 180 C 62 169 65 157 65 147 C 59 145 53 145 48 148 Z"/>
+            <path class="body-part" data-muscle="Tricep" d="M 192 148 C 198 160 201 175 200 185 C 195 187 189 186 184 180 C 178 169 175 157 175 147 C 181 145 187 145 192 148 Z"/>
+              <path class="body-part" data-muscle="Forearms" d="M 39 190 C 33 204 28 220 27 238 C 26 246 25 251 25 254 L 34 254 C 39 242 46 226 51 212 C 55 202 55 194 52 189 C 47 187 42 188 39 190 Z"/>
+            <path class="body-part" data-muscle="Forearms" d="M 201 190 C 207 204 212 220 213 238 C 214 246 215 251 215 254 L 206 254 C 201 242 194 226 189 212 C 185 202 185 194 188 189 C 193 187 198 188 201 190 Z"/>
+              <path class="body-part" data-muscle="Glutes" d="M 118 222 C 104 218 90 222 83 232 C 77 242 78 258 86 268 C 96 276 110 274 118 262 Z"/>
+            <path class="body-part" data-muscle="Glutes" d="M 122 222 C 136 218 150 222 157 232 C 163 242 162 258 154 268 C 144 276 130 274 122 262 Z"/>
+              <path class="body-part" data-muscle="Hamstrings" d="M 81 264 C 76 286 78 318 85 344 C 89 348 93 346 95 340 C 96 318 95 290 92 271 C 88 269 84 267 81 264 Z"/>
+            <path class="body-part" data-muscle="Hamstrings" d="M 159 264 C 164 286 162 318 155 344 C 151 348 147 346 145 340 C 144 318 145 290 148 271 C 152 269 156 267 159 264 Z"/>
+              <path class="body-part" data-muscle="Hamstrings" d="M 95 272 C 97 292 98 318 97 340 C 99 345 103 346 106 341 C 112 318 115 289 115 266 C 108 272 101 274 95 272 Z"/>
+            <path class="body-part" data-muscle="Hamstrings" d="M 145 272 C 143 292 142 318 143 340 C 141 345 137 346 134 341 C 128 318 125 289 125 266 C 132 272 139 274 145 272 Z"/>
+              <path class="body-part" data-muscle="Calves" d="M 85 364 C 80 380 80 402 88 424 C 91 428 93 426 94 420 C 95 398 94 378 92 365 C 89 363 87 363 85 364 Z"/>
+            <path class="body-part" data-muscle="Calves" d="M 155 364 C 160 380 160 402 152 424 C 149 428 147 426 146 420 C 145 398 146 378 148 365 C 151 363 153 363 155 364 Z"/>
+              <path class="body-part" data-muscle="Calves" d="M 95 365 C 96 378 97 398 97 422 C 98 428 101 429 104 425 C 111 404 112 382 106 364 C 102 362 98 363 95 365 Z"/>
+            <path class="body-part" data-muscle="Calves" d="M 145 365 C 144 378 143 398 143 422 C 142 428 139 429 136 425 C 129 404 128 382 134 364 C 138 362 142 363 145 365 Z"/>
+              <!-- Subtle muscle fiber striation overlay (torso/upper arms/legs — excludes hands & head) -->
+              <rect x="44" y="78" width="152" height="174" fill="url(#hmb-fibers)" pointer-events="none"/>
+              <rect x="68" y="252" width="104" height="214" fill="url(#hmb-fibers)" pointer-events="none"/>
+              <path class="body-crease" d="M 120 78 L 120 220"/>
+              <path class="body-fiber" d="M 86 124 Q 98 130 107 142"/>
+            <path class="body-fiber" d="M 154 124 Q 142 130 133 142"/>
+              <path class="body-crease" d="M 87 354 Q 95 350 104 354"/>
+            <path class="body-crease" d="M 153 354 Q 145 350 136 354"/>
+              <path class="body-fiber" d="M 95 426 L 96 472"/>
+            <path class="body-fiber" d="M 145 426 L 144 472"/>
+              <path class="body-crease" d="M 90 462 Q 97 466 104 462"/>
+            <path class="body-crease" d="M 150 462 Q 143 466 136 462"/>
+              </g>
+
+              <!-- Crisp Outer Silhouette Stroke -->
+              <path class="body-outline" d="M 120 14
+            C 106 14 98 25 99 42
+            C 97 44 96 49 98 54
+            C 99 56 100 57 101 56
+            C 102 65 106 72 108 75
+            L 106 87
+            C 98 94 84 99 71 103
+            C 59 106 50 112 46 123
+            C 43 132 42 142 44 150
+            C 40 162 37 176 37 188
+            C 33 198 28 214 27 230
+            C 26 240 24 250 23 257
+            C 20 262 17 268 17 274
+            C 16 280 18 287 21 290
+            C 23 292 26 291 27 288
+            C 28 291 31 291 32 287
+            C 33 284 33 279 34 273
+            C 36 276 39 278 41 275
+            C 42 272 40 266 37 261
+            C 36 259 35 256 36 252
+            C 41 241 47 228 52 214
+            C 56 204 58 195 57 188
+            C 62 176 66 164 68 153
+            C 71 151 73 148 75 145
+            C 75 158 76 172 79 186
+            C 82 197 84 205 83 213
+            C 80 223 78 234 78 247
+            C 75 262 74 282 77 306
+            C 79 326 83 343 85 356
+            C 82 370 79 386 81 404
+            C 83 422 88 442 90 462
+            C 88 470 83 479 80 486
+            C 79 491 83 495 90 495
+            L 101 495
+            C 105 495 107 492 107 487
+            C 107 479 105 470 104 462
+            C 107 444 111 424 112 406
+            C 113 388 110 370 106 356
+            C 109 340 113 318 115 296
+            C 117 280 118 268 120 264
+            C 122 268 123 280 125 296
+            C 127 318 131 340 134 356
+            C 130 370 127 388 128 406
+            C 129 424 133 444 136 462
+            C 135 470 133 479 133 487
+            C 133 492 135 495 139 495
+            L 150 495
+            C 157 495 161 491 160 486
+            C 157 479 152 470 150 462
+            C 152 442 157 422 159 404
+            C 161 386 158 370 155 356
+            C 157 343 161 326 163 306
+            C 166 282 165 262 162 247
+            C 162 234 160 223 157 213
+            C 156 205 158 197 161 186
+            C 164 172 165 158 165 145
+            C 167 148 169 151 172 153
+            C 174 164 178 176 183 188
+            C 182 195 184 204 188 214
+            C 193 228 199 241 204 252
+            C 205 256 204 259 203 261
+            C 200 266 198 272 199 275
+            C 201 278 204 276 206 273
+            C 207 279 207 284 208 287
+            C 209 291 212 291 213 288
+            C 214 291 217 292 219 290
+            C 222 287 224 280 223 274
+            C 223 268 220 262 217 257
+            C 216 250 214 240 213 230
+            C 212 214 207 198 203 188
+            C 203 176 200 162 196 150
+            C 198 142 197 132 194 123
+            C 190 112 181 106 169 103
+            C 156 99 142 94 134 87
+            L 132 75
+            C 134 72 138 65 139 56
+            C 140 57 141 56 142 54
+            C 144 49 143 44 141 42
+            C 142 25 134 14 120 14 Z"/>
+            </svg>
+          </div>
+
+          <div id="heatmap-tooltip" class="heatmap-tooltip hidden" role="status" aria-live="polite"></div>
+        </div>
+        <div class="heatmap-legend">
+          <p class="heatmap-legend-hint">Hover or tap any muscle for details</p>
+          <div class="heatmap-scale-row">
+            <span class="heatmap-scale-label">Idle</span>
+            <div class="heatmap-scale-bar" aria-label="Training intensity scale from idle to heavy"></div>
+            <span class="heatmap-scale-label">Heavy</span>
+          </div>
+          <p class="heatmap-scale-caption" id="heatmap-scale-caption">Brighter = more sets in the last 7 days</p>
         </div>
       </div>
     </div>

@@ -1,405 +1,437 @@
-/* --- MUSCLE HEATMAP (DETAILED) --- */
-.heatmap-container {
+/* --- MUSCLE HEATMAP (ANATOMICAL INTERACTIVE SVG) --- */
+#muscle-heatmap-card {
+  position: relative;
+}
+
+.heatmap-card-header {
   display: flex;
-  justify-content: center;
-  gap: 4rem;
-  padding: 2rem 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 2px solid var(--card-border);
+}
+
+.heatmap-card-header h2 {
+  margin: 0 !important;
+  padding: 0 !important;
+  border-bottom: none !important;
+}
+
+.heatmap-header-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
   flex-wrap: wrap;
 }
 
-.heatmap-body {
+.heatmap-range-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--input-bg);
+  border: 1px solid var(--card-border);
+}
+
+.heatmap-range-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--text-light);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  padding: 0.28rem 0.65rem;
+  border-radius: 999px;
+  cursor: pointer;
+  margin: 0 !important;
+  box-shadow: none !important;
+  transition: background 0.2s ease, color 0.2s ease;
+  line-height: 1.1;
+}
+
+.heatmap-range-btn:hover:not(.active) {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+body:not(.dark-mode) .heatmap-range-btn:hover:not(.active) {
+  background: rgba(15, 23, 42, 0.06);
+}
+
+.heatmap-range-btn.active {
+  background: var(--accent-gradient);
+  color: #fff;
+}
+
+.heatmap-summary-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  color: var(--text-light);
+  background: var(--input-bg);
+  border: 1px solid var(--card-border);
+  white-space: nowrap;
+}
+
+.heatmap-container {
   position: relative;
-  width: 220px;
-  height: 480px;
-  margin-bottom: 2rem;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 3.5rem;
+  padding: 1rem 0.5rem 0.5rem;
+  flex-wrap: nowrap;
+  user-select: none;
+}
+
+.heatmap-figure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 245px;
+  min-width: 0;
 }
 
 .muscle-label-top {
-  position: absolute;
-  top: -40px;
-  width: 100%;
   text-align: center;
   font-weight: 800;
   color: var(--text-light);
-  font-size: 0.9rem;
-  letter-spacing: 2px;
+  font-size: 0.8rem;
+  letter-spacing: 2.6px;
+  margin-bottom: 0.55rem;
+  opacity: 0.85;
 }
 
-.body-part {
-  position: absolute;
-  background: var(--input-bg);
-  border-radius: 4px;
-  transition: 0.4s;
-  /* border: 1px solid rgba(0,0,0,0.02); */
-}
-
-/* --- COMMON HEAD / NECK --- */
-.head {
-  width: 40px;
-  height: 50px;
-  left: 90px;
-  top: 0;
-  border-radius: 16px;
-  z-index: 10;
-}
-
-.neck {
-  width: 24px;
-  height: 20px;
-  left: 98px;
-  top: 45px;
-  z-index: 5;
-}
-
-/* --- FRONT VIEW --- */
-/* Traps */
-.front .trap-left {
-  width: 30px;
-  height: 20px;
-  left: 75px;
-  top: 48px;
-  transform: skewY(20deg);
-  border-radius: 5px;
-}
-
-.front .trap-right {
-  width: 30px;
-  height: 20px;
-  right: 75px;
-  top: 48px;
-  transform: skewY(-20deg);
-  border-radius: 5px;
-}
-
-/* Delts (Front) */
-.front .delt-front-left {
-  width: 35px;
-  height: 35px;
-  left: 45px;
-  top: 55px;
-  border-radius: 15px;
-}
-
-.front .delt-front-right {
-  width: 35px;
-  height: 35px;
-  right: 45px;
-  top: 55px;
-  border-radius: 15px;
-}
-
-/* Chest (Pecs) */
-.front .chest-left {
-  width: 42px;
-  height: 40px;
-  left: 68px;
-  top: 60px;
-  border-radius: 5px 15px 10px 5px;
-}
-
-.front .chest-right {
-  width: 42px;
-  height: 40px;
-  right: 68px;
-  top: 60px;
-  border-radius: 15px 5px 5px 10px;
-}
-
-/* Arms */
-.front .bicep-left {
-  width: 28px;
-  height: 50px;
-  left: 42px;
-  top: 85px;
-  border-radius: 10px;
-  transform: rotate(5deg);
-}
-
-.front .bicep-right {
-  width: 28px;
-  height: 50px;
-  right: 42px;
-  top: 85px;
-  border-radius: 10px;
-  transform: rotate(-5deg);
-}
-
-.front .forearm-front-left {
-  width: 24px;
-  height: 60px;
-  left: 35px;
-  top: 138px;
-  border-radius: 8px;
-  transform: rotate(8deg);
-}
-
-.front .forearm-front-right {
-  width: 24px;
-  height: 60px;
-  right: 35px;
-  top: 138px;
-  border-radius: 8px;
-  transform: rotate(-8deg);
-}
-
-/* Abs / Core */
-.front .abs {
-  width: 40px;
-  height: 75px;
-  left: 90px;
-  top: 102px;
-  border-radius: 6px;
-}
-
-.front .oblique-left {
-  width: 20px;
-  height: 65px;
-  left: 68px;
-  top: 105px;
-  border-radius: 5px 0 0 10px;
-}
-
-.front .oblique-right {
-  width: 20px;
-  height: 65px;
-  right: 68px;
-  top: 105px;
-  border-radius: 0 5px 10px 0;
-}
-
-/* Legs */
-.front .quad-left {
-  width: 45px;
-  height: 100px;
-  left: 64px;
-  top: 180px;
-  border-radius: 10px;
-  transform: rotate(2deg);
-}
-
-.front .quad-right {
-  width: 45px;
-  height: 100px;
-  right: 64px;
-  top: 180px;
-  border-radius: 10px;
-  transform: rotate(-2deg);
-}
-
-.front .calf-front-left {
-  width: 35px;
-  height: 90px;
-  left: 66px;
-  top: 285px;
-  border-radius: 10px;
-  transform: rotate(1deg);
-}
-
-.front .calf-front-right {
-  width: 35px;
-  height: 90px;
-  right: 66px;
-  top: 285px;
-  border-radius: 10px;
-  transform: rotate(-1deg);
-}
-
-/* --- BACK VIEW --- */
-/* Traps */
-.back .trap-back-left {
-  width: 35px;
-  height: 40px;
-  left: 78px;
-  top: 50px;
-  transform: skewY(15deg);
-  border-radius: 5px;
-}
-
-.back .trap-back-right {
-  width: 35px;
-  height: 40px;
-  right: 78px;
-  top: 50px;
-  transform: skewY(-15deg);
-  border-radius: 5px;
-}
-
-/* Delts (Rear) */
-.back .delt-rear-left {
-  width: 38px;
-  height: 35px;
-  left: 42px;
-  top: 58px;
-  border-radius: 15px;
-}
-
-.back .delt-rear-right {
-  width: 38px;
-  height: 35px;
-  right: 42px;
-  top: 58px;
-  border-radius: 15px;
-}
-
-/* Lats */
-.back .lats-left {
-  width: 30px;
-  height: 70px;
-  left: 55px;
-  top: 85px;
-  border-radius: 20px 0 0 10px;
-  transform: rotate(10deg);
-}
-
-.back .lats-right {
-  width: 30px;
-  height: 70px;
-  right: 55px;
-  top: 85px;
-  border-radius: 0 20px 10px 0;
-  transform: rotate(-10deg);
-}
-
-.back .lower-back {
-  width: 40px;
-  height: 40px;
-  left: 90px;
-  top: 140px;
-  border-radius: 5px;
-}
-
-/* Arms (Triceps) */
-.back .tricep-left {
-  width: 30px;
-  height: 50px;
-  left: 40px;
-  top: 88px;
-  border-radius: 10px;
-  transform: rotate(5deg);
-}
-
-.back .tricep-right {
-  width: 30px;
-  height: 50px;
-  right: 40px;
-  top: 88px;
-  border-radius: 10px;
-  transform: rotate(-5deg);
-}
-
-.back .forearm-back-left {
-  width: 26px;
-  height: 60px;
-  left: 32px;
-  top: 140px;
-  border-radius: 8px;
-  transform: rotate(8deg);
-}
-
-.back .forearm-back-right {
-  width: 26px;
-  height: 60px;
-  right: 32px;
-  top: 140px;
-  border-radius: 8px;
-  transform: rotate(-8deg);
-}
-
-/* Glutes */
-.back .glute-left {
-  width: 44px;
-  height: 45px;
-  left: 66px;
-  top: 180px;
-  border-radius: 10px;
-}
-
-.back .glute-right {
-  width: 44px;
-  height: 45px;
-  right: 66px;
-  top: 180px;
-  border-radius: 10px;
-}
-
-/* Legs (Hamstrings) */
-.back .hamstring-left {
-  width: 42px;
-  height: 80px;
-  left: 67px;
-  top: 228px;
-  border-radius: 10px;
-  transform: rotate(1deg);
-}
-
-.back .hamstring-right {
-  width: 42px;
-  height: 80px;
-  right: 67px;
-  top: 228px;
-  border-radius: 10px;
-  transform: rotate(-1deg);
-}
-
-.back .calf-back-left {
-  width: 36px;
-  height: 80px;
-  left: 68px;
-  top: 312px;
-  border-radius: 12px;
-  transform: rotate(1deg);
-}
-
-.back .calf-back-right {
-  width: 36px;
-  height: 80px;
-  right: 68px;
-  top: 312px;
-  border-radius: 12px;
-  transform: rotate(-1deg);
-}
-
-
-.heatmap-legend {
-  display: flex;
-  justify-content: center;
-  gap: 1.5rem;
-  margin-top: 1rem;
+.heatmap-svg {
   width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+  --hm-body-top: #171e2d;
+  --hm-body-mid: #0f1522;
+  --hm-body-bot: #0b101b;
+  --hm-idle-hi: #3a4963;
+  --hm-idle-lo: #232e42;
 }
 
-.legend-item {
+.heatmap-svg .body-outline {
+  fill: none;
+  stroke: rgba(148, 163, 184, 0.52);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+.heatmap-svg .body-base-shade {
+  fill: rgba(255, 255, 255, 0.04);
+  pointer-events: none;
+}
+
+.heatmap-svg .body-crease {
+  fill: none;
+  stroke: rgba(8, 12, 20, 0.78);
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+.heatmap-svg .body-crease-dot {
+  fill: rgba(8, 12, 20, 0.85);
+  pointer-events: none;
+}
+
+.heatmap-svg .body-fiber {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.14);
+  stroke-width: 0.9;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+.heatmap-svg .body-part {
+  stroke: #0a0e16;
+  stroke-width: 1.25;
+  stroke-linejoin: round;
+  transition: opacity 0.25s ease, filter 0.25s ease, stroke 0.2s ease, stroke-width 0.2s ease;
+  cursor: pointer;
+}
+
+.heatmap-figure.front .body-part {
+  fill: url(#hmf-muscle-idle);
+}
+
+.heatmap-figure.back .body-part {
+  fill: url(#hmb-muscle-idle);
+}
+
+.heatmap-figure.front .body-part.heat-low {
+  fill: url(#hmf-heat-low);
+}
+
+.heatmap-figure.back .body-part.heat-low {
+  fill: url(#hmb-heat-low);
+}
+
+.heatmap-figure.front .body-part.heat-med {
+  fill: url(#hmf-heat-med);
+}
+
+.heatmap-figure.back .body-part.heat-med {
+  fill: url(#hmb-heat-med);
+}
+
+.heatmap-figure.front .body-part.heat-high {
+  fill: url(#hmf-heat-high);
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--accent-end, #f43f5e) 70%, transparent));
+}
+
+.heatmap-figure.back .body-part.heat-high {
+  fill: url(#hmb-heat-high);
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--accent-end, #f43f5e) 70%, transparent));
+}
+
+/* Synchronized muscle-group hover / active state */
+.heatmap-container.has-hover .body-part:not(.is-hovered) {
+  opacity: 0.35;
+}
+
+.heatmap-svg .body-part.is-hovered {
+  stroke: rgba(255, 255, 255, 0.85);
+  stroke-width: 1.65;
+  filter: brightness(1.18) drop-shadow(0 0 8px color-mix(in srgb, var(--accent-end, #f43f5e) 55%, transparent));
+}
+
+/* Floating interactive tooltip (anchored beside the figure so it never covers muscles) */
+.heatmap-tooltip {
+  position: absolute;
+  z-index: 25;
+  pointer-events: none;
+  transform: translate(0, -50%);
+  padding: 0.5rem 0.78rem;
+  border-radius: 11px;
+  background: rgba(15, 23, 42, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #f8fafc;
+  font-size: 0.76rem;
+  line-height: 1.25;
+  white-space: nowrap;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  transition: top 0.12s ease, opacity 0.15s ease;
+}
+
+.heatmap-tooltip.side-left {
+  transform: translate(-100%, -50%);
+}
+
+.heatmap-tooltip.side-right {
+  transform: translate(0, -50%);
+}
+
+.heatmap-tooltip.hidden {
+  display: none !important;
+}
+
+.heatmap-tooltip-title {
+  font-weight: 800;
+  font-size: 0.8rem;
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  font-size: 0.8rem;
-  color: var(--text-light);
+  gap: 0.4rem;
+}
+
+.heatmap-tooltip-meta {
+  font-size: 0.7rem;
+  color: #cbd5e1;
   font-weight: 600;
 }
 
-.dot {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  display: block;
+.heatmap-tooltip-badge {
+  font-size: 0.62rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 1px 6px;
+  border-radius: 999px;
+}
+
+.heatmap-tooltip-badge.tier-idle { background: rgba(148, 163, 184, 0.2); color: #cbd5e1; }
+.heatmap-tooltip-badge.tier-low { background: color-mix(in srgb, var(--accent-start, #8b5cf6) 28%, transparent); color: #e2e8f0; }
+.heatmap-tooltip-badge.tier-med { background: color-mix(in srgb, var(--accent-start, #8b5cf6) 45%, transparent); color: #fff; }
+.heatmap-tooltip-badge.tier-high { background: color-mix(in srgb, var(--accent-end, #f43f5e) 35%, transparent); color: #ffe4e6; }
+
+/* Light Mode */
+body:not(.dark-mode) .heatmap-svg {
+  --hm-body-top: #e2e8f0;
+  --hm-body-mid: #cbd5e1;
+  --hm-body-bot: #cbd5e1;
+  --hm-idle-hi: #94a3b8;
+  --hm-idle-lo: #64748b;
+}
+
+body:not(.dark-mode) .heatmap-svg .body-outline {
+  stroke: rgba(71, 85, 105, 0.65);
+}
+
+body:not(.dark-mode) .heatmap-svg .body-part {
+  stroke: rgba(248, 250, 252, 0.9);
+}
+
+body:not(.dark-mode) .heatmap-svg .body-crease {
+  stroke: rgba(51, 65, 85, 0.55);
+}
+
+body:not(.dark-mode) .heatmap-svg .body-part.is-hovered {
+  stroke: #0f172a;
+}
+
+body:not(.dark-mode) .heatmap-tooltip {
+  background: rgba(255, 255, 255, 0.96);
+  border-color: rgba(15, 23, 42, 0.12);
+  color: #0f172a;
+}
+
+body:not(.dark-mode) .heatmap-tooltip-meta {
+  color: #475569;
+}
+
+/* Progressive Intensity Scale Legend (avoids global .dot bounce animation) */
+.heatmap-legend {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+  margin-top: 1rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--card-border);
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.heatmap-legend-hint {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--text-light);
+  opacity: 0.85;
+  text-align: center;
+}
+
+.heatmap-scale-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  max-width: 440px;
+}
+
+.heatmap-scale-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text);
+  opacity: 0.9;
+  white-space: nowrap;
+}
+
+.heatmap-scale-bar {
+  flex: 1 1 auto;
+  height: 8px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    #232e42 0%,
+    color-mix(in srgb, var(--accent-start, #8b5cf6) 55%, #232e42) 32%,
+    var(--accent-start, #8b5cf6) 58%,
+    var(--accent-end, #f43f5e) 86%,
+    #ff8a7a 100%
+  );
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+body:not(.dark-mode) .heatmap-scale-bar {
+  background: linear-gradient(
+    90deg,
+    #cbd5e1 0%,
+    color-mix(in srgb, var(--accent-start, #8b5cf6) 50%, #cbd5e1) 35%,
+    var(--accent-start, #8b5cf6) 62%,
+    var(--accent-end, #f43f5e) 88%,
+    #ff8a7a 100%
+  );
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.14);
+}
+
+.heatmap-scale-caption {
+  margin: 0;
+  font-size: 0.72rem;
+  color: var(--text-light);
+  opacity: 0.7;
+  text-align: center;
 }
 
 @media (max-width: 600px) {
   .heatmap-container {
-    flex-wrap: nowrap;
-    gap: 0;
-    justify-content: center;
-    padding: 1rem 0;
-    overflow: hidden; /* Prevent horizontal scrollbars if slightly too wide */
+    gap: 0.45rem;
+    padding: 0.65rem 0 2.6rem;
   }
 
-  .heatmap-body {
-    transform: scale(0.7);
-    transform-origin: center top;
-    height: 350px;
-    margin-bottom: 0;
-    margin-left: -30px;
-    margin-right: -30px;
+  .heatmap-tooltip,
+  .heatmap-tooltip.side-left,
+  .heatmap-tooltip.side-right {
+    left: 50% !important;
+    top: auto !important;
+    bottom: 0.35rem;
+    transform: translateX(-50%);
+    flex-direction: row;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.38rem 0.75rem;
+  }
+
+  .heatmap-figure {
+    max-width: 49%;
+  }
+
+  .muscle-label-top {
+    font-size: 0.72rem;
+    letter-spacing: 1.8px;
+    margin-bottom: 0.35rem;
+  }
+
+  .heatmap-legend {
+    gap: 0.45rem;
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+  }
+
+  .heatmap-header-controls {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .heatmap-scale-label {
+    font-size: 0.72rem;
+  }
+
+  .heatmap-legend-hint {
+    font-size: 0.72rem;
+  }
+
+  .heatmap-scale-caption {
+    font-size: 0.68rem;
   }
 }
-

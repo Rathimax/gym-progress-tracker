@@ -1001,18 +1001,31 @@ document.addEventListener('DOMContentLoaded', () => {
     };
     document.getElementById('pr-history-exercise')?.addEventListener('change', e => renderPRHistoryChart(e.target.value));
 
+    const HEATMAP_THRESHOLDS = {
+        7: { lowMax: 4, medMax: 9 },
+        15: { lowMax: 8, medMax: 19 },
+        30: { lowMax: 15, medMax: 39 }
+    };
+
+    const getHeatmapTier = (vol, days = 7) => {
+        if (vol <= 0) return { label: 'Idle', cls: 'tier-idle', heatClass: null };
+        const { lowMax, medMax } = HEATMAP_THRESHOLDS[days] || HEATMAP_THRESHOLDS[7];
+        if (vol <= lowMax) return { label: 'Light', cls: 'tier-low', heatClass: 'heat-low' };
+        if (vol <= medMax) return { label: 'Active', cls: 'tier-med', heatClass: 'heat-med' };
+        return { label: 'Intense', cls: 'tier-high', heatClass: 'heat-high' };
+    };
+
     const updateMuscleHeatmap = () => {
-        // 1. Calculate Volume for Last 7 Days per Muscle Group
+        const days = Number(window._heatmapRangeDays) || 7;
         const now = new Date();
-        const oneWeekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+        const cutoff = new Date(now.getTime() - days * 24 * 60 * 60 * 1000);
 
         const muscleVolume = {};
 
         data.forEach(workout => {
             const wDate = new Date(workout.date);
-            if (wDate >= oneWeekAgo) {
+            if (wDate >= cutoff) {
                 const targets = getMuscleGroup(workout.exercise);
-                // Handle both single string and array (though we moved to array, legacy check doesn't hurt)
                 const list = Array.isArray(targets) ? targets : [targets];
 
                 list.forEach(m => {
@@ -1021,31 +1034,114 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
 
-        // 2. Render Heatmap (Opacity based on volume)
-        // Thresholds: 1-4 sets = Low, 5-9 sets = Med, 10+ sets = High
+        // Update dynamic legend caption
+        const scaleCaption = document.getElementById('heatmap-scale-caption');
+        if (scaleCaption) scaleCaption.textContent = `Brighter = more sets in the last ${days} days`;
+
+        // Store latest volume & range for interactive tooltip
+        window._heatmapMuscleVolume = muscleVolume;
+        const trainedMuscles = new Set();
 
         document.querySelectorAll('.body-part[data-muscle]').forEach(part => {
             const muscle = part.dataset.muscle;
             const vol = muscleVolume[muscle] || 0;
+            const tier = getHeatmapTier(vol, days);
 
-            // Reset
-            part.style.backgroundColor = 'var(--input-bg)';
-            part.style.opacity = '1';
-            part.style.boxShadow = 'none';
+            part.classList.remove('heat-low', 'heat-med', 'heat-high');
+            part.style.backgroundColor = '';
+            part.style.opacity = '';
+            part.style.boxShadow = '';
 
-            if (vol > 0) {
-                part.style.backgroundColor = 'var(--accent-start)';
-                if (vol < 5) {
-                    part.style.opacity = '0.5';
-                } else if (vol < 10) {
-                    part.style.opacity = '0.8';
-                } else {
-                    part.style.backgroundColor = 'var(--accent-end)';
-                    part.style.opacity = '1';
-                    part.style.boxShadow = '0 0 10px var(--accent-end)';
-                }
+            if (tier.heatClass) {
+                trainedMuscles.add(muscle);
+                part.classList.add(tier.heatClass);
             }
+            part.setAttribute('aria-label', `${muscle === 'LowerBack' ? 'Lower Back' : muscle}: ${vol} sets in last ${days} days`);
         });
+
+        const summaryPill = document.getElementById('heatmap-summary-pill');
+        if (summaryPill) {
+            summaryPill.textContent = `${trainedMuscles.size} / 14 Trained`;
+        }
+
+        if (!window._heatmapInteractionsReady) {
+            window._heatmapInteractionsReady = true;
+
+            // Range toggle pills (7D / 15D / 30D)
+            document.querySelectorAll('.heatmap-range-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const nextDays = Number(btn.dataset.days) || 7;
+                    window._heatmapRangeDays = nextDays;
+                    document.querySelectorAll('.heatmap-range-btn').forEach(b => {
+                        b.classList.toggle('active', b === btn);
+                    });
+                    updateMuscleHeatmap();
+                });
+            });
+
+            const container = document.getElementById('heatmap-container');
+            const tooltip = document.getElementById('heatmap-tooltip');
+            if (container && tooltip) {
+                const formatMuscleName = (m) => m === 'LowerBack' ? 'Lower Back' : m;
+
+                const clearHover = () => {
+                    container.classList.remove('has-hover');
+                    container.querySelectorAll('.body-part.is-hovered').forEach(el => el.classList.remove('is-hovered'));
+                    tooltip.classList.add('hidden');
+                };
+
+                const showForMuscle = (part, clientY) => {
+                    const activeDays = Number(window._heatmapRangeDays) || 7;
+                    const muscle = part.dataset.muscle;
+                    const vol = (window._heatmapMuscleVolume && window._heatmapMuscleVolume[muscle]) || 0;
+                    const tier = getHeatmapTier(vol, activeDays);
+                    container.classList.add('has-hover');
+                    container.querySelectorAll('.body-part.is-hovered').forEach(el => el.classList.remove('is-hovered'));
+                    container.querySelectorAll(`.body-part[data-muscle="${muscle}"]`).forEach(el => el.classList.add('is-hovered'));
+
+                    tooltip.innerHTML = `<div class="heatmap-tooltip-title"><span>${escapeHtml(formatMuscleName(muscle))}</span><span class="heatmap-tooltip-badge ${tier.cls}">${tier.label}</span></div><div class="heatmap-tooltip-meta">${vol} ${vol === 1 ? 'set' : 'sets'} in last ${activeDays} days</div>`;
+                    tooltip.classList.remove('hidden', 'side-left', 'side-right');
+
+                    // Position to the outer side of the hovered figure so it never covers any muscle
+                    const fig = part.closest('.heatmap-figure');
+                    const rect = container.getBoundingClientRect();
+                    const isFront = fig && fig.classList.contains('front');
+                    if (fig) {
+                        const figRect = fig.getBoundingClientRect();
+                        const gap = 14;
+                        if (isFront) {
+                            tooltip.classList.add('side-left');
+                            tooltip.style.left = `${figRect.left - rect.left - gap}px`;
+                        } else {
+                            tooltip.classList.add('side-right');
+                            tooltip.style.left = `${figRect.right - rect.left + gap}px`;
+                        }
+                    }
+                    const top = Math.max(30, Math.min(rect.height - 30, clientY - rect.top));
+                    tooltip.style.top = `${top}px`;
+                };
+
+                container.addEventListener('pointermove', (e) => {
+                    const part = e.target.closest('.body-part[data-muscle]');
+                    if (!part) {
+                        clearHover();
+                        return;
+                    }
+                    showForMuscle(part, e.clientY);
+                });
+
+                container.addEventListener('pointerdown', (e) => {
+                    const part = e.target.closest('.body-part[data-muscle]');
+                    if (!part) {
+                        clearHover();
+                        return;
+                    }
+                    showForMuscle(part, e.clientY);
+                });
+
+                container.addEventListener('pointerleave', clearHover);
+            }
+        }
     };
 
     const updateDataStatus = () => {
