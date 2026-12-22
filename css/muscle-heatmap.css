@@ -166,6 +166,8 @@ body:not(.dark-mode) .heatmap-range-btn:hover:not(.active) {
   stroke-linejoin: round;
   transition: opacity 0.25s ease, filter 0.25s ease, stroke 0.2s ease, stroke-width 0.2s ease;
   cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .heatmap-figure.front .body-part {

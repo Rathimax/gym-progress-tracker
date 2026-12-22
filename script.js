@@ -1084,7 +1084,10 @@ document.addEventListener('DOMContentLoaded', () => {
             if (container && tooltip) {
                 const formatMuscleName = (m) => m === 'LowerBack' ? 'Lower Back' : m;
 
+                let selectedTouchMuscle = null;
+
                 const clearHover = () => {
+                    selectedTouchMuscle = null;
                     container.classList.remove('has-hover');
                     container.querySelectorAll('.body-part.is-hovered').forEach(el => el.classList.remove('is-hovered'));
                     tooltip.classList.add('hidden');
@@ -1121,7 +1124,9 @@ document.addEventListener('DOMContentLoaded', () => {
                     tooltip.style.top = `${top}px`;
                 };
 
+                // Desktop hover (mouse only)
                 container.addEventListener('pointermove', (e) => {
+                    if (e.pointerType !== 'mouse') return;
                     const part = e.target.closest('.body-part[data-muscle]');
                     if (!part) {
                         clearHover();
@@ -1130,16 +1135,36 @@ document.addEventListener('DOMContentLoaded', () => {
                     showForMuscle(part, e.clientY);
                 });
 
+                // Mobile tap toggle (stays visible after lifting finger)
                 container.addEventListener('pointerdown', (e) => {
+                    if (e.pointerType === 'mouse') return;
                     const part = e.target.closest('.body-part[data-muscle]');
                     if (!part) {
                         clearHover();
                         return;
                     }
-                    showForMuscle(part, e.clientY);
+                    const muscle = part.dataset.muscle;
+                    if (selectedTouchMuscle === muscle) {
+                        clearHover();
+                    } else {
+                        selectedTouchMuscle = muscle;
+                        showForMuscle(part, e.clientY);
+                    }
                 });
 
-                container.addEventListener('pointerleave', clearHover);
+                // Only clear on mouse leave — never clear a tapped muscle on touch end
+                container.addEventListener('pointerleave', (e) => {
+                    if (e.pointerType !== 'mouse') return;
+                    clearHover();
+                });
+
+                // Tap outside the heatmap clears the selected muscle on mobile
+                document.addEventListener('pointerdown', (e) => {
+                    if (e.pointerType === 'mouse' || !selectedTouchMuscle) return;
+                    if (!container.contains(e.target)) {
+                        clearHover();
+                    }
+                });
             }
         }
     };
