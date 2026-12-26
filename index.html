@@ -53,60 +53,39 @@
     rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet" />
   <link href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=216">
+  <link rel="stylesheet" href="style.css?v=222">
   <link rel="stylesheet" href="css/routines.css?v=118">
   <link rel="stylesheet" href="css/food-database.css?v=29">
   <link rel="stylesheet" href="css/strength-league.css?v=8">
   <link rel="stylesheet" href="css/ai-speedometer.css?v=6">
 </head>
 
-<body>
+<body class="app-loading">
 
-  <!-- Custom Gym Loading Screen -->
-  <div class="loader-wrapper" id="loader">
-    <div class="loader-content">
-      <!-- Gym Equipment Animation Container -->
-      <div class="equipment-container">
-        <!-- Dumbbell (Phase 1) -->
-        <div class="dumbbell active">
-          <div class="dumbbell-weight left"></div>
-          <div class="dumbbell-bar"></div>
-          <div class="dumbbell-weight right"></div>
-        </div>
+  <!-- Minimal Theme-Aware Laser-Printed FitTrack Logo Loader -->
+  <div class="loader-wrapper" id="loader" role="status" aria-label="Loading FitTrack">
+    <div class="ft-emblem-wrap" aria-hidden="true">
+      <svg class="ft-emblem-svg" viewBox="0 0 120 120" fill="none">
+        <!-- Stroke trace layer (crisp logo outline in theme foreground color) -->
+        <g class="ft-logo-stroke-layer" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none">
+          <rect x="12" y="47" width="8.5" height="26" rx="4.2"/>
+          <rect x="23" y="38" width="13" height="44" rx="6.2"/>
+          <path d="M35,55.5 L50,55.5 L58,47 L73,47 L61,62.5 L35,62.5 Z"/>
+          <path d="M59,42.5 L71,30 L90,30 L90,49 L81.5,41 L69,41 Z"/>
+          <path d="M47,89 L60,89 L78,63.5 L92,63.5 L92,55.5 L74.5,55.5 Z"/>
+          <rect x="92.5" y="41" width="12.5" height="38" rx="5.8"/>
+        </g>
 
-        <!-- Barbell (Phase 2) -->
-        <div class="barbell">
-          <div class="barbell-plate left outer"></div>
-          <div class="barbell-plate left inner"></div>
-          <div class="barbell-bar"></div>
-          <div class="barbell-plate right inner"></div>
-          <div class="barbell-plate right outer"></div>
-        </div>
-
-        <!-- Kettlebell (Phase 3) -->
-        <div class="kettlebell">
-          <div class="kettlebell-handle"></div>
-          <div class="kettlebell-body"></div>
-        </div>
-      </div>
-
-      <!-- Wavy Loading Bar -->
-      <div class="wavy-loader">
-        <div class="wave-container">
-          <div class="wave wave1"></div>
-          <div class="wave wave2"></div>
-          <div class="wave wave3"></div>
-        </div>
-        <div class="loader-progress"></div>
-      </div>
-
-      <!-- Loading Text -->
-      <div class="loader-text">
-        <span class="loading-word">Loading</span>
-        <span class="dot dot1">.</span>
-        <span class="dot dot2">.</span>
-        <span class="dot dot3">.</span>
-      </div>
+        <!-- Solid fill layer printed smoothly right behind the laser trace -->
+        <g class="ft-logo-fill-layer">
+          <rect x="12" y="47" width="8.5" height="26" rx="4.2"/>
+          <rect x="23" y="38" width="13" height="44" rx="6.2"/>
+          <path d="M35,55.5 L50,55.5 L58,47 L73,47 L61,62.5 L35,62.5 Z"/>
+          <path d="M59,42.5 L71,30 L90,30 L90,49 L81.5,41 L69,41 Z"/>
+          <path d="M47,89 L60,89 L78,63.5 L92,63.5 L92,55.5 L74.5,55.5 Z"/>
+          <rect x="92.5" y="41" width="12.5" height="38" rx="5.8"/>
+        </g>
+      </svg>
     </div>
   </div>
   <div id="notification" class="notification" role="alert" aria-live="polite"></div>
@@ -5160,7 +5139,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
-  <script type="module" src="script.js?v=189"></script>
+  <script type="module" src="script.js?v=192"></script>
   <script>
     // EMERGENCY FIX: Unregister Service Worker to clear cache issues
     if ('serviceWorker' in navigator) {

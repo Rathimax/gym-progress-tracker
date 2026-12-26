@@ -787,40 +787,26 @@ document.addEventListener('DOMContentLoaded', () => {
         setTimeout(() => showNotification("Browser doesn't support offline mode.", "error"), 1000);
     }
 
-    // Equipment Cycling Animation for Custom Loader
-    const startLoaderAnimation = () => {
-        const equipment = ['dumbbell', 'barbell', 'kettlebell'];
-        let currentIndex = 0;
-
-        const cycleEquipment = () => {
-            // Remove active class from all equipment
-            equipment.forEach(eq => {
-                const el = document.querySelector(`.${eq}`);
-                if (el) el.classList.remove('active');
-            });
-
-            // Add active class to current equipment
-            const currentEl = document.querySelector(`.${equipment[currentIndex]}`);
-            if (currentEl) currentEl.classList.add('active');
-
-            // Move to next equipment
-            currentIndex = (currentIndex + 1) % equipment.length;
-        };
-
-        // Start cycling (change every 1.2 seconds)
-        cycleEquipment(); // Initial
-        const cycleInterval = setInterval(cycleEquipment, 1200);
-
-        return cycleInterval;
-    };
-
-    // Start the animation immediately
-    let loaderInterval = startLoaderAnimation();
+    // Cinematic Laser-Trace Loader timing (lets the trace & FitTrack spell animation finish cleanly)
+    const loaderStartTime = performance.now();
+    const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const LOADER_MIN_DURATION_MS = prefersReducedMotion ? 350 : 2500;
+    let loaderHideTimer = null;
 
     const hideLoader = () => {
-        if (loaderInterval) clearInterval(loaderInterval);
-        elements.loader.style.opacity = '0';
-        setTimeout(() => elements.loader.style.visibility = 'hidden', 600);
+        if (!elements.loader) return;
+        const elapsed = performance.now() - loaderStartTime;
+        const remaining = Math.max(0, LOADER_MIN_DURATION_MS - elapsed);
+        if (loaderHideTimer) clearTimeout(loaderHideTimer);
+        loaderHideTimer = setTimeout(() => {
+            elements.loader.classList.add('is-leaving');
+            setTimeout(() => {
+                document.body.classList.remove('app-loading');
+            }, 420);
+            setTimeout(() => {
+                elements.loader.style.visibility = 'hidden';
+            }, 720);
+        }, remaining);
     };
 
     const playBeep = () => {

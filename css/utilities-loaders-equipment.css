@@ -3,397 +3,170 @@
   display: none;
 }
 
+/* =========================================
+   MINIMAL THEME-AWARE FITTRACK LOGO LOADER
+   ========================================= */
 .loader-wrapper {
   position: fixed;
-  top: 0;
-  left: 0;
+  inset: 0;
   width: 100%;
   height: 100%;
   background: var(--bg);
   display: flex;
   justify-content: center;
   align-items: center;
-  z-index: 9999;
-  transition: opacity 0.6s ease, visibility 0.6s ease;
+  z-index: 15000;
+  overflow: hidden;
+  opacity: 1;
+  transition: opacity 0.62s cubic-bezier(0.4, 0, 0.2, 1) 0.08s, visibility 0.62s ease 0.08s;
   pointer-events: none;
 }
 
-.loader-wrapper::before {
-  content: '';
-  position: absolute;
-  width: 300px;
-  height: 300px;
-  background: radial-gradient(circle, rgba(198, 255, 221, 0.3) 0%, transparent 70%);
-  border-radius: 50%;
-  animation: pulse-glow 2s ease-in-out infinite;
+/* Match the app's slate-navy dark surface + subtle 40px grid (instead of pitch-black) */
+html.dark-mode .loader-wrapper,
+body.dark-mode .loader-wrapper {
+  background-color: var(--bg-sidebar, #0D1320);
+  background-image:
+    radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--input-bg, #1A2332) 72%, transparent) 0%, transparent 62%),
+    linear-gradient(var(--grid-color, rgba(255, 255, 255, 0.03)) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-color, rgba(255, 255, 255, 0.03)) 1px, transparent 1px);
+  background-size: 100% 100%, 40px 40px, 40px 40px;
 }
 
-.loader-wrapper::after {
-  content: '';
-  position: absolute;
-  width: 250px;
-  height: 250px;
-  background: radial-gradient(circle, rgba(247, 121, 125, 0.2) 0%, transparent 70%);
-  border-radius: 50%;
-  animation: pulse-glow 2s ease-in-out infinite 0.5s;
+.loader-wrapper.is-leaving {
+  opacity: 0;
 }
 
-@keyframes pulse-glow {
-
-  0%,
-  100% {
-    transform: scale(1);
-    opacity: 0.5;
-  }
-
-  50% {
-    transform: scale(1.2);
-    opacity: 0.8;
-  }
+/* Smoothly reveal mobile nav bar, syncing toast, and rest timer after loading completes */
+.bottom-nav,
+#notification,
+#timer-widget {
+  transition:
+    opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    translate 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0.5s ease;
 }
 
-.loader-content {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2rem;
-  z-index: 1;
+body.app-loading .bottom-nav,
+body.app-loading #notification,
+body.app-loading #timer-widget {
+  opacity: 0 !important;
+  translate: 0 14px;
+  visibility: hidden !important;
+  pointer-events: none !important;
 }
 
-/* Equipment Container */
-.equipment-container {
+.ft-emblem-wrap {
   position: relative;
-  width: 150px;
-  height: 80px;
+  width: 156px;
+  height: 156px;
   display: flex;
+  align-items: center;
   justify-content: center;
-  align-items: center;
-}
-
-/* === DUMBBELL === */
-.dumbbell {
-  position: absolute;
-  display: flex;
-  align-items: center;
-  opacity: 0;
-  transform: scale(0.5) rotate(-10deg);
-  transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-.dumbbell.active {
+  transform: scale(1);
   opacity: 1;
-  transform: scale(1) rotate(0deg);
-  animation: dumbbell-lift 1.5s ease-in-out infinite;
+  filter: blur(0px);
+  transition:
+    transform 0.56s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity, filter;
 }
 
-.dumbbell-weight {
-  width: 24px;
-  height: 50px;
-  background: var(--accent-gradient);
-  border-radius: 6px;
-  box-shadow: 0 4px 15px rgba(247, 121, 125, 0.4);
-  position: relative;
-}
-
-.dumbbell-weight::before {
-  content: '';
-  position: absolute;
-  top: 5px;
-  left: 5px;
-  right: 5px;
-  height: 8px;
-  background: rgba(255, 255, 255, 0.3);
-  border-radius: 4px;
-}
-
-.dumbbell-bar {
-  width: 50px;
-  height: 10px;
-  background: linear-gradient(180deg, #888, #666, #888);
-  border-radius: 5px;
-  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3);
-}
-
-@keyframes dumbbell-lift {
-
-  0%,
-  100% {
-    transform: translateY(0) rotate(0deg);
-  }
-
-  25% {
-    transform: translateY(-15px) rotate(-5deg);
-  }
-
-  50% {
-    transform: translateY(-8px) rotate(0deg);
-  }
-
-  75% {
-    transform: translateY(-15px) rotate(5deg);
-  }
-}
-
-/* === BARBELL === */
-.barbell {
-  position: absolute;
-  display: flex;
-  align-items: center;
+.loader-wrapper.is-leaving .ft-emblem-wrap {
+  transform: scale(1.24);
   opacity: 0;
-  transform: scale(0.5) rotate(10deg);
-  transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  filter: blur(4px);
 }
 
-.barbell.active {
-  opacity: 1;
-  transform: scale(1) rotate(0deg);
-  animation: barbell-pulse 1.5s ease-in-out infinite;
-}
-
-.barbell-plate {
-  background: var(--accent-gradient);
-  border-radius: 4px;
-  box-shadow: 0 4px 15px rgba(247, 121, 125, 0.4);
-}
-
-.barbell-plate.outer {
-  width: 14px;
-  height: 55px;
-}
-
-.barbell-plate.inner {
-  width: 10px;
-  height: 40px;
-  margin: 0 2px;
-}
-
-.barbell-bar {
-  width: 60px;
-  height: 8px;
-  background: linear-gradient(180deg, #999, #666, #999);
-  border-radius: 4px;
-  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3);
-}
-
-@keyframes barbell-pulse {
-
-  0%,
-  100% {
-    transform: scaleX(1) scaleY(1);
-  }
-
-  50% {
-    transform: scaleX(1.05) scaleY(0.95);
-  }
-}
-
-/* === KETTLEBELL === */
-.kettlebell {
-  position: absolute;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  opacity: 0;
-  transform: scale(0.5) rotate(-10deg);
-  transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-.kettlebell.active {
-  opacity: 1;
-  transform: scale(1) rotate(0deg);
-  animation: kettlebell-swing 1.5s ease-in-out infinite;
-}
-
-.kettlebell-handle {
-  width: 40px;
-  height: 20px;
-  border: 8px solid;
-  border-color: #666;
-  border-radius: 20px 20px 0 0;
-  border-bottom: none;
-  margin-bottom: -5px;
-}
-
-.kettlebell-body {
-  width: 50px;
-  height: 50px;
-  background: var(--accent-gradient);
-  border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
-  box-shadow: 0 6px 20px rgba(247, 121, 125, 0.5);
-  position: relative;
-}
-
-.kettlebell-body::before {
-  content: '';
-  position: absolute;
-  top: 10px;
-  left: 10px;
-  width: 15px;
-  height: 15px;
-  background: rgba(255, 255, 255, 0.3);
-  border-radius: 50%;
-}
-
-@keyframes kettlebell-swing {
-
-  0%,
-  100% {
-    transform: rotate(0deg) translateY(0);
-  }
-
-  25% {
-    transform: rotate(15deg) translateY(-5px);
-  }
-
-  75% {
-    transform: rotate(-15deg) translateY(-5px);
-  }
-}
-
-/* === WAVY LOADING BAR === */
-.wavy-loader {
-  position: relative;
-  width: 180px;
-  height: 12px;
-  background: var(--input-bg);
-  border-radius: 20px;
-  overflow: hidden;
-  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.1);
-}
-
-.wave-container {
-  position: absolute;
+.ft-emblem-svg {
   width: 100%;
   height: 100%;
-  opacity: 0.5;
+  overflow: visible;
 }
 
-.wave {
-  position: absolute;
-  width: 200%;
-  height: 100%;
-  background: repeating-linear-gradient(90deg,
-      transparent,
-      transparent 10px,
-      rgba(198, 255, 221, 0.3) 10px,
-      rgba(198, 255, 221, 0.3) 20px);
-  animation: wave-move 1s linear infinite;
+/* Light mode: crisp ink black from app's light palette */
+.ft-logo-stroke-layer {
+  stroke: var(--text-primary, #1e293b);
 }
 
-.wave1 {
-  animation-delay: 0s;
+.ft-logo-fill-layer {
+  fill: var(--text-primary, #1e293b);
+  opacity: 0;
+  transform-origin: 60px 60px;
+  animation: ftLogoPrintFill 0.75s cubic-bezier(0.22, 1, 0.36, 1) 1.05s forwards;
 }
 
-.wave2 {
-  animation-delay: -0.3s;
-  opacity: 0.5;
+/* Dark mode: crisp light color from app's dark palette */
+html.dark-mode .ft-logo-stroke-layer,
+body.dark-mode .ft-logo-stroke-layer {
+  stroke: var(--text-primary, #F1F5F9);
 }
 
-.wave3 {
-  animation-delay: -0.6s;
-  opacity: 0.3;
+html.dark-mode .ft-logo-fill-layer,
+body.dark-mode .ft-logo-fill-layer {
+  fill: var(--text-primary, #F1F5F9);
 }
 
-@keyframes wave-move {
+/* Stroke draw (laser-printed outline) */
+.ft-logo-stroke-layer rect,
+.ft-logo-stroke-layer path {
+  stroke-dasharray: 200;
+  stroke-dashoffset: 200;
+  animation: ftLogoPrintTrace 1.25s cubic-bezier(0.35, 0, 0.2, 1) forwards;
+}
+
+.ft-logo-stroke-layer :nth-child(1) { animation-delay: 0.05s; }
+.ft-logo-stroke-layer :nth-child(2) { animation-delay: 0.16s; }
+.ft-logo-stroke-layer :nth-child(3) { animation-delay: 0.30s; }
+.ft-logo-stroke-layer :nth-child(4) { animation-delay: 0.44s; }
+.ft-logo-stroke-layer :nth-child(5) { animation-delay: 0.56s; }
+.ft-logo-stroke-layer :nth-child(6) { animation-delay: 0.68s; }
+
+@keyframes ftLogoPrintTrace {
   0% {
-    transform: translateX(-50%);
+    stroke-dashoffset: 200;
+    opacity: 0.15;
   }
-
+  70% {
+    opacity: 1;
+  }
   100% {
-    transform: translateX(0);
+    stroke-dashoffset: 0;
+    opacity: 1;
   }
 }
 
-.loader-progress {
-  position: absolute;
-  top: 0;
-  left: 0;
-  height: 100%;
-  width: 0%;
-  background: var(--accent-gradient);
-  border-radius: 20px;
-  animation: progress-fill 2.5s ease-in-out infinite;
-  box-shadow: 0 0 15px rgba(247, 121, 125, 0.5);
-}
-
-@keyframes progress-fill {
+@keyframes ftLogoPrintFill {
   0% {
-    width: 0%;
-    opacity: 0.7;
-  }
-
-  50% {
-    width: 70%;
-    opacity: 1;
-  }
-
-  100% {
-    width: 100%;
-    opacity: 0.7;
-  }
-}
-
-/* === LOADING TEXT === */
-.loader-text {
-  font-size: 1.2rem;
-  font-weight: 700;
-  color: var(--text);
-  display: flex;
-  align-items: center;
-  gap: 2px;
-}
-
-.loading-word {
-  background: var(--accent-gradient);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-.dot {
-  font-size: 1.5rem;
-  color: var(--accent-end);
-  animation: dot-bounce 1.4s ease-in-out infinite;
-}
-
-.dot1 {
-  animation-delay: 0s;
-}
-
-.dot2 {
-  animation-delay: 0.2s;
-}
-
-.dot3 {
-  animation-delay: 0.4s;
-}
-
-@keyframes dot-bounce {
-
-  0%,
-  60%,
-  100% {
-    transform: translateY(0);
-    opacity: 0.3;
-  }
-
-  30% {
-    transform: translateY(-8px);
-    opacity: 1;
-  }
-}
-
-/* === EQUIPMENT CYCLE ANIMATION === */
-@keyframes equipment-cycle {
-
-  0%,
-  30% {
-    opacity: 1;
-  }
-
-  33%,
-  100% {
     opacity: 0;
+    transform: scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (max-width: 480px) {
+  .ft-emblem-wrap {
+    width: 132px;
+    height: 132px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ft-logo-stroke-layer rect,
+  .ft-logo-stroke-layer path,
+  .ft-logo-fill-layer {
+    animation: none !important;
+  }
+  .ft-logo-fill-layer {
+    opacity: 1;
+  }
+  .loader-wrapper.is-leaving .ft-emblem-wrap {
+    transform: none;
+    filter: none;
   }
 }
 
