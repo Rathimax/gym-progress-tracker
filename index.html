@@ -53,7 +53,7 @@
     rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet" />
   <link href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=197">
+  <link rel="stylesheet" href="style.css?v=205">
   <link rel="stylesheet" href="css/routines.css?v=118">
   <link rel="stylesheet" href="css/food-database.css?v=29">
   <link rel="stylesheet" href="css/strength-league.css?v=8">
@@ -2887,12 +2887,98 @@
                   <i class="ri-close-line" aria-hidden="true"></i>
                 </button>
               </div>
-              <div class="macro-bar-bg water-bg" role="progressbar" id="diet-water-progressbar" aria-label="Daily water intake progress" aria-valuemin="0" aria-valuemax="2500" aria-valuenow="0">
-                <div class="macro-bar-fill water-fill" id="diet-water-bar" style="width: 0%;"></div>
-              </div>
-              <div class="dd-water-meta" id="diet-water-meta">
-                <span class="dd-water-meta-left" id="diet-water-pct">0% • 0 / 10 glasses</span>
-                <span class="dd-water-meta-right" id="diet-water-remaining">2,500 ml left</span>
+              <div class="dd-water-bar-shell">
+                <div class="macro-bar-bg water-bg" role="progressbar" id="diet-water-progressbar" aria-label="Daily water intake progress" aria-valuemin="0" aria-valuemax="2500" aria-valuenow="0">
+                  <div class="macro-bar-fill water-fill is-empty" id="diet-water-bar" style="width: 0%;">
+                    <div class="water-bubbles" aria-hidden="true">
+                      <span class="water-bubble b1"></span>
+                      <span class="water-bubble b2"></span>
+                      <span class="water-bubble b3"></span>
+                      <span class="water-bubble b4"></span>
+                      <span class="water-bubble b5"></span>
+                      <span class="water-bubble b6"></span>
+                    </div>
+                  </div>
+                  <div class="water-surge-layer" aria-hidden="true"></div>
+                  <div class="dd-water-meta" id="diet-water-meta">
+                    <span class="dd-water-meta-left" id="diet-water-pct">0% • 0 / 10 glasses</span>
+                    <span class="dd-water-meta-right" id="diet-water-remaining">2,500 ml left</span>
+                  </div>
+                </div>
+                <div class="water-leak-layer" aria-hidden="true">
+                  <svg class="water-drip-svg drip-1" viewBox="0 0 36 30" width="36" height="30" fill="none">
+                    <defs>
+                      <radialGradient id="wd-drop-g1" cx="35%" cy="32%" r="70%">
+                        <stop offset="0%" stop-color="#f0f9ff" stop-opacity="0.96"/>
+                        <stop offset="30%" stop-color="#7dd3fc" stop-opacity="0.92"/>
+                        <stop offset="72%" stop-color="#0284c7" stop-opacity="0.92"/>
+                        <stop offset="100%" stop-color="#0369a1" stop-opacity="0.96"/>
+                      </radialGradient>
+                      <linearGradient id="wd-men-g1" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#0374ae"/>
+                        <stop offset="100%" stop-color="#38bdf8"/>
+                      </linearGradient>
+                    </defs>
+                    <path class="drip-meniscus" d="M3,0 C10,0 13.5,1.8 15.3,5.2 C16.6,7.6 19.4,7.6 20.7,5.2 C22.5,1.8 26,0 33,0 Z" fill="url(#wd-men-g1)"/>
+                    <path class="drip-tether" d="M17.2,0.5 C17.5,4.2 17.7,7.5 18,9.5 C18.3,7.5 18.5,4.2 18.8,0.5 Z" fill="#38bdf8"/>
+                    <g class="drip-drop">
+                      <path d="M18,1 C18,1 22.4,6.4 22.4,9.6 C22.4,12.2 20.4,14 18,14 C15.6,14 13.6,12.2 13.6,9.6 C13.6,6.4 18,1 18,1 Z" fill="url(#wd-drop-g1)"/>
+                      <path d="M15.4,9.4 C15.5,7.8 16.4,6.3 17.1,5.2" stroke="#ffffff" stroke-width="1.05" stroke-linecap="round" stroke-opacity="0.92"/>
+                      <path d="M18.6,12.5 C19.9,12.4 20.9,11.5 21.1,10.3" stroke="#e0f2fe" stroke-width="0.7" stroke-linecap="round" stroke-opacity="0.7"/>
+                    </g>
+                    <ellipse class="drip-ripple" cx="18" cy="26.5" rx="9" ry="1.8" stroke="#7dd3fc" stroke-width="0.9" fill="none"/>
+                    <circle class="drip-speck s-l" cx="15" cy="25.5" r="0.85" fill="#bae6fd"/>
+                    <circle class="drip-speck s-r" cx="21" cy="25.5" r="0.85" fill="#bae6fd"/>
+                  </svg>
+                  <svg class="water-drip-svg drip-2" viewBox="0 0 36 30" width="36" height="30" fill="none">
+                    <defs>
+                      <radialGradient id="wd-drop-g2" cx="35%" cy="32%" r="70%">
+                        <stop offset="0%" stop-color="#ecfeff" stop-opacity="0.96"/>
+                        <stop offset="28%" stop-color="#67e8f9" stop-opacity="0.92"/>
+                        <stop offset="70%" stop-color="#0ea5e9" stop-opacity="0.92"/>
+                        <stop offset="100%" stop-color="#0369a1" stop-opacity="0.96"/>
+                      </radialGradient>
+                      <linearGradient id="wd-men-g2" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#0382c4"/>
+                        <stop offset="100%" stop-color="#67e8f9"/>
+                      </linearGradient>
+                    </defs>
+                    <path class="drip-meniscus" d="M3,0 C10,0 13.5,1.8 15.3,5.2 C16.6,7.6 19.4,7.6 20.7,5.2 C22.5,1.8 26,0 33,0 Z" fill="url(#wd-men-g2)"/>
+                    <path class="drip-tether" d="M17.2,0.5 C17.5,4.2 17.7,7.5 18,9.5 C18.3,7.5 18.5,4.2 18.8,0.5 Z" fill="#67e8f9"/>
+                    <g class="drip-drop">
+                      <path d="M18,1 C18,1 22.4,6.4 22.4,9.6 C22.4,12.2 20.4,14 18,14 C15.6,14 13.6,12.2 13.6,9.6 C13.6,6.4 18,1 18,1 Z" fill="url(#wd-drop-g2)"/>
+                      <path d="M15.4,9.4 C15.5,7.8 16.4,6.3 17.1,5.2" stroke="#ffffff" stroke-width="1.05" stroke-linecap="round" stroke-opacity="0.94"/>
+                      <path d="M18.6,12.5 C19.9,12.4 20.9,11.5 21.1,10.3" stroke="#ecfeff" stroke-width="0.7" stroke-linecap="round" stroke-opacity="0.7"/>
+                    </g>
+                    <ellipse class="drip-ripple" cx="18" cy="26.5" rx="9" ry="1.8" stroke="#67e8f9" stroke-width="0.9" fill="none"/>
+                    <circle class="drip-speck s-l" cx="15" cy="25.5" r="0.85" fill="#cffafe"/>
+                    <circle class="drip-speck s-r" cx="21" cy="25.5" r="0.85" fill="#cffafe"/>
+                  </svg>
+                  <svg class="water-drip-svg drip-3" viewBox="0 0 36 30" width="36" height="30" fill="none">
+                    <defs>
+                      <radialGradient id="wd-drop-g3" cx="35%" cy="32%" r="70%">
+                        <stop offset="0%" stop-color="#ffffff" stop-opacity="0.97"/>
+                        <stop offset="30%" stop-color="#a5f3fc" stop-opacity="0.93"/>
+                        <stop offset="72%" stop-color="#22d3ee" stop-opacity="0.92"/>
+                        <stop offset="100%" stop-color="#0284c7" stop-opacity="0.95"/>
+                      </radialGradient>
+                      <linearGradient id="wd-men-g3" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#14b2d8"/>
+                        <stop offset="100%" stop-color="#67e8f9"/>
+                      </linearGradient>
+                    </defs>
+                    <path class="drip-meniscus" d="M3,0 C10,0 13.5,1.8 15.3,5.2 C16.6,7.6 19.4,7.6 20.7,5.2 C22.5,1.8 26,0 33,0 Z" fill="url(#wd-men-g3)"/>
+                    <path class="drip-tether" d="M17.2,0.5 C17.5,4.2 17.7,7.5 18,9.5 C18.3,7.5 18.5,4.2 18.8,0.5 Z" fill="#a5f3fc"/>
+                    <g class="drip-drop">
+                      <path d="M18,1 C18,1 22.4,6.4 22.4,9.6 C22.4,12.2 20.4,14 18,14 C15.6,14 13.6,12.2 13.6,9.6 C13.6,6.4 18,1 18,1 Z" fill="url(#wd-drop-g3)"/>
+                      <path d="M15.4,9.4 C15.5,7.8 16.4,6.3 17.1,5.2" stroke="#ffffff" stroke-width="1.05" stroke-linecap="round" stroke-opacity="0.96"/>
+                      <path d="M18.6,12.5 C19.9,12.4 20.9,11.5 21.1,10.3" stroke="#ecfeff" stroke-width="0.7" stroke-linecap="round" stroke-opacity="0.75"/>
+                    </g>
+                    <ellipse class="drip-ripple" cx="18" cy="26.5" rx="9" ry="1.8" stroke="#a5f3fc" stroke-width="0.9" fill="none"/>
+                    <circle class="drip-speck s-l" cx="15" cy="25.5" r="0.85" fill="#ecfeff"/>
+                    <circle class="drip-speck s-r" cx="21" cy="25.5" r="0.85" fill="#ecfeff"/>
+                  </svg>
+                </div>
               </div>
               <div class="dd-water-actions">
                 <button type="button" class="dd-btn-sub-water" id="btn-sub-water" title="Remove 250 ml" aria-label="Remove 250 ml water">
@@ -2901,10 +2987,8 @@
                 <button type="button" class="dd-btn-add-water" id="btn-add-water" title="Add 250 ml" aria-label="Add 250 ml water">
                   <i class="ri-add-line" aria-hidden="true"></i><span>250 ml</span>
                 </button>
-              </div>
-              <div class="dd-water-presets">
-                <button type="button" class="dd-water-preset-btn dd-water-preset-custom" id="btn-toggle-custom-water" aria-expanded="false" aria-controls="water-custom-row">
-                  <i class="ri-add-circle-line" aria-hidden="true"></i><span>Add Custom Amount</span>
+                <button type="button" class="dd-water-preset-btn dd-water-preset-custom" id="btn-toggle-custom-water" aria-expanded="false" aria-controls="water-custom-row" title="Add custom water amount" aria-label="Add custom water amount">
+                  <i class="ri-add-circle-line" aria-hidden="true"></i><span>Custom</span>
                 </button>
               </div>
               <div class="dd-water-inline-editor dd-water-custom-row hidden" id="water-custom-row" role="group" aria-label="Add custom water amount">
@@ -2914,6 +2998,24 @@
                 <button type="button" class="dd-water-editor-cancel" id="btn-cancel-custom-water" aria-label="Cancel custom water amount">
                   <i class="ri-close-line" aria-hidden="true"></i>
                 </button>
+              </div>
+              <div class="dd-water-history">
+                <button type="button" class="dd-water-history-toggle" id="btn-toggle-water-history" aria-expanded="false" aria-controls="water-history-panel">
+                  <span class="dd-water-history-toggle-left">
+                    <i class="ri-arrow-right-s-fill dd-water-history-chevron" aria-hidden="true"></i>
+                    <span>History <span class="dd-water-history-range-badge" id="water-history-range-badge">(7 days)</span></span>
+                  </span>
+                </button>
+                <div class="dd-water-history-panel hidden" id="water-history-panel" role="region" aria-label="Water intake history">
+                  <div class="dd-water-history-toolbar">
+                    <div class="dd-water-history-tabs" role="tablist" aria-label="History range">
+                      <button type="button" class="dd-water-history-tab active" data-days="7" role="tab" aria-selected="true">7 Days</button>
+                      <button type="button" class="dd-water-history-tab" data-days="30" role="tab" aria-selected="false">30 Days</button>
+                    </div>
+                    <div class="dd-water-history-summary" id="water-history-summary" aria-live="polite"></div>
+                  </div>
+                  <div class="dd-water-history-list" id="water-history-list"></div>
+                </div>
               </div>
             </div>
           </div>
@@ -5030,7 +5132,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
-  <script type="module" src="script.js?v=175"></script>
+  <script type="module" src="script.js?v=181"></script>
   <script>
     // EMERGENCY FIX: Unregister Service Worker to clear cache issues
     if ('serviceWorker' in navigator) {
@@ -5042,6 +5144,26 @@
       });
     }
   </script>
+  <!-- Excess Water Intake Warning Modal (dismisses only via Understood) -->
+  <div id="modal-water-warning" class="water-warning-overlay hidden" role="alertdialog" aria-modal="true" aria-labelledby="water-warning-title" aria-describedby="water-warning-desc">
+    <div class="water-warning-card is-red" id="water-warning-card">
+      <div class="water-warning-icon-wrap" aria-hidden="true">
+        <i id="water-warning-icon" class="ri-error-warning-fill"></i>
+      </div>
+      <h3 class="water-warning-title" id="water-warning-title">Excess Water Intake Warning</h3>
+      <div class="water-warning-stat" id="water-warning-stat">Logged: 4,000 ml &bull; Goal: 3,000 ml</div>
+      <p class="water-warning-desc" id="water-warning-desc">
+        Drinking too much water too quickly can dilute sodium levels in your blood and lead to <strong>water intoxication (hyponatremia)</strong>, which can be dangerous.
+      </p>
+      <ul class="water-warning-tips" id="water-warning-tips">
+        <li>Pause drinking for a while and listen to your thirst.</li>
+        <li>Avoid consuming more than ~800–1,000 ml per hour.</li>
+        <li>Seek medical advice if you feel nauseous, dizzy, or confused.</li>
+      </ul>
+      <button type="button" class="water-warning-btn" id="btn-water-warning-understood">Understood</button>
+    </div>
+  </div>
+
 </body>
 
 </html>

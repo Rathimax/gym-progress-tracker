@@ -4332,6 +4332,10 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         })();
         let isWaterRequestBusy = false;
+        let waterBarAnimTimer = null;
+
+        const WATER_HISTORY_CACHE_TTL_MS = 60 * 1000;
+        let syncTodayWaterHistory = null;
 
         const getWaterGoal = () => {
             const raw = Number(userPreferences.waterTarget) || 2500;
@@ -4379,6 +4383,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (elements.dietWaterBar) {
                 elements.dietWaterBar.style.width = `${barPct}%`;
                 elements.dietWaterBar.classList.toggle('is-goal-met', goalMet);
+                elements.dietWaterBar.classList.toggle('is-empty', currentWaterMl <= 0);
             }
             if (waterCard) waterCard.classList.toggle('is-goal-met', goalMet);
 
@@ -4409,6 +4414,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (elements.btnSubWater) {
                 elements.btnSubWater.disabled = isWaterRequestBusy || currentWaterMl <= 0;
+            }
+
+            if (typeof syncTodayWaterHistory === 'function') {
+                syncTodayWaterHistory(currentWaterMl);
             }
         };
 
@@ -4457,14 +4466,43 @@ document.addEventListener('DOMContentLoaded', () => {
                 renderDietWater(newTotal);
 
                 if (safeDelta > 0) {
-                    const warnHigh = Math.max(4000, waterGoal + 1000);
-                    const warnSoft = Math.max(3000, waterGoal + 500);
-                    if (newTotal >= warnHigh) {
-                        showNotification(`⚠️ Water intoxication risk! You've logged ${newTotal.toLocaleString()} ml today. Drinking too much water too fast can be dangerous.`, 'error');
+                    const progressBarEl = document.getElementById('diet-water-progressbar');
+                    if (progressBarEl) {
+                        const hitGoalNow = prevTotal < waterGoal && newTotal >= waterGoal;
+                        if (waterBarAnimTimer) clearTimeout(waterBarAnimTimer);
+                        progressBarEl.classList.remove('is-surging', 'is-celebrating');
+                        void progressBarEl.offsetWidth; // Reflow to re-trigger on rapid taps
+                        if (hitGoalNow) {
+                            progressBarEl.classList.add('is-celebrating');
+                            waterBarAnimTimer = setTimeout(() => progressBarEl.classList.remove('is-celebrating'), 1100);
+                        } else {
+                            progressBarEl.classList.add('is-surging');
+                            waterBarAnimTimer = setTimeout(() => progressBarEl.classList.remove('is-surging'), 750);
+                        }
+                    }
+                    const warnTier1 = Math.max(3500, waterGoal + 500);
+                    const warnTier2 = Math.max(4000, waterGoal + 1000);
+                    const warnTier3 = Math.max(4500, waterGoal + 1500);
+                    if (newTotal >= warnTier3) {
+                        if (typeof showWaterWarningModal === 'function') {
+                            showWaterWarningModal(newTotal, waterGoal, 'red');
+                        } else {
+                            showNotification(`⚠️ Water intoxication risk! You've logged ${newTotal.toLocaleString()} ml today.`, 'error');
+                        }
+                    } else if (newTotal >= warnTier2) {
+                        if (typeof showWaterWarningModal === 'function') {
+                            showWaterWarningModal(newTotal, waterGoal, 'yellow');
+                        } else {
+                            showNotification(`⚠️ High water intake (${newTotal.toLocaleString()} ml today). Slow down!`, 'info');
+                        }
+                    } else if (newTotal >= warnTier1) {
+                        if (typeof showWaterWarningModal === 'function') {
+                            showWaterWarningModal(newTotal, waterGoal, 'theme');
+                        } else {
+                            showNotification(`💧 Added ${safeDelta} ml — you're at ${newTotal.toLocaleString()} ml today. Stay mindful of your limits!`, 'info');
+                        }
                     } else if (prevTotal < waterGoal && newTotal >= waterGoal) {
                         showNotification(`🎉 Daily water goal reached (${newTotal.toLocaleString()} ml)!`);
-                    } else if (newTotal >= warnSoft) {
-                        showNotification(`💧 Added ${safeDelta} ml — you're at ${newTotal.toLocaleString()} ml today. Stay mindful of your limits!`, 'info');
                     } else {
                         showNotification(`Added ${safeDelta} ml water! 💧`);
                     }
@@ -4607,6 +4645,376 @@ document.addEventListener('DOMContentLoaded', () => {
                     commitCustomWater();
                 } else if (e.key === 'Escape') {
                     toggleCustomRow(false);
+                }
+            });
+        }
+
+        // Collapsible Water Intake History (7 days default, optional 30 days)
+        const waterHistoryToggle = document.getElementById('btn-toggle-water-history');
+        const waterHistoryPanel = document.getElementById('water-history-panel');
+        const waterHistoryRangeBadge = document.getElementById('water-history-range-badge');
+        const waterHistorySummary = document.getElementById('water-history-summary');
+        const waterHistoryList = document.getElementById('water-history-list');
+        const waterHistoryTabs = Array.from(document.querySelectorAll('.dd-water-history-tab'));
+
+        let waterHistoryOpen = false;
+        let waterHistoryDays = 7;
+        let waterHistoryCache = { uid: null, maxDays: 0, fetchedAt: 0, byDate: new Map() };
+        let waterHistoryLoading = false;
+        let waterHistoryRequestId = 0;
+
+        const getRecentLocalDates = (numDays) => {
+            const dates = [];
+            const today = new Date();
+            for (let i = 0; i < numDays; i++) {
+                const d = new Date(today);
+                d.setDate(today.getDate() - i);
+                dates.push(getLocalDateString(d));
+            }
+            return dates; // Newest first (index 0 = today)
+        };
+
+        const formatHistoryDateLabel = (dateStr, todayStr, yesterdayStr) => {
+            const [y, m, d] = dateStr.split('-').map(Number);
+            const dt = new Date(y, m - 1, d);
+            const shortDate = dt.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+            const weekday = dt.toLocaleDateString(undefined, { weekday: 'short' });
+            if (dateStr === todayStr) return { title: 'Today', sub: shortDate };
+            if (dateStr === yesterdayStr) return { title: 'Yesterday', sub: shortDate };
+            return { title: weekday, sub: shortDate };
+        };
+
+        const renderWaterHistoryError = (message) => {
+            if (!waterHistoryList) return;
+            waterHistoryList.setAttribute('aria-busy', 'false');
+            if (waterHistorySummary) waterHistorySummary.textContent = '';
+            waterHistoryList.innerHTML = `
+                <div class="dd-water-history-state">
+                    <span>${message}</span>
+                    <button type="button" class="dd-water-history-retry" id="btn-retry-water-history">Retry</button>
+                </div>
+            `;
+            const retryBtn = document.getElementById('btn-retry-water-history');
+            if (retryBtn) {
+                retryBtn.addEventListener('click', () => loadWaterHistory(waterHistoryDays, true));
+            }
+        };
+
+        const renderWaterHistorySkeleton = (days) => {
+            if (!waterHistoryList) return;
+            waterHistoryList.setAttribute('aria-busy', 'true');
+            const rowCount = days === 30 ? 6 : 5;
+            const widths = ['62%', '54%', '46%', '58%', '44%', '52%'];
+            const rows = Array.from({ length: rowCount }, (_, i) => {
+                const delay = `${i * 0.07}s`;
+                return `
+                    <div class="dd-water-history-row is-skeleton" aria-hidden="true">
+                        <div class="dd-water-history-date">
+                            <span class="dd-water-history-skel-bar dd-water-history-skel-day" style="width: ${widths[i % widths.length]}; animation-delay: ${delay};"></span>
+                            <span class="dd-water-history-skel-bar dd-water-history-skel-sub" style="animation-delay: ${delay};"></span>
+                        </div>
+                        <span class="dd-water-history-skel-bar dd-water-history-skel-track" style="animation-delay: ${delay};"></span>
+                        <span class="dd-water-history-skel-bar dd-water-history-skel-val" style="animation-delay: ${delay};"></span>
+                    </div>
+                `;
+            }).join('');
+            waterHistoryList.innerHTML = `<span class="dd-water-history-sr-only" role="status">Fetching water history...</span>${rows}`;
+            if (waterHistorySummary) {
+                waterHistorySummary.innerHTML = '<span class="dd-water-history-skel-bar dd-water-history-skel-summary" aria-hidden="true"></span>';
+            }
+        };
+
+        const renderWaterHistory = () => {
+            if (!waterHistoryList) return;
+            waterHistoryList.setAttribute('aria-busy', 'false');
+            if (waterHistoryRangeBadge) {
+                waterHistoryRangeBadge.textContent = `(${waterHistoryDays} days)`;
+            }
+
+            const goal = getWaterGoal();
+            const dates = getRecentLocalDates(waterHistoryDays);
+            const todayStr = dates[0];
+            const yesterdayStr = dates[1] || '';
+
+            let totalSum = 0;
+            let goalMetCount = 0;
+
+            const rowsHtml = dates.map((dateStr) => {
+                const rawMl = dateStr === todayStr
+                    ? currentWaterMl
+                    : (waterHistoryCache.byDate.get(dateStr) || 0);
+                const ml = Math.max(0, Math.round(Number(rawMl) || 0));
+                const pct = goal > 0 ? Math.min(100, Math.round((ml / goal) * 100)) : 0;
+                const met = ml >= goal;
+                totalSum += ml;
+                if (met) goalMetCount += 1;
+
+                const { title, sub } = formatHistoryDateLabel(dateStr, todayStr, yesterdayStr);
+                const valClass = met ? 'is-goal-met' : (ml === 0 ? 'is-empty' : '');
+                const formatted = formatWaterAmount(ml);
+
+                return `
+                    <div class="dd-water-history-row${dateStr === todayStr ? ' is-today' : ''}" data-date="${dateStr}">
+                        <div class="dd-water-history-date">
+                            <span class="dd-water-history-day">${title}</span>
+                            <span class="dd-water-history-subdate">${sub}</span>
+                        </div>
+                        <div class="dd-water-history-bar-wrap" title="${pct}% of ${formatWaterAmount(goal)} goal">
+                            <div class="dd-water-history-bar-fill${met ? ' is-goal-met' : ''}" style="width: ${pct}%;"></div>
+                        </div>
+                        <span class="dd-water-history-val ${valClass}">
+                            ${met ? '<i class="ri-checkbox-circle-fill" aria-hidden="true"></i>' : ''}
+                            <span>${formatted}</span>
+                        </span>
+                    </div>
+                `;
+            }).join('');
+
+            waterHistoryList.innerHTML = rowsHtml;
+
+            if (waterHistorySummary) {
+                const avgMl = Math.round(totalSum / dates.length);
+                waterHistorySummary.innerHTML = `<span>Avg <strong>${formatWaterAmount(avgMl)}</strong></span><span>•</span><span>Met <strong>${goalMetCount}/${dates.length}</strong></span>`;
+            }
+        };
+
+        const syncTodayWaterHistoryImpl = (todayMl) => {
+            const todayStr = getLocalDateString();
+            const user = auth.currentUser;
+            if (user && waterHistoryCache.uid === user.uid) {
+                waterHistoryCache.byDate.set(todayStr, Math.max(0, Math.round(Number(todayMl) || 0)));
+            }
+            if (waterHistoryOpen && !waterHistoryLoading && waterHistoryCache.uid === user?.uid && waterHistoryCache.maxDays > 0) {
+                renderWaterHistory();
+            }
+        };
+        syncTodayWaterHistory = syncTodayWaterHistoryImpl;
+
+        const loadWaterHistory = async (days, forceRefresh = false) => {
+            const user = auth.currentUser;
+            if (!user) {
+                if (waterHistoryList) {
+                    if (waterHistorySummary) waterHistorySummary.textContent = '';
+                    waterHistoryList.innerHTML = '<div class="dd-water-history-state"><span>Please log in to view your water history.</span></div>';
+                }
+                return;
+            }
+
+            if (waterHistoryCache.uid !== user.uid) {
+                waterHistoryCache = { uid: user.uid, maxDays: 0, fetchedAt: 0, byDate: new Map() };
+            }
+
+            const cacheIsFresh = !forceRefresh
+                && waterHistoryCache.maxDays >= days
+                && (Date.now() - waterHistoryCache.fetchedAt) < WATER_HISTORY_CACHE_TTL_MS;
+
+            if (cacheIsFresh) {
+                renderWaterHistory();
+                return;
+            }
+
+            const reqId = ++waterHistoryRequestId;
+            waterHistoryLoading = true;
+            renderWaterHistorySkeleton(days);
+
+            let res;
+            try {
+                res = await Promise.race([
+                    dietService.getWaterHistory(db, user.uid, days),
+                    new Promise((_, reject) =>
+                        setTimeout(() => reject(new Error('Water history request timed out')), 12000)
+                    )
+                ]);
+            } catch (err) {
+                console.error('Water history fetch failed:', err);
+                if (reqId !== waterHistoryRequestId) return;
+                waterHistoryLoading = false;
+                renderWaterHistoryError('Could not load water history.');
+                return;
+            }
+            if (reqId !== waterHistoryRequestId) return; // Ignore stale response
+            waterHistoryLoading = false;
+
+            if (!res || !res.success) {
+                renderWaterHistoryError('Could not load water history.');
+                return;
+            }
+
+            res.data.forEach((entry) => {
+                waterHistoryCache.byDate.set(entry.date, entry.totalMl);
+            });
+            waterHistoryCache.byDate.set(getLocalDateString(), currentWaterMl);
+            waterHistoryCache.maxDays = Math.max(waterHistoryCache.maxDays, days);
+            waterHistoryCache.fetchedAt = Date.now();
+
+            renderWaterHistory();
+        };
+
+        const setWaterHistoryRange = (days) => {
+            waterHistoryDays = days === 30 ? 30 : 7;
+            waterHistoryTabs.forEach((tab) => {
+                const isSelected = Number(tab.dataset.days) === waterHistoryDays;
+                tab.classList.toggle('active', isSelected);
+                tab.setAttribute('aria-selected', String(isSelected));
+            });
+            if (waterHistoryRangeBadge) {
+                waterHistoryRangeBadge.textContent = `(${waterHistoryDays} days)`;
+            }
+            if (waterHistoryOpen) {
+                loadWaterHistory(waterHistoryDays);
+            }
+        };
+
+        if (waterHistoryToggle && waterHistoryPanel) {
+            waterHistoryToggle.addEventListener('click', () => {
+                waterHistoryOpen = !waterHistoryOpen;
+                waterHistoryToggle.setAttribute('aria-expanded', String(waterHistoryOpen));
+                waterHistoryPanel.classList.toggle('hidden', !waterHistoryOpen);
+                if (waterHistoryOpen) {
+                    loadWaterHistory(waterHistoryDays);
+                }
+            });
+        }
+
+        waterHistoryTabs.forEach((tab) => {
+            tab.addEventListener('click', () => {
+                const days = Number(tab.dataset.days) === 30 ? 30 : 7;
+                const cacheIsFresh = waterHistoryCache.maxDays >= days
+                    && (Date.now() - waterHistoryCache.fetchedAt) < WATER_HISTORY_CACHE_TTL_MS;
+                if (days === waterHistoryDays && waterHistoryOpen && cacheIsFresh) return;
+                setWaterHistoryRange(days);
+            });
+        });
+
+        // Excess Water Intake Warning Modal (only dismissed by tapping "Understood")
+        const waterWarningModal = document.getElementById('modal-water-warning');
+        const waterWarningCard = document.getElementById('water-warning-card');
+        const waterWarningIcon = document.getElementById('water-warning-icon');
+        const waterWarningTitle = document.getElementById('water-warning-title');
+        const waterWarningStat = document.getElementById('water-warning-stat');
+        const waterWarningDesc = document.getElementById('water-warning-desc');
+        const waterWarningTips = document.getElementById('water-warning-tips');
+        const waterWarningBtn = document.getElementById('btn-water-warning-understood');
+        let waterWarningPrevFocus = null;
+        let waterWarningOpen = false;
+
+        const WATER_WARNING_TIERS = {
+            theme: {
+                className: 'is-theme',
+                icon: 'ri-drop-fill',
+                title: 'Hydration Check-In',
+                desc: 'You have gone past your daily water goal. Stay mindful of how much you are drinking and pace yourself.',
+                tips: [
+                    'Sip gradually instead of drinking large amounts at once.',
+                    'Listen to your body and thirst cues.',
+                    'You can slow down for the rest of the day.'
+                ]
+            },
+            yellow: {
+                className: 'is-yellow',
+                icon: 'ri-alert-fill',
+                title: 'High Water Intake Caution',
+                desc: 'You are well over your daily target. Drinking too much too quickly can strain your electrolyte balance.',
+                tips: [
+                    'Take a break from drinking for the next hour.',
+                    'Have electrolytes or a light meal if you have been sweating.',
+                    'Avoid forcing extra water past thirst.'
+                ]
+            },
+            red: {
+                className: 'is-red',
+                icon: 'ri-error-warning-fill',
+                title: 'Excess Water Intake Warning',
+                desc: 'Drinking too much water too quickly can dilute sodium levels in your blood and lead to <strong>water intoxication (hyponatremia)</strong>, which can be dangerous.',
+                tips: [
+                    'Pause drinking for a while and listen to your thirst.',
+                    'Avoid consuming more than ~800–1,000 ml per hour.',
+                    'Seek medical advice if you feel nauseous, dizzy, or confused.'
+                ]
+            }
+        };
+
+        const blockWaterWarningTouchScroll = (e) => {
+            if (!waterWarningOpen) return;
+            if (waterWarningCard && !waterWarningCard.contains(e.target)) {
+                e.preventDefault();
+            }
+        };
+
+        const trapWaterWarningKeys = (e) => {
+            if (!waterWarningOpen) return;
+            if (e.key === 'Escape') {
+                e.preventDefault();
+                e.stopPropagation();
+                if (waterWarningCard) {
+                    waterWarningCard.classList.remove('is-shaking');
+                    void waterWarningCard.offsetWidth;
+                    waterWarningCard.classList.add('is-shaking');
+                }
+            } else if (e.key === 'Tab' && waterWarningBtn) {
+                e.preventDefault();
+                waterWarningBtn.focus();
+            }
+        };
+
+        const closeWaterWarningModal = () => {
+            if (!waterWarningModal || !waterWarningOpen) return;
+            waterWarningOpen = false;
+            waterWarningModal.classList.add('hidden');
+            document.documentElement.classList.remove('water-warning-scroll-lock');
+            document.body.classList.remove('water-warning-scroll-lock');
+            document.removeEventListener('touchmove', blockWaterWarningTouchScroll);
+            document.removeEventListener('keydown', trapWaterWarningKeys, true);
+            if (waterWarningPrevFocus && typeof waterWarningPrevFocus.focus === 'function') {
+                waterWarningPrevFocus.focus();
+            }
+            waterWarningPrevFocus = null;
+        };
+
+        function showWaterWarningModal(loggedMl, goalMl, tier = 'red') {
+            if (!waterWarningModal) return;
+            const cfg = WATER_WARNING_TIERS[tier] || WATER_WARNING_TIERS.red;
+            waterWarningPrevFocus = document.activeElement;
+            if (waterWarningCard) {
+                waterWarningCard.classList.remove('is-theme', 'is-yellow', 'is-red', 'is-shaking');
+                waterWarningCard.classList.add(cfg.className);
+            }
+            if (waterWarningIcon) {
+                waterWarningIcon.className = cfg.icon;
+            }
+            if (waterWarningTitle) {
+                waterWarningTitle.textContent = cfg.title;
+            }
+            if (waterWarningStat) {
+                waterWarningStat.textContent = `Logged: ${Math.round(loggedMl).toLocaleString()} ml • Goal: ${Math.round(goalMl).toLocaleString()} ml`;
+            }
+            if (waterWarningDesc) {
+                waterWarningDesc.innerHTML = cfg.desc;
+            }
+            if (waterWarningTips) {
+                waterWarningTips.innerHTML = cfg.tips.map(t => `<li>${t}</li>`).join('');
+            }
+            waterWarningOpen = true;
+            waterWarningModal.classList.remove('hidden');
+            document.documentElement.classList.add('water-warning-scroll-lock');
+            document.body.classList.add('water-warning-scroll-lock');
+            document.addEventListener('touchmove', blockWaterWarningTouchScroll, { passive: false });
+            document.addEventListener('keydown', trapWaterWarningKeys, true);
+            if (waterWarningBtn) {
+                setTimeout(() => waterWarningBtn.focus(), 20);
+            }
+        }
+
+        if (waterWarningBtn) {
+            waterWarningBtn.addEventListener('click', closeWaterWarningModal);
+        }
+
+        if (waterWarningModal) {
+            waterWarningModal.addEventListener('click', (e) => {
+                if (e.target === waterWarningModal && waterWarningCard) {
+                    waterWarningCard.classList.remove('is-shaking');
+                    void waterWarningCard.offsetWidth;
+                    waterWarningCard.classList.add('is-shaking');
                 }
             });
         }

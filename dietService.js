@@ -1,4 +1,4 @@
-import { getFirestore, collection, addDoc, getDocs, doc, query, orderBy, serverTimestamp, setDoc, getDoc, increment, onSnapshot, deleteDoc, updateDoc } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore.js";
+import { getFirestore, collection, addDoc, getDocs, doc, query, orderBy, where, documentId, serverTimestamp, setDoc, getDoc, increment, onSnapshot, deleteDoc, updateDoc } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore.js";
 
 /**
  * Ensures date is strictly formatted as YYYY-MM-DD in local time
@@ -129,6 +129,59 @@ export const getWaterByDate = async (db, uid, date) => {
     } catch (error) {
         console.error("Error fetching water log:", error);
         return { success: false, error: error.message, totalMl: 0 };
+    }
+};
+
+export const getWaterHistory = async (db, uid, numDays = 7) => {
+    if (!uid) throw new Error("Authentication required: uid is missing.");
+
+    const safeDays = Math.max(1, Math.min(90, Math.round(Number(numDays) || 7)));
+    const dates = [];
+    const today = new Date();
+    for (let i = safeDays - 1; i >= 0; i--) {
+        const d = new Date(today);
+        d.setDate(today.getDate() - i);
+        dates.push(formatDate(d));
+    }
+
+    const startDate = dates[0];
+    const endDate = dates[dates.length - 1];
+
+    try {
+        const waterLogsRef = collection(db, "users", uid, "waterLogs");
+        const q = query(
+            waterLogsRef,
+            where(documentId(), ">=", startDate),
+            where(documentId(), "<=", endDate)
+        );
+        const snapshot = await getDocs(q);
+        const totalsByDate = new Map();
+        snapshot.forEach((docSnap) => {
+            const val = Number(docSnap.data()?.totalMl) || 0;
+            totalsByDate.set(docSnap.id, Math.max(0, Math.round(val)));
+        });
+
+        const data = dates.map((dateStr) => ({
+            date: dateStr,
+            totalMl: totalsByDate.get(dateStr) || 0
+        }));
+
+        return { success: true, data };
+    } catch (queryError) {
+        console.warn("Range query for water history failed, falling back to per-day reads:", queryError);
+        try {
+            const data = await Promise.all(dates.map(async (dateStr) => {
+                const res = await getWaterByDate(db, uid, dateStr);
+                return {
+                    date: dateStr,
+                    totalMl: res.success ? Math.max(0, Math.round(Number(res.totalMl) || 0)) : 0
+                };
+            }));
+            return { success: true, data };
+        } catch (error) {
+            console.error("Error fetching water history:", error);
+            return { success: false, error: error.message, data: [] };
+        }
     }
 };
 
