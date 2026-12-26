@@ -293,10 +293,17 @@ html.dark-mode {
 .whc-stat-bw {
   font-size: 0.75rem;
   font-weight: 700;
-  color: rgba(255, 255, 255, 0.6);
-  background: rgba(255, 255, 255, 0.08);
-  padding: 1px 6px;
-  border-radius: 4px;
+  color: rgba(255, 255, 255, 0.78);
+  background: rgba(255, 255, 255, 0.1);
+  padding: 2px 7px;
+  border-radius: 5px;
+  letter-spacing: 0.02em;
+}
+
+.whc-badge-bw {
+  background: color-mix(in srgb, var(--accent-start, #a78bfa) 16%, transparent);
+  color: var(--accent-start, #c4b5fd);
+  border: 1px solid color-mix(in srgb, var(--accent-start, #a78bfa) 34%, transparent);
 }
 
 /* Legacy History Table Support */

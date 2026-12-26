@@ -844,6 +844,56 @@ document.addEventListener('DOMContentLoaded', () => {
     // Helpers moved to end of file to fix scope
 
     // ==========================================
+    let currentWeightMode = 'weighted'; // 'weighted' | 'bodyweight'
+    const isBodyweightWorkout = (w) => {
+        if (!w) return false;
+        if (w.isBodyweight === true) return true;
+        if (w.isBodyweight === false) return false;
+        return Number(w.weight) === 0;
+    };
+
+    const setWorkoutWeightMode = (mode) => {
+        currentWeightMode = mode === 'bodyweight' ? 'bodyweight' : 'weighted';
+        const isBW = currentWeightMode === 'bodyweight';
+
+        document.querySelectorAll('.weight-mode-btn[data-weight-mode]').forEach((btn) => {
+            const active = btn.dataset.weightMode === currentWeightMode;
+            btn.classList.toggle('active', active);
+            btn.setAttribute('aria-pressed', String(active));
+        });
+
+        const weightInputEl = document.getElementById('weight');
+        const standardBwBanner = document.getElementById('standard-bw-banner');
+        const wheelRowWeight = document.getElementById('wheel-row-weight');
+        const wheelWeightDisplay = document.getElementById('wheel-weight-display');
+        const wheelWeightRulerWrap = document.getElementById('wheel-weight-ruler-wrap');
+        const wheelWeightBwBanner = document.getElementById('wheel-weight-bw-banner');
+
+        if (weightInputEl) {
+            weightInputEl.classList.toggle('hidden', isBW);
+            if (isBW || userPreferences.workoutInputStyle === 'wheel') {
+                weightInputEl.removeAttribute('required');
+            } else {
+                weightInputEl.setAttribute('required', '');
+            }
+        }
+        if (standardBwBanner) standardBwBanner.classList.toggle('hidden', !isBW);
+
+        if (wheelRowWeight) wheelRowWeight.classList.toggle('is-bodyweight', isBW);
+        if (wheelWeightDisplay) {
+            wheelWeightDisplay.classList.remove('hidden');
+            wheelWeightDisplay.classList.toggle('is-disabled', isBW);
+            wheelWeightDisplay.setAttribute('aria-disabled', String(isBW));
+        }
+        if (wheelWeightRulerWrap) wheelWeightRulerWrap.classList.toggle('hidden', isBW);
+        if (wheelWeightBwBanner) wheelWeightBwBanner.classList.toggle('hidden', !isBW);
+
+        if (!isBW && userPreferences.workoutInputStyle === 'wheel' && window.wheelControllers?.weight) {
+            requestAnimationFrame(() => window.wheelControllers.weight.realign());
+        }
+    };
+    window.setWorkoutWeightMode = setWorkoutWeightMode;
+
     // 4. DATABASE FUNCTIONS
     // ==========================================
     const addWorkoutToServer = async (workout) => {
@@ -851,8 +901,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!user) throw new Error("No user");
         const docRef = await addDoc(collection(db, "workouts"), { ...workout, userId: user.uid });
 
-        // Update Social PR
-        if (window.updateSocialPR) {
+        // Update Social PR (weighted exercises only)
+        if (window.updateSocialPR && !isBodyweightWorkout(workout) && parseFloat(workout.weight) > 0) {
             await window.updateSocialPR(workout.exercise, parseFloat(workout.weight));
         }
 
@@ -890,7 +940,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const calculatePRs = () => {
         prMap = {}; prDates = {};
         data.forEach(w => {
-            if (w.weight && (!prMap[w.exercise] || w.weight > prMap[w.exercise])) {
+            if (!isBodyweightWorkout(w) && w.weight > 0 && (!prMap[w.exercise] || w.weight > prMap[w.exercise])) {
                 prMap[w.exercise] = w.weight;
                 prDates[w.exercise] = w.date;
             }
@@ -958,7 +1008,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const populatePRHistoryDropdown = () => {
         const sel = document.getElementById('pr-history-exercise');
         if (!sel) return;
-        const exercises = [...new Set(data.filter(w => w.weight).map(w => w.exercise))].sort();
+        const exercises = [...new Set(data.filter(w => !isBodyweightWorkout(w) && w.weight > 0).map(w => w.exercise))].sort();
         const current = sel.value;
         sel.innerHTML = '<option value="">Select an exercise to see PR history…</option>';
         exercises.forEach(ex => { const opt = document.createElement('option'); opt.value = ex; opt.textContent = ex; sel.appendChild(opt); });
@@ -975,7 +1025,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const empty = document.getElementById('pr-chart-empty');
         if (!canvas || !exerciseName) return;
         const byDate = {};
-        data.filter(w => w.exercise === exerciseName && w.weight)
+        data.filter(w => w.exercise === exerciseName && !isBodyweightWorkout(w) && w.weight > 0)
             .forEach(w => { const d = (w.date || '').substring(0, 10); if (!byDate[d] || w.weight > byDate[d]) byDate[d] = w.weight; });
         const points = Object.entries(byDate).sort(([a], [b]) => a.localeCompare(b));
         if (points.length === 0) {
@@ -1206,7 +1256,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Volume Calculation needs to account for units if we display it
         // We calculate raw KG volume first
-        const rawVolume = data.reduce((s, w) => s + (w.reps * w.sets * w.weight), 0);
+        const rawVolume = data.reduce((s, w) => s + ((w.reps || 0) * (w.sets || 0) * (isBodyweightWorkout(w) ? 0 : (w.weight || 0))), 0);
         elements.totalVolume.textContent = Math.round(userPreferences.units === 'lbs' ? rawVolume * 2.20462 : rawVolume).toLocaleString();
 
         const mins = Math.round(data.reduce((s, w) => s + (w.durationMinutes || 0) + (w.durationSeconds || 0) / 60, 0));
@@ -1827,8 +1877,9 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             const unit = getUnitLabel();
+            const isBW = isBodyweightWorkout(e);
             const displayWeight = formatWeight(e.weight);
-            const totalVol = Math.round((e.weight || 0) * (e.sets || 0) * (e.reps || 0));
+            const totalVol = Math.round((isBW ? 0 : (e.weight || 0)) * (e.sets || 0) * (e.reps || 0));
 
             return `
                 <div class="workout-history-card">
@@ -1841,6 +1892,7 @@ document.addEventListener('DOMContentLoaded', () => {
                                 <h4 class="whc-title" title="${rawEx}">${cleanName}</h4>
                             </div>
                             <div class="whc-tags">
+                                ${isBW ? '<span class="whc-badge whc-badge-bw">Bodyweight</span>' : ''}
                                 ${equip ? `<span class="whc-badge whc-badge-equip">${equip}</span>` : ''}
                                 ${muscle ? `<span class="whc-badge whc-badge-muscle">${muscle}</span>` : ''}
                             </div>
@@ -1852,7 +1904,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <div class="whc-stats-grid">
                         <div class="whc-stat-cell">
                             <span class="whc-stat-label">WEIGHT</span>
-                            <span class="whc-stat-val"><strong>${displayWeight}</strong> <span class="whc-unit">${unit}</span></span>
+                            <span class="whc-stat-val">${isBW ? '<span class="whc-stat-bw">BW</span>' : `<strong>${displayWeight}</strong> <span class="whc-unit">${unit}</span>`}</span>
                         </div>
                         <div class="whc-stat-cell">
                             <span class="whc-stat-label">SETS × REPS</span>
@@ -1864,7 +1916,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         </div>
                         <div class="whc-stat-cell">
                             <span class="whc-stat-label">VOLUME</span>
-                            <span class="whc-stat-val">${e.weight > 0 ? `<strong>${formatWeight(totalVol)}</strong> <span class="whc-unit">${unit}</span>` : '<span class="whc-stat-bw">BW</span>'}</span>
+                            <span class="whc-stat-val">${!isBW && e.weight > 0 ? `<strong>${formatWeight(totalVol)}</strong> <span class="whc-unit">${unit}</span>` : '<span class="whc-stat-bw">BW</span>'}</span>
                         </div>
                     </div>
                 </div>
@@ -2060,10 +2112,15 @@ document.addEventListener('DOMContentLoaded', () => {
             // Let's stick to raw for input to avoid double-conversion bugs for now, 
             // OR simply autofill raw. 
             // Better: Display converted value in placeholder/value if unit is LBS.
-            let displayWeight = l.weight;
-            if (userPreferences.units === 'lbs') displayWeight = (l.weight * 2.20462).toFixed(1);
-
-            elements.form.weight.value = displayWeight;
+            if (isBodyweightWorkout(l)) {
+                setWorkoutWeightMode('bodyweight');
+                elements.form.weight.value = '';
+            } else {
+                setWorkoutWeightMode('weighted');
+                let displayWeight = l.weight;
+                if (userPreferences.units === 'lbs') displayWeight = (l.weight * 2.20462).toFixed(1);
+                elements.form.weight.value = displayWeight;
+            }
             if (l.durationMinutes !== undefined && elements.form['duration-minutes']) {
                 elements.form['duration-minutes'].value = l.durationMinutes;
             }
@@ -3654,7 +3711,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     w.exercise || '--',
                     w.reps || '--',
                     w.sets || '--',
-                    w.weight ? `${w.weight} kg` : '--'
+                    w.weight && !isBodyweightWorkout(w) ? `${w.weight} kg` : (isBodyweightWorkout(w) ? 'BW' : '--')
                 ]),
                 headStyles: { fillColor: accent, textColor: 255, fontStyle: 'bold' },
                 alternateRowStyles: { fillColor: [250, 248, 255] },
@@ -5103,17 +5160,19 @@ document.addEventListener('DOMContentLoaded', () => {
             if (isCustomInput && ex) ex = ex.charAt(0).toUpperCase() + ex.slice(1);
             if (!ex) return showNotification("Select exercise.", "error");
 
+            const isBW = currentWeightMode === 'bodyweight';
+
             // Wheel input sync & validation
             if (userPreferences.workoutInputStyle === 'wheel' && typeof wheelControllers !== 'undefined') {
                 if (wheelControllers.reps && wheelControllers.sets && wheelControllers.weight) {
                     const wheelReps = parseInt(wheelControllers.reps.value) || 0;
                     const wheelSets = parseInt(wheelControllers.sets.value) || 0;
-                    const wheelWeight = parseFloat(wheelControllers.weight.value) || 0;
+                    const wheelWeight = isBW ? 0 : (parseFloat(wheelControllers.weight.value) || 0);
                     if (wheelReps <= 0) return showNotification("Please set reps greater than 0.", "error");
                     if (wheelSets <= 0) return showNotification("Please set sets greater than 0.", "error");
                     elements.form.reps.value = wheelReps;
                     elements.form.sets.value = wheelSets;
-                    elements.form.weight.value = wheelWeight;
+                    elements.form.weight.value = isBW ? '' : wheelWeight;
                     if (wheelControllers.durationMin && elements.form['duration-minutes']) {
                         elements.form['duration-minutes'].value = wheelControllers.durationMin.value;
                     }
@@ -5124,24 +5183,32 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             // CONVERT INPUT WEIGHT TO KG IF IN LBS MODE
-            let inputWeight = parseFloat(elements.form.weight.value);
-            if (userPreferences.units === 'lbs') {
-                inputWeight = inputWeight / 2.20462;
+            let inputWeight = 0;
+            if (!isBW) {
+                inputWeight = parseFloat(elements.form.weight.value);
+                if (isNaN(inputWeight) || inputWeight < 0) {
+                    return showNotification("Please enter a valid weight or switch to Bodyweight.", "error");
+                }
+                if (userPreferences.units === 'lbs') {
+                    inputWeight = inputWeight / 2.20462;
+                }
             }
 
             const nw = {
                 exercise: ex,
                 reps: parseInt(elements.form.reps.value),
                 sets: parseInt(elements.form.sets.value),
-                weight: parseFloat(inputWeight.toFixed(2)), // Store in KG
+                weight: isBW ? 0 : parseFloat(inputWeight.toFixed(2)), // Store in KG
+                isBodyweight: isBW,
                 durationMinutes: parseInt(elements.form['duration-minutes'].value) || 0,
                 durationSeconds: parseInt(elements.form['duration-seconds'].value) || 0,
                 date: new Date().toISOString().split('T')[0],
                 timestamp: new Date().toISOString()
             };
 
-            const curMax = data.filter(d => d.exercise === ex).reduce((m, c) => Math.max(m, c.weight), 0);
-            const isPR = nw.weight > curMax;
+            const prevWeightedMax = data.filter(d => d.exercise === ex && !isBodyweightWorkout(d)).reduce((m, c) => Math.max(m, c.weight || 0), 0);
+            const prevBwMaxReps = data.filter(d => d.exercise === ex && isBodyweightWorkout(d)).reduce((m, c) => Math.max(m, c.reps || 0), 0);
+            const isPR = isBW ? (prevBwMaxReps > 0 && nw.reps > prevBwMaxReps) : (nw.weight > 0 && nw.weight > prevWeightedMax);
             try {
                 const submitBtn = elements.form.querySelector('button[type="submit"]');
                 const origTxt = submitBtn.innerHTML;
@@ -5167,16 +5234,17 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (isPR) {
                     triggerConfetti();
                     playBeep();
-                    showNotification(`🏆 NEW PR: ${formatWeight(nw.weight)} ${getUnitLabel()}!`, "success");
+                    showNotification(isBW ? `🏆 NEW BW PR: ${nw.reps} reps!` : `🏆 NEW PR: ${formatWeight(nw.weight)} ${getUnitLabel()}!`, "success");
                     if (navigator.vibrate) navigator.vibrate([200, 100, 200, 100, 200]);
                 } else {
-                    showNotification("Added!", "info");
+                    showNotification(isBW ? `Logged ${ex} (Bodyweight)!` : "Added!", "info");
                     if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
                 }
 
                 elements.form.reps.value = '';
                 elements.form.sets.value = '';
                 elements.form.weight.value = '';
+                setWorkoutWeightMode('weighted');
                 update1RM();
                 if (!isCustomInput) {
                     const customContainer = elements.exerciseSelect.parentNode.querySelector('.custom-select-wrapper');
@@ -7833,7 +7901,12 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             const recentData = data.slice(-30);
             const historyContext = JSON.stringify(recentData.map(d => ({
-                date: d.date, exercise: d.exercise, reps: d.reps, sets: d.sets, weight: d.weight
+                date: d.date,
+                exercise: d.exercise,
+                reps: d.reps,
+                sets: d.sets,
+                weight: isBodyweightWorkout(d) ? 'Bodyweight' : d.weight,
+                ...(isBodyweightWorkout(d) ? { isBodyweight: true } : {})
             })));
             const fullPrompt = `User Query: ${query}\n\nUser Workout History Context (Last 30 workouts): ${historyContext}`;
 
@@ -10755,10 +10828,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (repsInput) repsInput.setAttribute('required', '');
             if (setsInput) setsInput.setAttribute('required', '');
-            if (weightInput) weightInput.setAttribute('required', '');
+            if (weightInput) {
+                if (currentWeightMode === 'bodyweight') weightInput.removeAttribute('required');
+                else weightInput.setAttribute('required', '');
+            }
 
             if (wasWheelMode) {
-                if (wheelControllers.weight && weightInput) {
+                if (wheelControllers.weight && weightInput && currentWeightMode !== 'bodyweight') {
                     weightInput.value = wheelControllers.weight.value;
                 }
                 if (wheelControllers.reps && repsInput) {
@@ -10892,7 +10968,15 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         });
 
+        // Wire up Weighted / Bodyweight toggle buttons (both Standard & Wheel)
+        document.querySelectorAll('.weight-mode-btn[data-weight-mode]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                setWorkoutWeightMode(btn.dataset.weightMode);
+            });
+        });
+
         window.applyWorkoutInputStyle(userPreferences.workoutInputStyle || 'standard');
+        setWorkoutWeightMode(currentWeightMode);
 
         // Sync initial values if already populated
         window.syncWheelsFromFormInputs();

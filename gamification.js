@@ -312,12 +312,12 @@ export const initGamification = (db, auth) => {
             if (history.length >= 100) unlock('club_100');
 
             // 5. Volume & Heavy
-            if (currentWorkout.weight >= 100) unlock('heavy_day');
+            if (!currentWorkout.isBodyweight && (currentWorkout.weight || 0) >= 100) unlock('heavy_day');
 
             // Calculate session volume
             const todayStr = currentWorkout.date;
             const sessionWorkouts = history.filter(h => h.date === todayStr);
-            const sessionVolume = sessionWorkouts.reduce((s, w) => s + (w.weight * w.reps * w.sets), 0);
+            const sessionVolume = sessionWorkouts.reduce((s, w) => s + ((w.weight || 0) * (w.reps || 0) * (w.sets || 0)), 0);
             if (sessionVolume > 10000) unlock('volume_monster');
 
             // 6. Endurance (Approximate based on manual inputs)
@@ -348,16 +348,18 @@ export const initGamification = (db, auth) => {
             const monthCount = history.filter(h => h.date.startsWith(currentMonth)).length;
             if (monthCount >= 20) unlock('month_strong');
 
-            // 12. Personal Best (Requires PR tracking, simplified here)
-            const prHistory = history.filter(h => h.exercise === currentWorkout.exercise);
-            const maxWeight = Math.max(...prHistory.map(h => h.weight));
-            if (currentWorkout.weight > maxWeight) unlock('personal_best');
+            // 12. Personal Best (weighted exercises only; skip bodyweight)
+            if (!currentWorkout.isBodyweight && (currentWorkout.weight || 0) > 0) {
+                const prHistory = history.filter(h => h.exercise === currentWorkout.exercise && !h.isBodyweight && (h.weight || 0) > 0);
+                const maxWeight = prHistory.length > 0 ? Math.max(...prHistory.map(h => h.weight)) : 0;
+                if (currentWorkout.weight > maxWeight) unlock('personal_best');
+            }
 
             // 13. Routine Complete (Requires routine tracking, simplified here)
                 if (currentWorkout.routineComplete) unlock('routine_complete');
 
             // 14. Volume Hunter (Requires total volume tracking, simplified here)
-                const totalVolume = history.reduce((s, w) => s + (w.weight * w.reps * w.sets), 0);
+                const totalVolume = history.reduce((s, w) => s + ((w.weight || 0) * (w.reps || 0) * (w.sets || 0)), 0);
                 if (totalVolume >= 10000) unlock('volume_10k');
                 if (totalVolume >= 100000) unlock('century_club');
 

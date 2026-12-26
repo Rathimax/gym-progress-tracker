@@ -512,3 +512,287 @@ body:not(.dark-mode) #btn-skip-quest:not(:disabled):hover {
     margin-top: 2px;
   }
 }
+
+/* =========================================
+   WEIGHTED / BODYWEIGHT TOGGLE (STANDARD & WHEEL)
+   ========================================= */
+.weight-field-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-top: 1.25rem;
+  margin-bottom: 0.45rem;
+}
+
+.weight-field-header label[for="weight"] {
+  margin: 0 !important;
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.weight-mode-toggle {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--card-border);
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+body:not(.dark-mode) .weight-mode-toggle {
+  background: #e2e8f0;
+  border-color: rgba(15, 23, 42, 0.08);
+}
+
+.weight-mode-btn {
+  appearance: none;
+  width: auto !important;
+  margin: 0 !important;
+  padding: 0.28rem 0.65rem !important;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-light, #94a3b8);
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  box-shadow: none !important;
+  white-space: nowrap;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.weight-mode-btn:hover:not(.active) {
+  color: var(--text, #f8fafc);
+}
+
+.weight-mode-btn.active {
+  background: var(--accent-gradient);
+  color: #ffffff;
+}
+
+body:not(.dark-mode) .weight-mode-btn {
+  color: #475569;
+}
+
+body:not(.dark-mode) .weight-mode-btn:hover:not(.active) {
+  color: #0f172a;
+}
+
+body:not(.dark-mode) .weight-mode-btn.active {
+  background: var(--accent-gradient);
+  color: #ffffff;
+}
+
+.weight-mode-btn:focus-visible {
+  outline: 2px solid var(--accent-start);
+  outline-offset: 2px;
+}
+
+/* Standard mode BW confirmation banner & #weight locked to identical height (0px shift) */
+#workout-inputs-standard #weight {
+  height: 56px;
+  padding-top: 0;
+  padding-bottom: 0;
+  box-sizing: border-box;
+}
+
+.bw-mode-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  height: 56px;
+  padding: 0 1.2rem;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--accent-start, #a78bfa) 11%, var(--input-bg));
+  border: 2px solid color-mix(in srgb, var(--accent-start, #a78bfa) 38%, transparent);
+  color: var(--text, #f8fafc);
+  box-sizing: border-box;
+  animation: bwFadeIn 0.18s ease-out;
+}
+
+.bw-mode-banner.hidden {
+  display: none !important;
+}
+
+.bw-mode-banner > i {
+  font-size: 1.2rem;
+  color: var(--accent-start, #a78bfa);
+  flex-shrink: 0;
+}
+
+.bw-mode-banner-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.22;
+  min-width: 0;
+}
+
+.bw-mode-banner-text strong {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text, #f8fafc);
+}
+
+.bw-mode-banner-text span {
+  font-size: 0.74rem;
+  color: var(--text-light, #94a3b8);
+}
+
+body:not(.dark-mode) .bw-mode-banner {
+  background: color-mix(in srgb, var(--accent-start, #8b5cf6) 8%, #ffffff);
+  border-color: color-mix(in srgb, var(--accent-start, #8b5cf6) 32%, transparent);
+}
+
+body:not(.dark-mode) .bw-mode-banner-text strong {
+  color: #0f172a;
+}
+
+body:not(.dark-mode) .bw-mode-banner-text span {
+  color: #64748b;
+}
+
+@keyframes bwFadeIn {
+  from { opacity: 0; transform: translateY(-2px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Wheel mode compact header + BW state (locked heights for 0px shift) */
+.wheel-label-display--weight {
+  align-items: center;
+  min-height: 2.15rem;
+}
+
+.wheel-field-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+
+.wheel-field-left .wheel-field-name {
+  padding-top: 0;
+}
+
+.weight-mode-toggle--compact {
+  padding: 2px;
+  border-radius: 8px;
+}
+
+.weight-mode-toggle--compact .weight-mode-btn {
+  padding: 0.2rem 0.48rem !important;
+  font-size: 0.64rem;
+  border-radius: 6px;
+}
+
+.wheel-val-bw {
+  font-size: 1.65rem;
+  letter-spacing: 0.02em;
+  color: var(--accent-start, #a78bfa);
+  min-width: auto;
+}
+
+.wheel-row-weight.is-bodyweight #wheel-weight-display,
+#wheel-weight-display.is-disabled {
+  opacity: 0.28;
+  filter: grayscale(1);
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: opacity 0.18s ease, filter 0.18s ease;
+}
+
+#wheel-weight-display {
+  transition: opacity 0.18s ease, filter 0.18s ease;
+}
+
+.wheel-bw-display.hidden,
+.wheel-value-display.hidden,
+.wheel-ruler-wrap.hidden,
+.wheel-bw-banner.hidden {
+  display: none !important;
+}
+
+.wheel-bw-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  height: 40px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent-start, #a78bfa) 10%, transparent);
+  border: 1px dashed color-mix(in srgb, var(--accent-start, #a78bfa) 34%, transparent);
+  color: var(--text-light, #cbd5e1);
+  font-size: 0.78rem;
+  font-weight: 600;
+  animation: bwFadeIn 0.18s ease-out;
+}
+
+.wheel-bw-banner i {
+  font-size: 0.95rem;
+  color: var(--accent-start, #a78bfa);
+}
+
+body:not(.dark-mode) .wheel-bw-banner {
+  background: color-mix(in srgb, var(--accent-start, #8b5cf6) 7%, #f8fafc);
+  color: #475569;
+}
+
+@media (max-width: 768px) {
+  .weight-field-header {
+    margin-top: 0.95rem;
+    margin-bottom: 0.35rem;
+  }
+
+  .weight-mode-btn {
+    padding: 0.24rem 0.56rem !important;
+    font-size: 0.68rem;
+  }
+
+  #workout-inputs-standard #weight {
+    height: 48px;
+  }
+
+  .bw-mode-banner {
+    height: 48px;
+    padding: 0 1rem;
+    border-radius: 14px;
+    gap: 0.55rem;
+  }
+
+  .bw-mode-banner-text strong {
+    font-size: 0.78rem;
+  }
+
+  .bw-mode-banner-text span {
+    font-size: 0.7rem;
+  }
+
+  .wheel-label-display--weight {
+    min-height: 2.1rem;
+  }
+
+  .wheel-field-left {
+    gap: 0.38rem;
+  }
+
+  .weight-mode-toggle--compact .weight-mode-btn {
+    padding: 0.18rem 0.4rem !important;
+    font-size: 0.6rem;
+  }
+
+  .wheel-val-bw {
+    font-size: 1.45rem;
+  }
+
+  .wheel-bw-banner {
+    height: 38px;
+    font-size: 0.72rem;
+  }
+}

@@ -348,8 +348,14 @@ body:not(.dark-mode) .whc-unit {
 }
 
 body:not(.dark-mode) .whc-stat-bw {
-  color: #475569;
+  color: #334155;
   background: #e2e8f0;
+}
+
+body:not(.dark-mode) .whc-badge-bw {
+  background: color-mix(in srgb, var(--accent-start, #8b5cf6) 10%, #ffffff);
+  color: #6d28d9;
+  border-color: color-mix(in srgb, var(--accent-start, #8b5cf6) 28%, transparent);
 }
 
 body:not(.dark-mode) .whc-avatar-img {

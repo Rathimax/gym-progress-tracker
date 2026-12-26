@@ -1,8 +1,8 @@
 @import url('./css/variables-and-reset.css?v=56');
 @import url('./css/layout.css?v=68');
-@import url('./css/forms.css?v=65');
+@import url('./css/forms.css?v=68');
 @import url('./css/header-nav.css?v=62');
-@import url('./css/tables-and-history.css?v=69');
+@import url('./css/tables-and-history.css?v=70');
 @import url('./css/exercise-components.css?v=62');
 @import url('./css/sidebar-bottom-nav.css?v=56');
 @import url('./css/timer.css?v=59');
@@ -21,7 +21,7 @@
 @import url('./css/diet-coach.css?v=65');
 @import url('./css/diet-settings.css?v=58');
 @import url('./css/general-settings.css?v=65');
-@import url('./css/light-mode-overrides.css?v=65');
+@import url('./css/light-mode-overrides.css?v=66');
 @import url('./css/login.css?v=57');
 
 

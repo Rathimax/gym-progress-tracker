@@ -53,7 +53,7 @@
     rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet" />
   <link href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=213">
+  <link rel="stylesheet" href="style.css?v=216">
   <link rel="stylesheet" href="css/routines.css?v=118">
   <link rel="stylesheet" href="css/food-database.css?v=29">
   <link rel="stylesheet" href="css/strength-league.css?v=8">
@@ -951,8 +951,20 @@
                   <input type="number" id="sets" step="1" required placeholder="e.g., 3" />
                 </div>
               </div>
-              <label for="weight">Weight (kg):</label><input type="number" id="weight" step="0.1" required
-                placeholder="e.g., 20.5" />
+              <div class="weight-field-header">
+                <label for="weight">Weight (kg):</label>
+                <div class="weight-mode-toggle" role="group" aria-label="Weight type">
+                  <button type="button" class="weight-mode-btn active" data-weight-mode="weighted" aria-pressed="true">Weighted</button>
+                  <button type="button" class="weight-mode-btn" data-weight-mode="bodyweight" aria-pressed="false">Bodyweight</button>
+                </div>
+              </div>
+              <input type="number" id="weight" step="0.1" required placeholder="e.g., 20.5" />
+              <div id="standard-bw-banner" class="bw-mode-banner hidden" role="status" aria-live="polite">
+                <i class="ri-user-line" aria-hidden="true"></i>
+                <div class="bw-mode-banner-text">
+                  <strong>BODY WEIGHT - NO EXTERNAL WEIGHT</strong>
+                </div>
+              </div>
 
               <label for="duration-minutes">Estimated Duration: <span class="label-optional">(optional)</span></label>
               <div class="duration-input"><input type="number" id="duration-minutes" step="1" min="0" max="59"
@@ -972,20 +984,30 @@
 
               <div class="wheel-inputs-grid">
                 <!-- WEIGHT Ruler -->
-                <div class="wheel-row">
-                  <div class="wheel-label-display">
-                    <span class="wheel-field-name">WEIGHT</span>
-                    <div class="wheel-value-display">
+                <div class="wheel-row wheel-row-weight" id="wheel-row-weight">
+                  <div class="wheel-label-display wheel-label-display--weight">
+                    <div class="wheel-field-left">
+                      <span class="wheel-field-name">WEIGHT</span>
+                      <div class="weight-mode-toggle weight-mode-toggle--compact" role="group" aria-label="Weight type">
+                        <button type="button" class="weight-mode-btn active" data-weight-mode="weighted" aria-pressed="true" aria-label="Weighted" title="Weighted">WT</button>
+                        <button type="button" class="weight-mode-btn" data-weight-mode="bodyweight" aria-pressed="false" aria-label="Bodyweight" title="Bodyweight">BW</button>
+                      </div>
+                    </div>
+                    <div class="wheel-value-display" id="wheel-weight-display">
                       <span class="wheel-val-num" id="wheel-weight-num">0</span>
                       <span class="wheel-val-unit" id="wheel-weight-unit">kg</span>
                     </div>
                   </div>
-                  <div class="wheel-ruler-wrap">
+                  <div class="wheel-ruler-wrap" id="wheel-weight-ruler-wrap">
                     <div class="wheel-ruler-container" id="ruler-weight" data-field="weight" data-min="0" data-max="300"
                       data-step="0.5" data-value="60">
                       <div class="wheel-ruler-track"></div>
                     </div>
                     <div class="wheel-center-line"></div>
+                  </div>
+                  <div class="wheel-bw-banner hidden" id="wheel-weight-bw-banner" role="status" aria-live="polite">
+                    <i class="ri-user-line" aria-hidden="true"></i>
+                    <span>BODY WEIGHT - NO EXTERNAL WEIGHT</span>
                   </div>
                 </div>
 
@@ -5138,7 +5160,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
-  <script type="module" src="script.js?v=186"></script>
+  <script type="module" src="script.js?v=189"></script>
   <script>
     // EMERGENCY FIX: Unregister Service Worker to clear cache issues
     if ('serviceWorker' in navigator) {
