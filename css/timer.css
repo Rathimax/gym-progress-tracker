@@ -16,15 +16,15 @@
 }
 
 #timer-toggle-icon {
-  width: auto;
-  height: 44px;
-  padding: 0 1.4rem;
-  border-radius: 50px;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border-radius: 15px;
   background: rgba(255, 255, 255, 0.08);
   backdrop-filter: blur(15px) saturate(160%);
   -webkit-backdrop-filter: blur(15px) saturate(160%);
   border: 1px solid rgba(255, 255, 255, 0.15);
-  color: white;
+  color: #e6e4f0;
   font-size: 1.5rem;
   box-shadow: none;
   display: flex;
@@ -35,64 +35,106 @@
   white-space: nowrap;
 }
 
+#timer-toggle-icon .timer-toggle-svg {
+  display: block;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+}
+
 #timer-toggle-icon:not(:disabled):hover {
-  background: rgba(255, 255, 255, 0.18);
-  border-color: rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.3);
+  color: #ffffff;
   box-shadow: none;
+}
+
+#timer-toggle-icon:active {
+  transform: scale(0.94);
 }
 
 body:not(.dark-mode) #timer-toggle-icon {
   background: rgba(15, 23, 42, 0.08);
   border-color: rgba(15, 23, 42, 0.14);
-  color: var(--text);
+  color: #1e293b;
+  box-shadow: none;
 }
 
 body:not(.dark-mode) #timer-toggle-icon:not(:disabled):hover {
   background: rgba(15, 23, 42, 0.16);
   border-color: var(--accent-start);
+  color: #0f172a;
+  box-shadow: none;
 }
 
 #timer-controls {
   display: none;
   flex-direction: column-reverse;
+  align-items: flex-end;
   gap: 10px;
 }
 
 .timer-btn[data-time] {
-  width: auto !important;
-  height: 40px;
-  padding: 0 1.2rem;
-  border-radius: 50px;
-  background: var(--input-bg);
-  color: var(--text);
+  width: 48px !important;
+  height: 48px;
+  padding: 0;
+  border-radius: 15px;
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(15px) saturate(160%);
+  -webkit-backdrop-filter: blur(15px) saturate(160%);
+  color: #e6e4f0 !important;
   font-weight: 700;
-  font-size: 0.9rem;
+  font-size: 0.85rem;
   box-shadow: none;
-  border: 1px solid var(--card-border);
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+body:not(.dark-mode) .timer-btn[data-time] {
+  background: rgba(15, 23, 42, 0.08);
+  border-color: rgba(15, 23, 42, 0.14) !important;
+  color: #1e293b !important;
 }
 
 .timer-btn[data-time]:not(:disabled):hover {
   background: var(--accent-gradient);
   color: white !important;
-  border-color: transparent;
+  border-color: transparent !important;
   box-shadow: none;
 }
 
+.timer-btn[data-time]:active {
+  transform: scale(0.94);
+}
+
 .timer-btn-cancel {
-  width: auto !important;
-  height: 40px;
-  padding: 0 1.2rem;
-  border-radius: 50px;
-  background: rgba(255, 107, 107, 0.1);
-  color: var(--danger);
-  font-size: 0.9rem;
+  width: 48px !important;
+  height: 48px;
+  padding: 0;
+  border-radius: 15px;
+  background: rgba(239, 68, 68, 0.12);
+  backdrop-filter: blur(15px) saturate(160%);
+  -webkit-backdrop-filter: blur(15px) saturate(160%);
+  color: #f87171;
+  font-size: 1.35rem;
   font-weight: 700;
   box-shadow: none;
-  border: 1px solid rgba(255, 107, 107, 0.3);
+  border: 1px solid rgba(239, 68, 68, 0.32);
+  display: flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
   transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+body:not(.dark-mode) .timer-btn-cancel {
+  background: rgba(239, 68, 68, 0.1);
+  border-color: rgba(220, 38, 38, 0.28);
+  color: #dc2626;
 }
 
 .timer-btn-cancel:not(:disabled):hover {
@@ -100,6 +142,10 @@ body:not(.dark-mode) #timer-toggle-icon:not(:disabled):hover {
   color: white;
   border-color: transparent;
   box-shadow: none;
+}
+
+.timer-btn-cancel:active {
+  transform: scale(0.94);
 }
 
 .timer-widget.open #timer-controls {
@@ -120,14 +166,14 @@ body:not(.dark-mode) #timer-toggle-icon:not(:disabled):hover {
 }
 
 .timer-btn {
-  width: 55px;
-  height: 55px;
-  border-radius: 50%;
-  background: var(--card-bg);
+  width: 48px;
+  height: 48px;
+  border-radius: 15px;
+  background: rgba(255, 255, 255, 0.08);
   font-weight: 700;
   box-shadow: none;
   color: var(--text) !important;
-  border: 2px solid var(--text-light) !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
 }
 
 .timer-btn:not(:disabled):hover {
@@ -138,18 +184,28 @@ body:not(.dark-mode) #timer-toggle-icon:not(:disabled):hover {
 
 #timer-display {
   display: none;
-  font-size: 1.1rem;
+  min-width: 68px;
+  height: 48px;
+  line-height: 46px;
+  padding: 0 0.75rem;
+  font-size: 0.98rem;
   font-weight: 800;
+  font-variant-numeric: tabular-nums;
   color: var(--accent-end);
-  background: var(--card-bg);
-  padding: 0 1.2rem;
-  height: 40px;
-  line-height: 40px;
-  border-radius: 50px;
-  box-shadow: 0 4px 12px rgba(139, 92, 246, 0.15);
-  border: 1px solid var(--card-border);
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(15px) saturate(160%);
+  -webkit-backdrop-filter: blur(15px) saturate(160%);
+  border-radius: 15px;
+  box-shadow: none;
+  border: 1px solid rgba(255, 255, 255, 0.15);
   white-space: nowrap;
   text-align: center;
+  box-sizing: border-box;
+}
+
+body:not(.dark-mode) #timer-display {
+  background: rgba(15, 23, 42, 0.08);
+  border-color: rgba(15, 23, 42, 0.14);
 }
 
 .timer-active #timer-display {
