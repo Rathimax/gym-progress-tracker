@@ -170,10 +170,21 @@ select.hidden-native,
   min-width: 0;
 }
 
+.exercise-input-wrapper .custom-options {
+  max-height: min(360px, 60vh);
+}
+
 #exercise-text {
   flex: 1;
   min-width: 0;
   border-radius: 24px;
+}
+
+.exercise-action-btns {
+  display: flex;
+  align-items: stretch;
+  flex-shrink: 0;
+  gap: 0;
 }
 
 #toggle-input-btn {
@@ -191,7 +202,7 @@ select.hidden-native,
   justify-content: center;
   box-sizing: border-box;
   box-shadow: none;
-  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, filter 0.2s ease, transform 0.3s ease;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, filter 0.2s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 #toggle-input-btn:not(.active):not(:disabled):hover {
@@ -209,7 +220,7 @@ body:not(.dark-mode) #toggle-input-btn:not(.active):not(:disabled):hover {
 #toggle-input-btn.active {
   background: var(--accent-gradient);
   color: white;
-  transform: rotate(45deg);
+  transform: rotate(45deg) scale(0.86);
   box-shadow: none;
 }
 
@@ -220,6 +231,77 @@ body:not(.dark-mode) #toggle-input-btn:not(.active):not(:disabled):hover {
 
 body:not(.dark-mode) #toggle-input-btn.active:not(:disabled):hover {
   filter: brightness(0.92);
+}
+
+/* Confirm (tick) button slides in on the right when custom exercise mode opens */
+#confirm-custom-exercise-btn {
+  width: 0;
+  min-width: 0;
+  height: 68px;
+  margin-left: 0;
+  padding: 0;
+  flex-shrink: 0;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(12px) scale(0.75);
+  border-radius: 24px;
+  border: 0 solid rgba(16, 185, 129, 0.45);
+  background: rgba(16, 185, 129, 0.16);
+  color: #34d399;
+  font-size: 1.65rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  box-shadow: none;
+  cursor: pointer;
+  transition:
+    width 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    min-width 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    margin-left 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.22s ease,
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    border-width 0.2s ease,
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.exercise-action-btns.is-custom #confirm-custom-exercise-btn {
+  width: 68px;
+  min-width: 68px;
+  margin-left: 0.7rem;
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(0) scale(1);
+  border-width: 1px;
+}
+
+.exercise-action-btns.is-custom #confirm-custom-exercise-btn:hover {
+  background: #10b981;
+  border-color: #10b981;
+  color: #ffffff;
+}
+
+.exercise-action-btns.is-custom #confirm-custom-exercise-btn:active {
+  transform: scale(0.95);
+}
+
+body:not(.dark-mode) #confirm-custom-exercise-btn {
+  background: #d1fae5;
+  border-color: #6ee7b7;
+  color: #047857;
+}
+
+body:not(.dark-mode) .exercise-action-btns.is-custom #confirm-custom-exercise-btn:hover {
+  background: #10b981;
+  border-color: #10b981;
+  color: #ffffff;
+}
+
+#confirm-custom-exercise-btn:focus-visible {
+  outline: 2px solid #34d399;
+  outline-offset: 2px;
 }
 
 @media (max-width: 768px) {
@@ -238,6 +320,20 @@ body:not(.dark-mode) #toggle-input-btn.active:not(:disabled):hover {
     font-size: 1.4rem;
     border-radius: 14px;
     border: 1px solid var(--card-border);
+  }
+
+  #confirm-custom-exercise-btn {
+    height: auto;
+    min-height: 52px;
+    align-self: stretch;
+    font-size: 1.45rem;
+    border-radius: 14px;
+  }
+
+  .exercise-action-btns.is-custom #confirm-custom-exercise-btn {
+    width: 52px;
+    min-width: 52px;
+    margin-left: 0.55rem;
   }
 }
 

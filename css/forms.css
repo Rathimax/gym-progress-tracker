@@ -134,7 +134,7 @@ body:not(.dark-mode) #btn-skip-quest:not(:disabled):hover {
    ══════════════════════════════════════════ */
 
 #workout-inputs-wheel {
-  margin-top: 0.25rem;
+  margin-top: 1rem;
 }
 
 .wheel-inputs-grid {
@@ -410,9 +410,13 @@ body:not(.dark-mode) #btn-skip-quest:not(:disabled):hover {
   }
 
   /* Compact ergonomic mobile wheel layout */
+  #workout-inputs-wheel {
+    margin-top: 0.85rem;
+  }
+
   .wheel-inputs-grid {
     border-radius: 16px;
-    margin-top: 0.2rem;
+    margin-top: 0;
   }
 
   .wheel-row {

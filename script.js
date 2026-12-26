@@ -1999,6 +1999,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
                 optionsDiv.appendChild(grp);
             } else if (child.tagName === 'OPTION') {
+                // Skip the empty placeholder option in the exercise picker list (already shown in the trigger)
+                if (selectElement.id === 'exercise-select' && !child.value) return;
                 const div = document.createElement('div'); div.className = 'custom-option'; div.style.display = 'flex'; div.style.alignItems = 'center';
                 if (child.selected || child.value === selectElement.value) div.classList.add('selected');
                 div.dataset.value = child.value || child.textContent.trim();
@@ -2029,10 +2031,6 @@ document.addEventListener('DOMContentLoaded', () => {
             });
             container.classList.toggle('open');
             optionsDiv.classList.toggle('open');
-            if (container.classList.contains('open')) {
-                const inp = container.querySelector('input');
-                if (inp) setTimeout(() => inp.focus(), 100);
-            }
         });
         document.addEventListener('click', e => {
             if (!container.contains(e.target)) {
@@ -2435,8 +2433,10 @@ document.addEventListener('DOMContentLoaded', () => {
             const target = item.dataset.target;
             elements.navItems.forEach(n => n.classList.toggle('active', n.dataset.target === target));
 
-            // Show timer only on Home tab
-            elements.timerWidget.style.display = target === 'view-home' ? '' : 'none';
+            // Show timer only on Exercise Home tab
+            if (elements.timerWidget) {
+                elements.timerWidget.style.display = (appMode === 'exercise' && target === 'view-home') ? '' : 'none';
+            }
 
             if (item.dataset.target === 'view-settings') {
                 setTimeout(updateChart, 100);
@@ -2741,17 +2741,90 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         elements.timerToggleIcon.addEventListener('click', () => elements.timerWidget.classList.toggle('open')); elements.timerBtns.forEach(btn => btn.addEventListener('click', () => startTimer(parseInt(btn.dataset.time)))); elements.timerCancel.addEventListener('click', () => { clearInterval(timerInterval); elements.timerDisplay.classList.add('hidden'); elements.timerCancel.classList.add('hidden'); elements.timerWidget.classList.remove('timer-active'); });
 
-        // Custom Text Input Toggle
-        elements.toggleInputBtn.addEventListener('click', () => {
-            isCustomInput = !isCustomInput; elements.toggleInputBtn.classList.toggle('active');
+        // Custom Text Input Toggle & Confirm
+        const exerciseActionBtns = document.getElementById('exercise-action-btns');
+        const confirmCustomExerciseBtn = document.getElementById('confirm-custom-exercise-btn');
+
+        const setCustomExerciseMode = (open) => {
+            isCustomInput = open;
+            elements.toggleInputBtn.classList.toggle('active', open);
+            elements.toggleInputBtn.setAttribute('aria-expanded', String(open));
+            if (exerciseActionBtns) exerciseActionBtns.classList.toggle('is-custom', open);
+            if (confirmCustomExerciseBtn) {
+                confirmCustomExerciseBtn.setAttribute('aria-hidden', String(!open));
+                confirmCustomExerciseBtn.setAttribute('tabindex', open ? '0' : '-1');
+            }
             const customContainer = elements.exerciseSelect.parentNode.querySelector('.custom-select-wrapper');
-            if (isCustomInput) {
+            if (open) {
                 if (customContainer) customContainer.style.display = 'none';
-                elements.exerciseSelect.removeAttribute('required'); elements.exerciseText.classList.remove('hidden'); elements.exerciseText.setAttribute('required', 'true'); elements.exerciseText.focus();
+                elements.exerciseSelect.removeAttribute('required');
+                elements.exerciseText.classList.remove('hidden');
+                elements.exerciseText.setAttribute('required', 'true');
+                elements.exerciseText.focus();
             } else {
-                elements.exerciseText.classList.add('hidden'); elements.exerciseText.removeAttribute('required');
+                elements.exerciseText.classList.add('hidden');
+                elements.exerciseText.removeAttribute('required');
                 if (customContainer) customContainer.style.display = 'block';
                 elements.exerciseSelect.setAttribute('required', 'true');
+            }
+        };
+
+        const confirmCustomExercise = () => {
+            const name = (elements.exerciseText?.value || '').trim();
+            if (!name) {
+                showNotification('Please enter a custom exercise name.', 'error');
+                elements.exerciseText?.focus();
+                return;
+            }
+            // Reuse existing option (case-insensitive) or add under a "Custom" optgroup
+            const selectEl = elements.exerciseSelect;
+            let matchedOpt = Array.from(selectEl.options).find(
+                (opt) => opt.value && opt.value.toLowerCase() === name.toLowerCase()
+            );
+            if (!matchedOpt) {
+                let customGroup = Array.from(selectEl.querySelectorAll('optgroup')).find(
+                    (g) => g.label.toLowerCase() === 'custom'
+                );
+                if (!customGroup) {
+                    customGroup = document.createElement('optgroup');
+                    customGroup.label = 'Custom';
+                    selectEl.appendChild(customGroup);
+                }
+                matchedOpt = document.createElement('option');
+                matchedOpt.value = name;
+                matchedOpt.textContent = name;
+                customGroup.appendChild(matchedOpt);
+            }
+            matchedOpt.selected = true;
+            selectEl.value = matchedOpt.value;
+            selectEl.dispatchEvent(new Event('change'));
+            if (typeof applyCustomDropdown === 'function') {
+                applyCustomDropdown(selectEl);
+            }
+            const customTriggerText = selectEl.parentNode.querySelector('.custom-select-wrapper .trigger-text');
+            if (customTriggerText) {
+                customTriggerText.textContent = matchedOpt.textContent;
+            }
+            handleAutoFill(matchedOpt.value);
+            elements.exerciseText.value = '';
+            setCustomExerciseMode(false);
+            showNotification(`Selected "${matchedOpt.value}"!`);
+        };
+
+        elements.toggleInputBtn.addEventListener('click', () => {
+            setCustomExerciseMode(!isCustomInput);
+        });
+
+        if (confirmCustomExerciseBtn) {
+            confirmCustomExerciseBtn.addEventListener('click', confirmCustomExercise);
+        }
+
+        elements.exerciseText.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                confirmCustomExercise();
+            } else if (e.key === 'Escape') {
+                setCustomExerciseMode(false);
             }
         });
 
@@ -7678,12 +7751,21 @@ document.addEventListener('DOMContentLoaded', () => {
                     elements.navExercise.classList.remove('hidden-mode');
 
                     // Auto-route to home if no active tab in exercise
-                    const hasActiveExercise = elements.sidebarExercise.querySelector('.active');
-                    if (!hasActiveExercise) document.querySelector('.nav-item[data-target="view-home"]').click();
+                    const activeExerciseItem = elements.sidebarExercise.querySelector('.active');
+                    if (!activeExerciseItem) {
+                        document.querySelector('.nav-item[data-target="view-home"]').click();
+                    } else if (elements.timerWidget) {
+                        elements.timerWidget.style.display = activeExerciseItem.dataset.target === 'view-home' ? '' : 'none';
+                    }
 
                 } else if (appMode === 'diet') {
                     appContainerExercise.classList.add('hidden-mode');
                     appContainerDiet.classList.remove('hidden-mode');
+
+                    // Hide rest timer in Diet mode
+                    if (elements.timerWidget) {
+                        elements.timerWidget.style.display = 'none';
+                    }
 
                     // Show Diet Navigation
                     elements.sidebarExercise.style.display = '';
@@ -10374,7 +10456,7 @@ document.addEventListener('DOMContentLoaded', () => {
         init() {
             this.buildTicks();
             this.bindEvents();
-            this.setValue(this.value, false);
+            this.setValue(this.value, false, false);
         }
 
         buildTicks() {
@@ -10456,7 +10538,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return this.min + clampedIndex * this.step;
         }
 
-        setValue(val, animate = true) {
+        setValue(val, animate = true, syncForm = true) {
             const numVal = (val === '' || val === null || val === undefined || isNaN(parseFloat(val))) ? this.min : parseFloat(val);
             const clamped = Math.max(this.min, Math.min(this.max, numVal));
             const index = Math.round((clamped - this.min) / this.step);
@@ -10476,7 +10558,9 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             this.updateDisplay(this.value, false);
-            this.syncWithForm(this.value);
+            if (syncForm) {
+                this.syncWithForm(this.value);
+            }
             this.lastVibratedIndex = index;
         }
 
@@ -10651,13 +10735,13 @@ document.addEventListener('DOMContentLoaded', () => {
             if (weightInput) weightInput.removeAttribute('required');
 
             if (weightInput && parseFloat(weightInput.value) > 0 && wheelControllers.weight) {
-                wheelControllers.weight.setValue(parseFloat(weightInput.value), false);
+                wheelControllers.weight.setValue(parseFloat(weightInput.value), false, false);
             }
             if (repsInput && parseInt(repsInput.value) > 0 && wheelControllers.reps) {
-                wheelControllers.reps.setValue(parseInt(repsInput.value), false);
+                wheelControllers.reps.setValue(parseInt(repsInput.value), false, false);
             }
             if (setsInput && parseInt(setsInput.value) > 0 && wheelControllers.sets) {
-                wheelControllers.sets.setValue(parseInt(setsInput.value), false);
+                wheelControllers.sets.setValue(parseInt(setsInput.value), false, false);
             }
 
             requestAnimationFrame(() => {
@@ -10665,6 +10749,7 @@ document.addEventListener('DOMContentLoaded', () => {
             });
             update1RMDisplay();
         } else {
+            const wasWheelMode = wheelContainer && !wheelContainer.classList.contains('hidden');
             if (wheelContainer) wheelContainer.classList.add('hidden');
             if (standardContainer) standardContainer.classList.remove('hidden');
 
@@ -10672,22 +10757,25 @@ document.addEventListener('DOMContentLoaded', () => {
             if (setsInput) setsInput.setAttribute('required', '');
             if (weightInput) weightInput.setAttribute('required', '');
 
-            if (wheelControllers.weight && weightInput) {
-                weightInput.value = wheelControllers.weight.value;
-            }
-            if (wheelControllers.reps && repsInput) {
-                repsInput.value = wheelControllers.reps.value;
-            }
-            if (wheelControllers.sets && setsInput) {
-                setsInput.value = wheelControllers.sets.value;
-            }
-            if (wheelControllers.durationMin && elements && elements.form && elements.form['duration-minutes']) {
-                elements.form['duration-minutes'].value = wheelControllers.durationMin.value;
-            }
-            if (wheelControllers.durationSec && elements && elements.form && elements.form['duration-seconds']) {
-                elements.form['duration-seconds'].value = wheelControllers.durationSec.value;
+            if (wasWheelMode) {
+                if (wheelControllers.weight && weightInput) {
+                    weightInput.value = wheelControllers.weight.value;
+                }
+                if (wheelControllers.reps && repsInput) {
+                    repsInput.value = wheelControllers.reps.value;
+                }
+                if (wheelControllers.sets && setsInput) {
+                    setsInput.value = wheelControllers.sets.value;
+                }
+                if (wheelControllers.durationMin && elements && elements.form && elements.form['duration-minutes']) {
+                    elements.form['duration-minutes'].value = wheelControllers.durationMin.value;
+                }
+                if (wheelControllers.durationSec && elements && elements.form && elements.form['duration-seconds']) {
+                    elements.form['duration-seconds'].value = wheelControllers.durationSec.value;
+                }
             }
             if (typeof update1RM === 'function') update1RM();
+            else update1RMDisplay();
         }
     };
 
@@ -10714,7 +10802,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             wheelControllers.weight.totalSteps = Math.round((wheelControllers.weight.max - wheelControllers.weight.min) / wheelControllers.weight.step);
             wheelControllers.weight.buildTicks();
-            wheelControllers.weight.setValue(newVal, false);
+            wheelControllers.weight.setValue(newVal, false, userPreferences.workoutInputStyle === 'wheel');
         }
         update1RMDisplay();
     };
@@ -10768,36 +10856,38 @@ document.addEventListener('DOMContentLoaded', () => {
             Object.values(wheelControllers).forEach(ctrl => ctrl.realign());
         });
 
-        // Wire up input sync if standard inputs change
+        // Wire up input sync if standard inputs change (never overwrite standard inputs mid-typing)
         ['input', 'change'].forEach(evt => {
             document.getElementById('weight')?.addEventListener(evt, () => {
                 if (userPreferences.workoutInputStyle !== 'wheel' && wheelControllers.weight) {
                     const v = parseFloat(document.getElementById('weight').value);
-                    if (!isNaN(v)) wheelControllers.weight.setValue(v, false);
+                    if (!isNaN(v)) wheelControllers.weight.setValue(v, false, false);
+                    update1RMDisplay();
                 }
             });
             document.getElementById('reps')?.addEventListener(evt, () => {
                 if (userPreferences.workoutInputStyle !== 'wheel' && wheelControllers.reps) {
                     const v = parseInt(document.getElementById('reps').value);
-                    if (!isNaN(v)) wheelControllers.reps.setValue(v, false);
+                    if (!isNaN(v)) wheelControllers.reps.setValue(v, false, false);
+                    update1RMDisplay();
                 }
             });
             document.getElementById('sets')?.addEventListener(evt, () => {
                 if (userPreferences.workoutInputStyle !== 'wheel' && wheelControllers.sets) {
                     const v = parseInt(document.getElementById('sets').value);
-                    if (!isNaN(v)) wheelControllers.sets.setValue(v, false);
+                    if (!isNaN(v)) wheelControllers.sets.setValue(v, false, false);
                 }
             });
             document.getElementById('duration-minutes')?.addEventListener(evt, () => {
                 if (userPreferences.workoutInputStyle !== 'wheel' && wheelControllers.durationMin) {
                     const v = parseInt(document.getElementById('duration-minutes').value);
-                    if (!isNaN(v)) wheelControllers.durationMin.setValue(v, false);
+                    if (!isNaN(v)) wheelControllers.durationMin.setValue(v, false, false);
                 }
             });
             document.getElementById('duration-seconds')?.addEventListener(evt, () => {
                 if (userPreferences.workoutInputStyle !== 'wheel' && wheelControllers.durationSec) {
                     const v = parseInt(document.getElementById('duration-seconds').value);
-                    if (!isNaN(v)) wheelControllers.durationSec.setValue(v, false);
+                    if (!isNaN(v)) wheelControllers.durationSec.setValue(v, false, false);
                 }
             });
         });
@@ -10818,23 +10908,23 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (wheelControllers.weight && weightInput) {
             const wVal = parseFloat(weightInput.value);
-            wheelControllers.weight.setValue(!isNaN(wVal) ? wVal : 0, true);
+            wheelControllers.weight.setValue(!isNaN(wVal) ? wVal : 0, true, false);
         }
         if (wheelControllers.reps && repsInput) {
             const rVal = parseInt(repsInput.value);
-            wheelControllers.reps.setValue(!isNaN(rVal) ? rVal : 0, true);
+            wheelControllers.reps.setValue(!isNaN(rVal) ? rVal : 0, true, false);
         }
         if (wheelControllers.sets && setsInput) {
             const sVal = parseInt(setsInput.value);
-            wheelControllers.sets.setValue(!isNaN(sVal) ? sVal : 0, true);
+            wheelControllers.sets.setValue(!isNaN(sVal) ? sVal : 0, true, false);
         }
         if (wheelControllers.durationMin && durationMinInput) {
             const dVal = parseInt(durationMinInput.value);
-            wheelControllers.durationMin.setValue(!isNaN(dVal) ? dVal : 0, true);
+            wheelControllers.durationMin.setValue(!isNaN(dVal) ? dVal : 0, true, false);
         }
         if (wheelControllers.durationSec && durationSecInput) {
             const dsVal = parseInt(durationSecInput.value);
-            wheelControllers.durationSec.setValue(!isNaN(dsVal) ? dsVal : 0, true);
+            wheelControllers.durationSec.setValue(!isNaN(dsVal) ? dsVal : 0, true, false);
         }
         update1RMDisplay();
     };

@@ -53,7 +53,7 @@
     rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet" />
   <link href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=205">
+  <link rel="stylesheet" href="style.css?v=210">
   <link rel="stylesheet" href="css/routines.css?v=118">
   <link rel="stylesheet" href="css/food-database.css?v=29">
   <link rel="stylesheet" href="css/strength-league.css?v=8">
@@ -931,8 +931,12 @@
                 </optgroup>
               </select>
               <input type="text" id="exercise-text" class="hidden" placeholder="Type custom exercise..." />
-              <button type="button" id="toggle-input-btn" title="Type custom exercise"><i
-                  class="ri-add-line"></i></button>
+              <div class="exercise-action-btns" id="exercise-action-btns">
+                <button type="button" id="toggle-input-btn" title="Type custom exercise" aria-label="Toggle custom exercise input" aria-expanded="false"><i
+                    class="ri-add-line" aria-hidden="true"></i></button>
+                <button type="button" id="confirm-custom-exercise-btn" title="Confirm custom exercise" aria-label="Confirm custom exercise" aria-hidden="true" tabindex="-1"><i
+                    class="ri-check-line" aria-hidden="true"></i></button>
+              </div>
             </div>
 
             <!-- ── STANDARD INPUTS (default) ── -->
@@ -950,8 +954,6 @@
               <label for="weight">Weight (kg):</label><input type="number" id="weight" step="0.1" required
                 placeholder="e.g., 20.5" />
 
-              <div id="rm-display" class="rm-display">Est. 1RM: <span>-</span> <span class="rm-unit">kg</span></div>
-
               <label for="duration-minutes">Estimated Duration: <span class="label-optional">(optional)</span></label>
               <div class="duration-input"><input type="number" id="duration-minutes" step="1" min="0" max="59"
                   placeholder="Mins" /><input type="number" id="duration-seconds" step="1" min="0" max="59"
@@ -967,10 +969,6 @@
               <input type="hidden" id="wheel-duration-val" />
               <input type="hidden" id="wheel-duration-min-val" />
               <input type="hidden" id="wheel-duration-sec-val" />
-
-              <div id="rm-display-wheel" class="rm-display"
-                style="margin-top: 0.2rem; margin-bottom: 0.35rem; font-size: 0.85rem;">Est. 1RM: <span>-</span> <span
-                  class="rm-unit">kg</span></div>
 
               <div class="wheel-inputs-grid">
                 <!-- WEIGHT Ruler -->
@@ -5132,7 +5130,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
-  <script type="module" src="script.js?v=181"></script>
+  <script type="module" src="script.js?v=186"></script>
   <script>
     // EMERGENCY FIX: Unregister Service Worker to clear cache issues
     if ('serviceWorker' in navigator) {
