@@ -47,7 +47,9 @@ export default async function handler(req, res) {
             });
         }
 
-        const TO_EMAIL = (process.env.BUG_REPORT_TO_EMAIL || '').trim();
+        const TO_EMAIL = (process.env.BUG_REPORT_TO_EMAIL || '')
+            .replace(/^["']|["']$/g, '')
+            .trim();
         if (!TO_EMAIL) {
             console.warn('[report-bug] Missing BUG_REPORT_TO_EMAIL environment variable.');
             return res.status(503).json({
@@ -147,7 +149,8 @@ export default async function handler(req, res) {
                 headers: {
                     'Accept': 'application/json',
                     'Origin': siteOrigin,
-                    'Referer': siteReferer
+                    'Referer': siteReferer,
+                    'User-Agent': req.headers['user-agent'] || 'Mozilla/5.0 (compatible; FitTrack/1.0)'
                 },
                 body: formData
             });
@@ -160,7 +163,8 @@ export default async function handler(req, res) {
                     'Content-Type': 'application/json',
                     'Accept': 'application/json',
                     'Origin': siteOrigin,
-                    'Referer': siteReferer
+                    'Referer': siteReferer,
+                    'User-Agent': req.headers['user-agent'] || 'Mozilla/5.0 (compatible; FitTrack/1.0)'
                 },
                 body: JSON.stringify(fields)
             });
@@ -198,7 +202,7 @@ export default async function handler(req, res) {
         if (!fsRes.ok || (!ok && Object.keys(data).length > 0)) {
             console.error('[report-bug] FormSubmit error:', fsRes.status, data || rawText.slice(0, 300));
             return res.status(502).json({
-                error: msg || 'Could not send bug report email right now. Please try again shortly.'
+                error: msg || `Could not send bug report email right now (upstream ${fsRes.status}).`
             });
         }
 
