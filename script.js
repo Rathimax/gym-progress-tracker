@@ -2868,33 +2868,78 @@ document.addEventListener('DOMContentLoaded', () => {
                         : '#app-container-exercise .view-section.active-view'
                 );
 
-                const payload = {
-                    category: selectedBugCategory,
-                    description,
-                    ...(selectedBugScreenshot ? { screenshot: selectedBugScreenshot } : {}),
-                    context: {
-                        mode: appMode,
-                        activeView: activeViewEl?.id || 'unknown',
-                        screenSize: `${window.innerWidth}x${window.innerHeight}`,
-                        theme: userPreferences.darkMode ? 'dark' : 'light',
-                        inputStyle: userPreferences.workoutInputStyle || 'standard',
-                        userAgent: navigator.userAgent,
-                        pageUrl: window.location.href,
-                        reportedAt: new Date().toISOString()
-                    }
+                const FORMSUBMIT_ALIAS = 'b42c6ebae0382cdd0a67d2d83e32d9d4';
+                const currentUser = auth.currentUser;
+                const reporterEmail = (currentUser?.email || '').trim();
+                const reporterUid = currentUser?.uid || '';
+                const subject = `[FitTrack Bug] ${selectedBugCategory} — ${description.replace(/\s+/g, ' ').slice(0, 60)}`;
+                const ctx = {
+                    mode: appMode,
+                    activeView: activeViewEl?.id || 'unknown',
+                    screenSize: `${window.innerWidth}x${window.innerHeight}`,
+                    theme: userPreferences.darkMode ? 'dark' : 'light',
+                    inputStyle: userPreferences.workoutInputStyle || 'standard',
+                    userAgent: navigator.userAgent,
+                    pageUrl: window.location.href,
+                    reportedAt: new Date().toISOString()
+                };
+
+                const fields = {
+                    _subject: subject,
+                    _template: 'table',
+                    _captcha: 'false',
+                    ...(reporterEmail ? { _replyto: reporterEmail } : {}),
+                    Category: selectedBugCategory,
+                    Description: description,
+                    Reporter: reporterEmail || 'N/A',
+                    'User ID': reporterUid || 'N/A',
+                    Mode: ctx.mode,
+                    'Active View': ctx.activeView,
+                    'Screen Size': ctx.screenSize,
+                    Theme: ctx.theme,
+                    'Input Style': ctx.inputStyle,
+                    'Page URL': ctx.pageUrl,
+                    'Reported At': ctx.reportedAt,
+                    Browser: ctx.userAgent,
+                    Screenshot: selectedBugScreenshot ? `Attached (${selectedBugScreenshot.fileName})` : 'None'
                 };
 
                 try {
-                    const headers = await getAuthHeaders();
-                    const res = await fetch('/api/report-bug', {
-                        method: 'POST',
-                        headers,
-                        body: JSON.stringify(payload)
-                    });
-                    const data = await res.json().catch(() => ({}));
-                    if (!res.ok) {
-                        throw new Error(data.error || 'Could not send report. Please try again.');
+                    let res;
+                    if (selectedBugScreenshot && selectedBugScreenshot.dataUrl) {
+                        const blob = await (await fetch(selectedBugScreenshot.dataUrl)).blob();
+                        const formData = new FormData();
+                        Object.entries(fields).forEach(([k, v]) => formData.append(k, String(v)));
+                        formData.append('attachment', blob, selectedBugScreenshot.fileName || 'screenshot.jpg');
+                        res = await fetch(`https://formsubmit.co/${FORMSUBMIT_ALIAS}`, {
+                            method: 'POST',
+                            headers: { 'Accept': 'application/json' },
+                            body: formData
+                        });
+                    } else {
+                        res = await fetch(`https://formsubmit.co/ajax/${FORMSUBMIT_ALIAS}`, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Accept': 'application/json'
+                            },
+                            body: JSON.stringify(fields)
+                        });
                     }
+
+                    const rawText = await res.text();
+                    let data = {};
+                    try { data = JSON.parse(rawText); } catch { }
+                    const msg = String(data?.message || '');
+                    const ok = data?.success === true || data?.success === 'true';
+
+                    if (!res.ok && !msg.toLowerCase().includes('activation')) {
+                        throw new Error(msg || `Could not send report (HTTP ${res.status}).`);
+                    }
+                    if (!selectedBugScreenshot && !ok && !msg.toLowerCase().includes('activation')) {
+                        throw new Error(msg || 'Could not send report. Please try again.');
+                    }
+
                     reportBugForm.classList.add('hidden');
                     if (reportBugSuccess) reportBugSuccess.classList.remove('hidden');
                     showNotification('Bug report sent — thank you!', 'success');
