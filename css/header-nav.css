@@ -252,7 +252,7 @@ body:not(.dark-mode) .header-profile-btn:not(:disabled):hover .profile-pic {
   overscroll-behavior: contain;
 }
 
-body.profile-popover-open > *:not(#profile-quick-popover):not(#share-fittrack-dialog) {
+body.profile-popover-open > *:not(#profile-quick-popover):not(#share-fittrack-dialog):not(#report-bug-dialog) {
   pointer-events: none !important;
   user-select: none;
   -webkit-user-select: none;
@@ -515,16 +515,26 @@ body.profile-popover-open > *:not(#profile-quick-popover):not(#share-fittrack-di
   margin-top: 2px;
 }
 
-/* Native Share QR Modal (<dialog>) */
+/* Native Share QR & Report a Bug Modals (<dialog>) */
+html:has(dialog.fittrack-dialog[open]),
+body.dialog-scroll-lock {
+  overflow: hidden !important;
+  overscroll-behavior: none;
+}
+
 dialog.fittrack-dialog:modal {
   overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
 }
 
 dialog.fittrack-dialog::backdrop {
-  background: rgba(0, 0, 0, 0.62);
-  backdrop-filter: blur(6px);
+  background: rgba(5, 8, 16, 0.68);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   overflow: hidden;
-  overscroll-behavior: contain;
+  overscroll-behavior: none;
+  touch-action: none;
+  transition: opacity 0.22s ease, background-color 0.22s ease;
 }
 
 dialog.share-qr-dialog[open] {
@@ -538,6 +548,7 @@ dialog.share-qr-dialog {
   max-width: 390px;
   max-height: calc(100dvh - 32px);
   overflow-y: auto;
+  overscroll-behavior: contain;
   margin: auto;
   padding: 1.5rem;
   border-radius: 24px;
@@ -557,14 +568,14 @@ dialog.share-qr-dialog {
 .share-qr-title-wrap {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.8rem;
   min-width: 0;
 }
 
 .share-qr-badge-icon {
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
   background: var(--accent-gradient);
   color: #ffffff;
   display: inline-flex;
@@ -591,24 +602,591 @@ dialog.share-qr-dialog {
 
 .share-qr-close-btn {
   width: auto;
-  min-inline-size: 34px;
-  min-block-size: 34px;
+  min-inline-size: 36px;
+  min-block-size: 36px;
   padding: 0;
-  border-radius: 10px;
+  border-radius: 11px;
   background: var(--input-bg);
   border: 1px solid var(--card-border);
   color: var(--text-light);
   font-size: 1.2rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
   box-shadow: none;
   flex-shrink: 0;
-  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.14s ease;
 }
 
 .share-qr-close-btn:not(:disabled):hover {
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.09);
   color: var(--text);
   border-color: var(--accent-start);
   box-shadow: none;
+}
+
+.share-qr-close-btn:not(:disabled):active {
+  transform: scale(0.94);
+}
+
+.share-qr-close-btn:focus-visible,
+.report-bug-chip:focus-visible,
+.report-bug-upload-btn:focus-visible,
+.report-bug-remove-btn:focus-visible,
+.report-bug-submit-btn:focus-visible {
+  outline: 2px solid var(--accent-start);
+  outline-offset: 2px;
+}
+
+/* Report a Bug Popover Icon & Modal */
+.profile-popover-icon--bug {
+  background: rgba(249, 115, 22, 0.14);
+  color: #fb923c;
+}
+
+body:not(.dark-mode) .profile-popover-icon--bug {
+  background: #ffedd5;
+  color: #c2410c;
+}
+
+dialog.report-bug-dialog {
+  width: min(92vw, 464px);
+  max-width: 464px;
+  padding: 1.55rem;
+  border-radius: 26px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: linear-gradient(180deg, rgba(22, 27, 42, 0.98) 0%, rgba(12, 16, 28, 0.99) 100%);
+  box-shadow:
+    0 28px 70px rgba(0, 0, 0, 0.58),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transition:
+    opacity 0.22s ease,
+    transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    overlay 0.22s allow-discrete,
+    display 0.22s allow-discrete;
+}
+
+dialog.report-bug-dialog[open] {
+  gap: 1.05rem;
+}
+
+@starting-style {
+  dialog.report-bug-dialog[open] {
+    opacity: 0;
+    transform: translateY(10px) scale(0.975);
+  }
+  dialog.report-bug-dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+body:not(.dark-mode) dialog.report-bug-dialog {
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.09);
+  box-shadow:
+    0 24px 60px rgba(15, 23, 42, 0.18),
+    0 4px 16px rgba(15, 23, 42, 0.06);
+}
+
+dialog.report-bug-dialog .share-qr-header {
+  align-items: center;
+  padding-bottom: 0.95rem;
+  border-bottom: 1px solid var(--card-border);
+}
+
+.report-bug-badge-icon {
+  background: rgba(249, 115, 22, 0.16);
+  color: #fb923c;
+  border: 1px solid rgba(251, 146, 60, 0.28);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+body:not(.dark-mode) .report-bug-badge-icon {
+  background: #fff7ed;
+  color: #ea580c;
+  border-color: #fed7aa;
+  box-shadow: none;
+}
+
+.report-bug-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.05rem;
+}
+
+.report-bug-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.report-bug-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.report-bug-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--text-light);
+  margin: 0 !important;
+}
+
+.report-bug-counter {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-light);
+  opacity: 0.78;
+  font-variant-numeric: tabular-nums;
+}
+
+.report-bug-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.48rem;
+}
+
+.report-bug-chip {
+  appearance: none;
+  width: auto !important;
+  min-height: 36px;
+  margin: 0 !important;
+  padding: 0.42rem 0.85rem !important;
+  border-radius: 999px;
+  border: 1px solid var(--card-border);
+  background: rgba(255, 255, 255, 0.035);
+  color: var(--text-light);
+  font-family: inherit;
+  font-size: 0.79rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: none !important;
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease,
+    transform 0.12s ease,
+    box-shadow 0.18s ease;
+}
+
+body:not(.dark-mode) .report-bug-chip {
+  background: #f1f5f9;
+  border-color: rgba(15, 23, 42, 0.08);
+  color: #475569;
+}
+
+.report-bug-chip:hover:not(.active) {
+  color: var(--text);
+  border-color: var(--accent-start);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+body:not(.dark-mode) .report-bug-chip:hover:not(.active) {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+.report-bug-chip:active {
+  transform: scale(0.96);
+}
+
+.report-bug-chip.active {
+  background: var(--accent-gradient);
+  border-color: transparent;
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.28) !important;
+}
+
+.report-bug-textarea {
+  width: 100%;
+  min-height: 118px;
+  max-height: 240px;
+  resize: vertical;
+  padding: 0.85rem 0.98rem;
+  border-radius: 15px;
+  border: 1px solid var(--card-border);
+  background: var(--input-bg);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  outline: none;
+  box-sizing: border-box;
+  overscroll-behavior: contain;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+
+.report-bug-textarea::placeholder {
+  color: var(--text-light);
+  opacity: 0.62;
+}
+
+.report-bug-textarea:focus {
+  border-color: var(--accent-start);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-start) 22%, transparent);
+}
+
+/* Optional Screenshot Upload & Preview */
+.report-bug-upload-btn {
+  appearance: none;
+  width: 100%;
+  min-height: 48px;
+  margin: 0 !important;
+  padding: 0.7rem 1rem !important;
+  border-radius: 14px;
+  border: 1px dashed rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.025);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  box-shadow: none !important;
+  transition: border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease, transform 0.12s ease;
+}
+
+.report-bug-upload-btn i {
+  font-size: 1.08rem;
+  color: var(--accent-end, var(--accent-start));
+}
+
+.report-bug-upload-btn:hover {
+  border-style: solid;
+  border-color: var(--accent-start);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.report-bug-upload-btn:active {
+  transform: scale(0.99);
+}
+
+body:not(.dark-mode) .report-bug-upload-btn {
+  background: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.2);
+  color: #334155;
+}
+
+body:not(.dark-mode) .report-bug-upload-btn:hover {
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+.report-bug-optional {
+  font-weight: 500;
+  color: var(--text-light);
+  opacity: 0.82;
+}
+
+.report-bug-upload-btn.hidden,
+.report-bug-preview.hidden {
+  display: none !important;
+}
+
+.report-bug-preview {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.52rem 0.62rem;
+  border-radius: 14px;
+  border: 1px solid var(--card-border);
+  background: var(--input-bg);
+}
+
+.report-bug-preview img {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1px solid var(--card-border);
+}
+
+.report-bug-preview-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+  line-height: 1.25;
+}
+
+.report-bug-preview-name {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.report-bug-preview-size {
+  font-size: 0.72rem;
+  color: var(--text-light);
+  font-variant-numeric: tabular-nums;
+}
+
+.report-bug-remove-btn {
+  appearance: none;
+  width: 34px !important;
+  height: 34px;
+  min-width: 34px;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-radius: 10px;
+  border: 1px solid rgba(239, 68, 68, 0.24);
+  background: rgba(239, 68, 68, 0.12);
+  color: #f87171;
+  font-size: 1.05rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: none !important;
+  flex-shrink: 0;
+  transition: background-color 0.18s ease, color 0.18s ease, transform 0.12s ease;
+}
+
+.report-bug-remove-btn:hover {
+  background: rgba(239, 68, 68, 0.24);
+  color: #ffffff;
+}
+
+body:not(.dark-mode) .report-bug-remove-btn {
+  background: #fee2e2;
+  color: #dc2626;
+  border-color: #fecaca;
+}
+
+.report-bug-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.62rem 0.8rem;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid var(--card-border);
+  font-size: 0.74rem;
+  line-height: 1.4;
+  color: var(--text-light);
+}
+
+body:not(.dark-mode) .report-bug-note {
+  background: #f8fafc;
+}
+
+.report-bug-note i {
+  font-size: 0.94rem;
+  margin-top: 1px;
+  opacity: 0.82;
+  flex-shrink: 0;
+}
+
+.report-bug-error {
+  padding: 0.65rem 0.85rem;
+  border-radius: 12px;
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  color: #fca5a5;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.38;
+}
+
+body:not(.dark-mode) .report-bug-error {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #b91c1c;
+}
+
+.report-bug-error.hidden,
+.report-bug-form.hidden,
+.report-bug-success.hidden {
+  display: none !important;
+}
+
+.report-bug-submit-btn {
+  width: 100%;
+  height: 48px;
+  margin: 0.1rem 0 0 0 !important;
+  padding: 0 1.2rem !important;
+  border: none;
+  border-radius: 14px;
+  background: var(--accent-gradient);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.94rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28) !important;
+  transition: filter 0.18s ease, opacity 0.18s ease, transform 0.14s ease, box-shadow 0.18s ease;
+}
+
+.report-bug-submit-btn:hover:not(:disabled) {
+  filter: brightness(1.08);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.34) !important;
+}
+
+.report-bug-submit-btn:active:not(:disabled) {
+  transform: scale(0.982);
+}
+
+.report-bug-submit-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.report-bug-success {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.7rem;
+  padding: 0.9rem 0 0.25rem;
+}
+
+.report-bug-success-icon {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.15rem;
+  color: #34d399;
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(52, 211, 153, 0.25);
+}
+
+body:not(.dark-mode) .report-bug-success-icon {
+  background: #d1fae5;
+  color: #059669;
+  border-color: #a7f3d0;
+}
+
+.report-bug-success h2 {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--text);
+  border: none !important;
+  padding: 0 !important;
+}
+
+.report-bug-success p {
+  margin: 0 0 0.5rem;
+  max-width: 310px;
+  font-size: 0.86rem;
+  line-height: 1.48;
+  color: var(--text-light);
+}
+
+/* Mobile Bottom Sheet Presentation (<= 600px) */
+@media (max-width: 600px) {
+  dialog.report-bug-dialog {
+    position: fixed;
+    inset: auto 0 0 0;
+    width: 100%;
+    max-width: 100%;
+    max-height: min(92dvh, 760px);
+    margin: 0;
+    padding: 0.6rem 1.2rem calc(1.25rem + env(safe-area-inset-bottom, 0px));
+    border-radius: 26px 26px 0 0;
+    border-bottom: none;
+    border-left: none;
+    border-right: none;
+    transform: translateY(0);
+  }
+
+  dialog.report-bug-dialog[open] {
+    gap: 0.95rem;
+  }
+
+  dialog.report-bug-dialog::before {
+    content: '';
+    display: block;
+    width: 40px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.2);
+    margin: 0 auto 0.25rem;
+    flex-shrink: 0;
+  }
+
+  body:not(.dark-mode) dialog.report-bug-dialog::before {
+    background: rgba(15, 23, 42, 0.16);
+  }
+
+  @starting-style {
+    dialog.report-bug-dialog[open] {
+      opacity: 1;
+      transform: translateY(100%);
+    }
+  }
+
+  dialog.report-bug-dialog .share-qr-header {
+    padding-bottom: 0.8rem;
+  }
+
+  .report-bug-form {
+    gap: 0.95rem;
+  }
+
+  .report-bug-chips {
+    gap: 0.42rem;
+  }
+
+  .report-bug-chip {
+    min-height: 36px;
+    padding: 0.42rem 0.78rem !important;
+    font-size: 0.78rem;
+  }
+
+  /* 16px prevents iOS Safari auto-zoom on focus */
+  .report-bug-textarea {
+    font-size: 16px;
+    min-height: 112px;
+    resize: none;
+    padding: 0.8rem 0.9rem;
+  }
+
+  .share-qr-close-btn {
+    min-inline-size: 38px;
+    min-block-size: 38px;
+  }
+
+  .report-bug-submit-btn {
+    height: 50px;
+    font-size: 0.96rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog.report-bug-dialog,
+  dialog.report-bug-dialog::backdrop {
+    transition: none;
+  }
 }
 
 body:not(.dark-mode) .share-qr-close-btn:not(:disabled):hover {

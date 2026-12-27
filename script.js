@@ -2649,6 +2649,269 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         }
 
+        // Report a Bug Dialog (emails report via /api/report-bug)
+        const btnProfileReportBug = document.getElementById('btn-profile-report-bug');
+        const reportBugDialog = document.getElementById('report-bug-dialog');
+        const btnCloseReportBug = document.getElementById('btn-close-report-bug');
+        const reportBugForm = document.getElementById('report-bug-form');
+        const reportBugDesc = document.getElementById('report-bug-desc');
+        const reportBugCounter = document.getElementById('report-bug-counter');
+        const reportBugError = document.getElementById('report-bug-error');
+        const reportBugSuccess = document.getElementById('report-bug-success');
+        const btnSubmitBugReport = document.getElementById('btn-submit-bug-report');
+        const btnDoneReportBug = document.getElementById('btn-done-report-bug');
+        const reportBugChips = Array.from(document.querySelectorAll('.report-bug-chip'));
+        const bugScreenshotInput = document.getElementById('report-bug-screenshot-input');
+        const btnAttachBugScreenshot = document.getElementById('btn-attach-bug-screenshot');
+        const reportBugPreview = document.getElementById('report-bug-preview');
+        const reportBugPreviewImg = document.getElementById('report-bug-preview-img');
+        const reportBugPreviewName = document.getElementById('report-bug-preview-name');
+        const reportBugPreviewSize = document.getElementById('report-bug-preview-size');
+        const btnRemoveBugScreenshot = document.getElementById('btn-remove-bug-screenshot');
+        let selectedBugCategory = 'UI / Layout';
+        let selectedBugScreenshot = null; // { dataUrl, fileName, mimeType }
+
+        const formatBytesShort = (bytes) => {
+            if (bytes < 1024) return `${bytes} B`;
+            if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+            return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+        };
+
+        const compressBugScreenshot = (file) => new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onerror = () => reject(new Error('Could not read the selected image.'));
+            reader.onload = () => {
+                const img = new Image();
+                img.onerror = () => reject(new Error('Invalid image file.'));
+                img.onload = () => {
+                    const maxDim = 1280;
+                    let { width, height } = img;
+                    if (width > maxDim || height > maxDim) {
+                        const scale = Math.min(maxDim / width, maxDim / height);
+                        width = Math.max(1, Math.round(width * scale));
+                        height = Math.max(1, Math.round(height * scale));
+                    }
+                    const canvas = document.createElement('canvas');
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+                    const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+                    const base64Len = dataUrl.split(',')[1]?.length || 0;
+                    const approxBytes = Math.round((base64Len * 3) / 4);
+                    resolve({
+                        dataUrl,
+                        fileName: file.name || 'screenshot.jpg',
+                        mimeType: 'image/jpeg',
+                        approxBytes
+                    });
+                };
+                img.src = reader.result;
+            };
+            reader.readAsDataURL(file);
+        });
+
+        const clearBugScreenshot = () => {
+            selectedBugScreenshot = null;
+            if (bugScreenshotInput) bugScreenshotInput.value = '';
+            if (reportBugPreviewImg) reportBugPreviewImg.src = '';
+            if (reportBugPreview) reportBugPreview.classList.add('hidden');
+            if (btnAttachBugScreenshot) btnAttachBugScreenshot.classList.remove('hidden');
+        };
+
+        const resetReportBugModal = () => {
+            selectedBugCategory = 'UI / Layout';
+            reportBugChips.forEach((chip) => {
+                const isFirst = chip.dataset.category === selectedBugCategory;
+                chip.classList.toggle('active', isFirst);
+                chip.setAttribute('aria-checked', String(isFirst));
+            });
+            if (reportBugDesc) reportBugDesc.value = '';
+            if (reportBugCounter) reportBugCounter.textContent = '0 / 1500';
+            if (reportBugError) {
+                reportBugError.textContent = '';
+                reportBugError.classList.add('hidden');
+            }
+            clearBugScreenshot();
+            if (reportBugForm) reportBugForm.classList.remove('hidden');
+            if (reportBugSuccess) reportBugSuccess.classList.add('hidden');
+            if (btnSubmitBugReport) {
+                btnSubmitBugReport.disabled = false;
+                btnSubmitBugReport.innerHTML = '<i class="ri-send-plane-fill" aria-hidden="true"></i><span>Send Report</span>';
+            }
+        };
+
+        if (btnAttachBugScreenshot && bugScreenshotInput) {
+            btnAttachBugScreenshot.addEventListener('click', () => bugScreenshotInput.click());
+        }
+        if (btnRemoveBugScreenshot) {
+            btnRemoveBugScreenshot.addEventListener('click', clearBugScreenshot);
+        }
+        if (bugScreenshotInput) {
+            bugScreenshotInput.addEventListener('change', async () => {
+                const file = bugScreenshotInput.files?.[0];
+                if (!file) return;
+                if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
+                    if (reportBugError) {
+                        reportBugError.textContent = 'Please select a PNG, JPG, or WebP screenshot.';
+                        reportBugError.classList.remove('hidden');
+                    }
+                    clearBugScreenshot();
+                    return;
+                }
+                if (reportBugError) reportBugError.classList.add('hidden');
+                try {
+                    const compressed = await compressBugScreenshot(file);
+                    if (compressed.approxBytes > 3 * 1024 * 1024) {
+                        throw new Error('Screenshot is still too large after compression. Try a smaller image.');
+                    }
+                    selectedBugScreenshot = {
+                        dataUrl: compressed.dataUrl,
+                        fileName: compressed.fileName,
+                        mimeType: compressed.mimeType
+                    };
+                    if (reportBugPreviewImg) reportBugPreviewImg.src = compressed.dataUrl;
+                    if (reportBugPreviewName) reportBugPreviewName.textContent = compressed.fileName;
+                    if (reportBugPreviewSize) reportBugPreviewSize.textContent = formatBytesShort(compressed.approxBytes);
+                    if (btnAttachBugScreenshot) btnAttachBugScreenshot.classList.add('hidden');
+                    if (reportBugPreview) reportBugPreview.classList.remove('hidden');
+                } catch (err) {
+                    if (reportBugError) {
+                        reportBugError.textContent = err.message || 'Could not process screenshot.';
+                        reportBugError.classList.remove('hidden');
+                    }
+                    clearBugScreenshot();
+                }
+            });
+        }
+
+        const openReportBugDialog = () => {
+            if (!reportBugDialog) return;
+            resetReportBugModal();
+            if (typeof reportBugDialog.showModal === 'function') {
+                reportBugDialog.showModal();
+            } else {
+                reportBugDialog.setAttribute('open', '');
+            }
+            setTimeout(() => reportBugDesc?.focus(), 40);
+        };
+
+        const closeReportBugDialog = () => {
+            if (!reportBugDialog) return;
+            if (typeof reportBugDialog.close === 'function') reportBugDialog.close();
+            else reportBugDialog.removeAttribute('open');
+        };
+
+        if (btnProfileReportBug) {
+            btnProfileReportBug.addEventListener('click', () => {
+                closeProfilePopover();
+                openReportBugDialog();
+            });
+        }
+        if (btnCloseReportBug) btnCloseReportBug.addEventListener('click', closeReportBugDialog);
+        if (btnDoneReportBug) btnDoneReportBug.addEventListener('click', closeReportBugDialog);
+
+        if (reportBugDialog) {
+            reportBugDialog.addEventListener('click', (e) => {
+                if (e.target === reportBugDialog) closeReportBugDialog();
+            });
+        }
+
+        reportBugChips.forEach((chip) => {
+            chip.addEventListener('click', () => {
+                selectedBugCategory = chip.dataset.category || 'Other';
+                reportBugChips.forEach((c) => {
+                    const active = c === chip;
+                    c.classList.toggle('active', active);
+                    c.setAttribute('aria-checked', String(active));
+                });
+            });
+        });
+
+        if (reportBugDesc && reportBugCounter) {
+            reportBugDesc.addEventListener('input', () => {
+                reportBugCounter.textContent = `${reportBugDesc.value.length} / 1500`;
+                if (reportBugError && !reportBugError.classList.contains('hidden')) {
+                    reportBugError.classList.add('hidden');
+                }
+            });
+            reportBugDesc.addEventListener('keydown', (e) => {
+                if ((e.metaKey || e.ctrlKey) && e.key === 'Enter' && reportBugForm && !btnSubmitBugReport?.disabled) {
+                    e.preventDefault();
+                    reportBugForm.requestSubmit();
+                }
+            });
+        }
+
+        if (reportBugForm) {
+            reportBugForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const description = (reportBugDesc?.value || '').trim();
+                if (description.length < 5) {
+                    if (reportBugError) {
+                        reportBugError.textContent = 'Please describe the bug (at least 5 characters).';
+                        reportBugError.classList.remove('hidden');
+                    }
+                    reportBugDesc?.focus();
+                    return;
+                }
+
+                if (reportBugError) reportBugError.classList.add('hidden');
+                if (btnSubmitBugReport) {
+                    btnSubmitBugReport.disabled = true;
+                    btnSubmitBugReport.innerHTML = '<span>Sending...</span>';
+                }
+
+                const activeViewEl = document.querySelector(
+                    appMode === 'diet'
+                        ? '#app-container-diet .view-section.active-view'
+                        : '#app-container-exercise .view-section.active-view'
+                );
+
+                const payload = {
+                    category: selectedBugCategory,
+                    description,
+                    ...(selectedBugScreenshot ? { screenshot: selectedBugScreenshot } : {}),
+                    context: {
+                        mode: appMode,
+                        activeView: activeViewEl?.id || 'unknown',
+                        screenSize: `${window.innerWidth}x${window.innerHeight}`,
+                        theme: userPreferences.darkMode ? 'dark' : 'light',
+                        inputStyle: userPreferences.workoutInputStyle || 'standard',
+                        userAgent: navigator.userAgent,
+                        pageUrl: window.location.href,
+                        reportedAt: new Date().toISOString()
+                    }
+                };
+
+                try {
+                    const headers = await getAuthHeaders();
+                    const res = await fetch('/api/report-bug', {
+                        method: 'POST',
+                        headers,
+                        body: JSON.stringify(payload)
+                    });
+                    const data = await res.json().catch(() => ({}));
+                    if (!res.ok) {
+                        throw new Error(data.error || 'Could not send report. Please try again.');
+                    }
+                    reportBugForm.classList.add('hidden');
+                    if (reportBugSuccess) reportBugSuccess.classList.remove('hidden');
+                    showNotification('Bug report sent — thank you!', 'success');
+                } catch (err) {
+                    console.error('Report bug error:', err);
+                    if (reportBugError) {
+                        reportBugError.textContent = err.message || 'Could not send report. Please try again.';
+                        reportBugError.classList.remove('hidden');
+                    }
+                    if (btnSubmitBugReport) {
+                        btnSubmitBugReport.disabled = false;
+                        btnSubmitBugReport.innerHTML = '<i class="ri-send-plane-fill" aria-hidden="true"></i><span>Send Report</span>';
+                    }
+                }
+            });
+        }
+
         if (shareDialog && !('closedBy' in HTMLDialogElement.prototype)) {
             const isOutsideDialog = (e) => {
                 const r = shareDialog.getBoundingClientRect();
@@ -2661,8 +2924,8 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         }
 
-        // Scroll lock for Share QR modal & Profile Quick Popover (covers Safari where overscroll-behavior on non-scrollable/backdrop is unsupported)
-        if (shareDialog || profilePopover) {
+        // Scroll lock for Share QR modal, Report a Bug modal & Profile Quick Popover (covers Safari where overscroll-behavior on non-scrollable/backdrop is unsupported)
+        if (shareDialog || reportBugDialog || profilePopover) {
             let touchStartY = 0;
             const isProfilePopoverOpen = () => {
                 if (!profilePopover) return false;
@@ -2671,15 +2934,44 @@ document.addEventListener('DOMContentLoaded', () => {
                     : profilePopover.classList.contains('is-open');
             };
             const getActiveLockedOverlay = () => {
+                if (reportBugDialog?.open) return reportBugDialog;
                 if (shareDialog?.open) return shareDialog;
                 if (isProfilePopoverOpen()) return profilePopover;
                 return null;
             };
+            const syncDialogScrollLock = () => {
+                const locked = Boolean(reportBugDialog?.open || shareDialog?.open || isProfilePopoverOpen());
+                document.body.classList.toggle('dialog-scroll-lock', locked);
+            };
+            [shareDialog, reportBugDialog].forEach((dlg) => {
+                if (!dlg) return;
+                dlg.addEventListener('close', syncDialogScrollLock);
+                new MutationObserver(syncDialogScrollLock).observe(dlg, { attributes: true, attributeFilter: ['open'] });
+            });
+            if (profilePopover) {
+                if (supportsPopover) {
+                    profilePopover.addEventListener('toggle', syncDialogScrollLock);
+                } else {
+                    new MutationObserver(syncDialogScrollLock).observe(profilePopover, { attributes: true, attributeFilter: ['class'] });
+                }
+            }
             const isScrollableAtDelta = (el, deltaY) => {
-                if (el.scrollHeight <= el.clientHeight + 1) return false;
+                if (!el || el.scrollHeight <= el.clientHeight + 1) return false;
                 if (deltaY < 0 && el.scrollTop <= 0) return false;
                 if (deltaY > 0 && el.scrollTop + el.clientHeight >= el.scrollHeight - 1) return false;
                 return true;
+            };
+            const canScrollWithinOverlay = (activeEl, target, deltaY) => {
+                let node = target instanceof Element ? target : null;
+                while (node && node !== activeEl) {
+                    const style = window.getComputedStyle(node);
+                    const overflowY = style.overflowY;
+                    if ((overflowY === 'auto' || overflowY === 'scroll') && isScrollableAtDelta(node, deltaY)) {
+                        return true;
+                    }
+                    node = node.parentElement;
+                }
+                return isScrollableAtDelta(activeEl, deltaY);
             };
             const isPointInsideEl = (el, clientX, clientY) => {
                 const r = el.getBoundingClientRect();
@@ -2696,7 +2988,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (!activeEl || !e.touches.length) return;
                 const touch = e.touches[0];
                 const deltaY = touchStartY - touch.clientY;
-                if (!isPointInsideEl(activeEl, touch.clientX, touch.clientY) || !isScrollableAtDelta(activeEl, deltaY)) {
+                if (!isPointInsideEl(activeEl, touch.clientX, touch.clientY) || !canScrollWithinOverlay(activeEl, e.target, deltaY)) {
                     e.preventDefault();
                 }
             }, { passive: false });
@@ -2704,7 +2996,7 @@ document.addEventListener('DOMContentLoaded', () => {
             document.addEventListener('wheel', (e) => {
                 const activeEl = getActiveLockedOverlay();
                 if (!activeEl) return;
-                if (!isPointInsideEl(activeEl, e.clientX, e.clientY) || !isScrollableAtDelta(activeEl, e.deltaY)) {
+                if (!isPointInsideEl(activeEl, e.clientX, e.clientY) || !canScrollWithinOverlay(activeEl, e.target, e.deltaY)) {
                     e.preventDefault();
                 }
             }, { passive: false });

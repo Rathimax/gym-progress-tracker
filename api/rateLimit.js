@@ -15,6 +15,7 @@ const ENDPOINT_CONFIGS = {
     'diet-coach':         { requests: 8,  window: '1 m'  },  // Light: multi-turn chat
     'list-models':        { requests: 10, window: '5 m'  },  // Admin utility, should be rare
     'search-food':        { requests: 30, window: '1 m'  },  // Search autocomplete / lookup
+    'report-bug':         { requests: 3,  window: '10 m' },  // Prevent email spam
     'default':            { requests: 5,  window: '1 m'  },  // Safety fallback
 };
 
